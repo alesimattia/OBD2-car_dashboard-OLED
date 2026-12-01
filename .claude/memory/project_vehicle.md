@@ -20,7 +20,7 @@ MQ-BMS `17FC00AE` (A1, ODX `EV_BMS12VLiIonSDIAU49X`) risponde ai DID di identifi
 somma `1E3C` (24 bit /1000), carica `028C` A % (anche in default session → casella MHEV), `1E2C`/`1E2D` A % + indice cella,
 `1E33`/`1E34` mV + indice cella, `2A0B` A−100 °C, limiti `5170`-`5175` /10 V (13,8-15,8), `1E1B`-`1E1E` limiti di corrente
 ([[project_scan_state]]). I DID del gateway `710/77A` (`2A0x`, sensore J367 Hella) sono della batteria AGM di avviamento da 68 Ah (per OBDb "Start/stop battery"):
-capacità reale `2A0F`/`2A0C` 41-48 Ah; corrente di riposo ~150 mA (2A17 fra scansioni, DTC 8531970). Relè interno della
+capacità reale `2A0F`/`2A0C` 41-48 Ah; corrente di riposo ~28 mA (`Bze_q_elad` di `123A` fra scansioni; DTC 8531970 storico). Relè interno della
 batteria Li-ion chiuso dall'avviamento (SSP A6): a motore spento MQ-BMS muta.
 
 **Fonti in `DOCS/`:** scheda eTD Audi (dati, rapporti, masse, capacità, 3.1 kW elettrici; nessun dato MHEV), `DMSA_engine.pdf`
@@ -43,7 +43,7 @@ del 22/11) e i report `pid_scan_20261201_145838.log` e `pid_sampling_20261201_15
 - `0x70` sensore A è pressione assoluta; l'indirizzamento fisico `7E0` funziona attraverso il gateway; SFD non blocca Mode 01/03/09.
 
 **Centraline UDS (24 il 30/11 e il 01/12, tutte in default session; 10 03 accettato dalle 18 non di sicurezza):** 11 bit `70C 70E 710
-712 713 714 715 723 746 74A 74B 74F 753 767 769 773` + `7E0 7E1 7E4` (porte posteriori `73E/7A8` BB e `73F/7A9` BC lente: il 01/12 `73E` ha risposto a 22 F197 dopo 0,4-0,5 s, non a 3E 00); 29 bit `17FC008B` BCM2, `0096`/`0097` fari LMS, `00A5` ricarica wireless, `00AE`
+712 713 714 715 723 746 74A 74B 74F 753 767 769 773` + `7E0 7E1 7E4` (porte posteriori `73E/7A8` BB e `73F/7A9` BC lente: `3E 00` dopo ~0,15 s, `22` dopo 0,35-0,45 s; stesso ricambio 8W0959595N, ODX diversi); 29 bit `17FC008B` BCM2, `0096`/`0097` fari LMS, `00A5` ricarica wireless, `00AE`
 MQ-BMS batteria Li-ion del mild hybrid. DID VAG letti: motore 55, cambio 61, gateway 19, clima 10, quadro 6, ESP 2, telematica 1.
 Indirizzi VCDS per sigla: 16 J527, 09 J519, 19 J533, 44 J500, 03 J104, 17 J285, 15 J234, 6D J605, 08 E87, 42 J386, 52 J387,
 A5 R242, 81 J587, 75 J949, 6C J772, 5F J794, 01 motore, 02 cambio; per nome le 29 bit (46 BCM2, D6/D7 fari, DE ricarica,

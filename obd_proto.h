@@ -1072,8 +1072,9 @@ static inline bool obdDecodeBcdDate(const uint8_t *data, uint16_t len, char *out
 
 /**
  * Copia in out un DID di identificazione se è testo: caratteri stampabili, con riempimento finale di zeri, spazi
- * o 0xFF ammesso e tolto, e spazi iniziali tolti (F1AA del motore è " evo4"). Ritorna false per un contenuto binario,
- * che non si mostra.
+ * o 0xFF ammesso e tolto, e spazi iniziali tolti (F1AA del motore è " evo4"). Ritorna false per un contenuto binario
+ * e per un campo di soli trattini, il riempimento VW di un campo non impostato ("Fornitore: ----" del gateway), che non
+ * si mostrano.
  */
 static inline bool obdCopyPrintableText(const uint8_t *data, uint16_t len, char *out, size_t size)
 {
@@ -1088,15 +1089,18 @@ static inline bool obdCopyPrintableText(const uint8_t *data, uint16_t len, char 
 	if (end == start)
 		return false;
 	size_t written = 0;
+	bool onlyDashes = true;
 	for (uint16_t i = start; i < end; i++)
 	{
 		if (data[i] < 0x20 || data[i] > 0x7E)
 			return false;
+		if (data[i] != '-' && data[i] != ' ')
+			onlyDashes = false;
 		if (written + 1 < size)
 			out[written++] = (char)data[i];
 	}
 	out[written] = '\0';
-	return true;
+	return !onlyDashes;
 }
 
 #endif

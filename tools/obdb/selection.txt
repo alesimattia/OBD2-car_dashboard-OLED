@@ -114,7 +114,7 @@ Controllo: valori senza bit di supporto abbinato in PID che ne hanno (da verific
     PID C6  PM_INDUC_L2        Particulate level two inducement status
     PID C6  PM_INDUC_L1        Particulate level one inducement status
 Nomi corretti rispetto a OBDb: BP_A, BP_B
-Correzioni verificate sulla vettura: 710 22 2AB6: A5_RANGE_V2 con unit = kilometers; 714 22 2211: A5_PQ35_CHG_AIR_P con name = Outside temperature, mul = 1, div = 2, add = -50, min = -50, max = 77.5, unit = celsius; 767 22 2431: A5_GPS_SATS_VISIBLE con bix = 8; 767 22 2431: A5_GPS_SATS_TRACKED con bix = 16; 7E0 22 028D: A5_ECU_TEMP sostituito da A5_ECU_TEMP_KELVIN; 7E1 22 0304: A5_DRIVE_TIME_SPORT con div = 2.5; 7E1 22 0305: A5_DRIVE_TIME_MANUAL con div = 2.5
+Correzioni verificate sulla vettura: 710 22 2A17: A5_OVERALL_ENERGY con mul = 1, div = 10, min = -838860, max = 838860; 710 22 2AB6: A5_RANGE_V2 con unit = kilometers; 714 22 2211: A5_PQ35_CHG_AIR_P con name = Outside temperature, mul = 1, div = 2, add = -50, min = -50, max = 77.5, unit = celsius; 767 22 2431: A5_GPS_SATS_VISIBLE con bix = 8; 767 22 2431: A5_GPS_SATS_TRACKED con bix = 16; 7E0 22 028D: A5_ECU_TEMP sostituito da A5_ECU_TEMP_KELVIN; 7E1 22 0304: A5_DRIVE_TIME_SPORT con div = 2.5; 7E1 22 0305: A5_DRIVE_TIME_MANUAL con div = 2.5
 Inclusi per scelta dopo la revisione: A5_OIL_P_VLV_SWITCH, A5_PISTON_COOLING
 
 ==================== INCLUSI SAE ====================

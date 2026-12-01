@@ -26,8 +26,8 @@
     script anche dopo un errore o un Ctrl+C, con in coda la traccia TX/RX e la durata di ogni scambio.
 
     Uso a motore acceso (il relè della batteria Li-ion si chiude all'avviamento), auto ferma, FORScan e VCDS chiusi.
-    Le porte posteriori rispondono con circa mezzo secondo di ritardo: le cerca la ricerca ripetuta a fine scansione,
-    con un timeout di 1 s.
+    Le porte posteriori rispondono ai 22 con circa 0,4 s di ritardo: le trova la ricerca ripetuta a fine scansione, che
+    poi le legge con un timeout di 1 s.
 
 .PARAMETER Port
     Porta COM dell'adattatore, per esempio COM5 (si legge in Gestione dispositivi). Senza, lo script usa l'unica porta
@@ -38,12 +38,12 @@
     500000.
 
 .PARAMETER Sampling
-    Secondi di campionamento delle batterie Li-ion e AGM. Con 0, il default, esegue la scansione completa (circa 11-12
+    Secondi di campionamento delle batterie Li-ion e AGM. Con 0, il default, esegue la scansione completa (circa 12
     minuti). Con un valore positivo non fa la scansione: apre la sessione estesa sulla MQ-BMS (17FC00AE), centralina
     della batteria Li-ion del mild hybrid, ne prova una volta i DID BMS e poi, per la durata indicata, a ogni giro di
-    letture (circa 4 s sulla vettura, mai meno di 2 s) legge regime, velocità, tensione e velocità dell'albero
-    d'ingresso del cambio (11F1) dal motore, tensione, corrente, carica e temperatura della batteria AGM di avviamento e
-    corrente del generatore dal gateway e i DID BMS che hanno risposto, e scrive una tabella nel tempo.
+    letture (circa 4 s sulla vettura, mai meno di 2 s) legge regime, velocità e tensione dal motore, tensione, corrente,
+    carica e temperatura della batteria AGM di avviamento e corrente del generatore dal gateway e i DID BMS che hanno
+    risposto, e scrive una tabella nel tempo.
 
 .EXAMPLE
     .\pid_scan.ps1 -Port COM5
@@ -56,8 +56,7 @@
 .EXAMPLE
     .\pid_scan.ps1 -Port COM5 -Sampling 120
     Campionamento delle batterie Li-ion e AGM per 120 s: nel frattempo accendere e spegnere carichi (fari, lunotto
-    termico, ventilazione al massimo), che si vedono nella corrente del generatore, e dare qualche colpo di
-    acceleratore, per confrontare 11F1 con il regime.
+    termico, ventilazione al massimo), che si vedono nella corrente del generatore.
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File .\pid_scan.ps1 -Port COM5
@@ -124,21 +123,18 @@ $MqBmsResponseId = '17FE00AE'
 $MqBmsChargeDids = @(0x028C, 0xF45B, 0x1E2C, 0x1E2D)
 
 # Intervallo minimo fra due campioni di -Sampling. Sulla vettura un giro di letture (motore, gateway e 21 DID della
-# MQ-BMS, con il cambio fra 11 e 29 bit) dura circa 3,6 s, quindi il limite conta solo quando i DID sono meno
+# MQ-BMS, con il cambio fra 11 e 29 bit) dura circa 4 s, quindi il limite conta solo quando i DID sono meno
 $SamplingIntervalMs = 2000
 
-# DID verificati letti a ogni campione: dal gateway tensione, corrente, carica e temperatura della batteria AGM di
-# avviamento (per OBDb "Start/stop battery") e
-# corrente del generatore, che mostra i carichi accesi; dal motore la velocità dell'albero d'ingresso del cambio, da
-# confrontare con il regime 0x0C alle diverse accelerate per determinarne la scala (README §8.8)
-$SamplingVerifiedDids = @(
-    @{ Header = '710'; Did = 0x2A07 }, @{ Header = '710'; Did = 0x2A09 }, @{ Header = '710'; Did = 0x2A0C },
-    @{ Header = '710'; Did = 0x2A0B }, @{ Header = '710'; Did = 0x2A1C }, @{ Header = '7E0'; Did = 0x11F1 }
-)
+# DID verificati del gateway letti a ogni campione: tensione, corrente, carica e temperatura della batteria AGM di
+# avviamento (per OBDb "Start/stop battery") e corrente del generatore, che mostra i carichi accesi
+$SamplingVerifiedDids = @(0x2A07, 0x2A09, 0x2A0C, 0x2A0B, 0x2A1C)
 
-# Invia un comando all'ELM327 e ne raccoglie le righe fino al prompt '>'; ogni riga 7F xx 78 sposta la scadenza di 5 s
-# entro il tetto del firmware. Senza prompt scarta per 1 s e interrompe l'ELM con uno spazio, che a riposo ignora, così
-# lo STOPPED provocato resta fuori dalle righe restituite e non conta come errore di trasporto.
+# Invia un comando all'ELM327 e ne raccoglie le righe fino al prompt '>'. Il timeout conta dall'ultimo dato ricevuto,
+# così una risposta lunga che sta ancora arrivando non si tronca (il 19 0A del gateway, 3071 byte, dura circa 3 s), e
+# ogni riga 7F xx 78 sposta la scadenza di 5 s; entrambe entro il tetto del firmware. Senza prompt scarta per 1 s e
+# interrompe l'ELM con uno spazio, che a riposo ignora, così lo STOPPED provocato resta fuori dalle righe restituite e
+# non conta come errore di trasporto.
 # @since 29/10/26 Mattia Alesi
 function Invoke-ElmCommand($SerialPort, [string] $Command, [int] $TimeoutMs = 3000) {
     $SerialPort.DiscardInBuffer()
@@ -156,6 +152,7 @@ function Invoke-ElmCommand($SerialPort, [string] $Command, [int] $TimeoutMs = 30
             continue
         }
         $chunk = [string]$SerialPort.ReadExisting()
+        $deadlineMs = [math]::Max($deadlineMs, [math]::Min($stopwatch.ElapsedMilliseconds + $TimeoutMs, $pendingCapMs))
         $promptIndex = $chunk.IndexOf('>')
         if ($promptIndex -ge 0) {
             $chunk = $chunk.Substring(0, $promptIndex)
@@ -951,14 +948,16 @@ function Format-UdsDtcStatus([int] $Status) {
 }
 
 # Copia un contenuto come testo se è stampabile, con il riempimento finale di zeri, spazi o FF e gli spazi iniziali tolti
-# (F1AA del motore è " evo4"), come obdCopyPrintableText(); un contenuto binario ritorna $null e non si mostra. MaxChars
-# è la capienza del buffer del firmware.
+# (F1AA del motore è " evo4"), come obdCopyPrintableText(); un contenuto binario ritorna $null e non si mostra, come un
+# campo di soli trattini, il riempimento VW di un campo non impostato ("Fornitore: ----" del gateway). MaxChars è la
+# capienza del buffer del firmware.
 function ConvertFrom-PrintableText([byte[]] $Data, [int] $MaxChars) {
     $end = $Data.Length
     while ($end -gt 0 -and ($Data[$end - 1] -eq 0x00 -or $Data[$end - 1] -eq 0x20 -or $Data[$end - 1] -eq 0xFF)) { $end-- }
     $start = 0
     while ($start -lt $end -and $Data[$start] -eq 0x20) { $start++ }
     if ($end -eq $start) { return $null }
+    if (@($Data[$start..($end - 1)] | Where-Object { $_ -ne 0x2D -and $_ -ne 0x20 }).Count -eq 0) { return $null }
     $builder = New-Object System.Text.StringBuilder
     for ($i = $start; $i -lt $end; $i++) {
         if ($Data[$i] -lt 0x20 -or $Data[$i] -gt 0x7E) { return $null }
@@ -1551,7 +1550,7 @@ function Send-ScanUdsRequest($Ecu, [byte[]] $Request) {
     elseif ($Request[0] -eq 0x19) { $serviceFlag = 'Skip19' }
     if ($Ecu.Mute -or $Ecu.Budget -or ($null -ne $serviceFlag -and $Ecu[$serviceFlag])) { return $skipped }
     # Il budget è quello del firmware, salvo durante le prove DID, che hanno il proprio ($CandidateBudgetMs), e per le
-    # centraline trovate dalla ricerca ripetuta: con il timeout lungo ogni richiesta costa più di 1 s e le circa 40
+    # centraline trovate dalla ricerca ripetuta: con il timeout lungo ogni richiesta costa più di 1 s e le circa 50
     # letture di una porta posteriore supererebbero i 60 s del firmware
     $budgetMs = if ($Ecu.BudgetMs -gt 0) { $Ecu.BudgetMs } elseif ($Ecu.FoundLate) { $script:CandidateBudgetMs } else { $tables.Constants['OBD_SCAN_ECU_BUDGET_MS'] }
     if ((Get-ScanMilliseconds) - $Ecu.StartedMs -gt $budgetMs) {
@@ -2878,12 +2877,13 @@ function Invoke-PhaseUdsRead {
 }
 
 # Fase 16, solo nello script: a fine scansione cerca di nuovo gli ID ODIS a 11 bit rimasti senza centralina. Sulla
-# vettura le porte posteriori, che VCDS vede, non rispondono a 3E 00 e rispondono a 22 F197 dopo 0,4-0,5 s, oltre il
-# timeout adattivo della ricerca. A ogni ID: 3E 00 con il timing normale, che sveglia una centralina addormentata, poi
-# 22 F197 con il timeout lungo (SlowRequestIds). Basta il first frame: durante la sonda le coppie STN non si
+# vettura le porte posteriori, che VCDS vede, rispondono a 3E 00 dopo circa 0,15 s, oltre il timeout adattivo della
+# ricerca, e ai 22 dopo 0,35-0,45 s. A ogni ID: 3E 00 con il timing normale, che sveglia una centralina addormentata,
+# poi, se non risponde, 22 F197 con il timeout lungo. Basta il first frame: durante la sonda le coppie STN non si
 # registrano, perchè una settantina in più rischierebbe il rifiuto che spegne STCFCPA per il resto della scansione, e la
-# coppia di chi risponde si registra alla prima lettura. Chi risponde resta lento, riceve le stesse letture delle altre
-# con il budget delle prove e la nota nel riepilogo.
+# coppia di chi risponde si registra alla prima lettura. Chi risponde all'una o all'altra resta in SlowRequestIds, perchè
+# anche quelle che rispondono subito al 3E 00 rispondono tardi ai 22, e riceve le stesse letture delle altre con il
+# budget delle prove e la nota nel riepilogo.
 function Invoke-PhaseUdsRediscovery {
     $scan = $script:ScanState
     $slowIds = $script:ElmState.SlowRequestIds
@@ -2899,8 +2899,8 @@ function Invoke-PhaseUdsRediscovery {
             $known[$row.RequestId] = $true
             $asked++
             $reply = Send-ScanRequest $row.RequestId $row.ResponseId 'UDS11' ([byte[]]@(0x3E, 0x00))
+            $null = $slowIds.Add($row.RequestId)
             if (@('Positive', 'Negative', 'Incomplete') -notcontains $reply.Result) {
-                $null = $slowIds.Add($row.RequestId)
                 $reply = Send-ScanRequest $row.RequestId $row.ResponseId 'UDS11' ([byte[]]@(0x22, 0xF1, 0x97))
             }
             if (@('Positive', 'Negative', 'Incomplete') -contains $reply.Result) {
@@ -3152,7 +3152,7 @@ function Get-SamplingColumns($Group, [byte[]] $Payload) {
 # Campionamento (-Sampling), senza la scansione completa ma con lo stesso trasporto e le stesse regole di sola lettura.
 # Verifica gateway (710/77A) e MQ-BMS (17FC00AE), apre la sessione estesa sulla MQ-BMS, che non è di sicurezza, e ne
 # prova una volta i DID BMS. Poi, per la durata indicata, un campione al più ogni $SamplingIntervalMs: regime, velocità
-# e tensione 0x42 dal motore con una richiesta multi-PID, i DID verificati di $SamplingVerifiedDids (gateway e motore) e
+# e tensione 0x42 dal motore con una richiesta multi-PID, i DID verificati del gateway di $SamplingVerifiedDids e
 # i DID BMS che hanno risposto, con ogni variante di decodifica applicabile e i byte. Scrive una tabella con separatore ;
 # e il minimo e il massimo per colonna, con l'intervallo medio fra i campioni; alla fine riporta la MQ-BMS nella default
 # session, salvo dopo un errore fatale o un Ctrl+C, dove vale il timer S3.
@@ -3169,18 +3169,16 @@ function Invoke-BatterySampling([int] $Seconds) {
     $budgetMs = ($Seconds + 120) * 1000
     $gateway = Add-UdsEcu '710' '77A'
     $bms = Add-UdsEcu $script:MqBmsRequestId $script:MqBmsResponseId
-    $engineUds = Add-UdsEcu '7E0' '7E8'
-    foreach ($ecu in @($gateway, $bms, $engineUds)) {
+    foreach ($ecu in @($gateway, $bms)) {
         $ecu.StartedMs = Get-ScanMilliseconds
         $ecu.BudgetMs = $budgetMs
     }
-    $ecuByHeader = @{ '710' = $gateway; '7E0' = $engineUds }
     $verifiedColumns = New-Object System.Collections.Generic.List[object]
-    foreach ($entry in $script:SamplingVerifiedDids) {
-        $command = @($tables.VagCommands | Where-Object { $_.Header -eq $entry.Header -and $_.IdValue -eq $entry.Did }) | Select-Object -First 1
+    foreach ($did in $script:SamplingVerifiedDids) {
+        $command = @($tables.VagCommands | Where-Object { $_.Header -eq '710' -and $_.IdValue -eq $did }) | Select-Object -First 1
         if ($null -eq $command) { continue }
         foreach ($signal in @($command.Signals | Where-Object { $_.kind -eq 'value' })) {
-            $verifiedColumns.Add(@{ Ecu = $ecuByHeader[$entry.Header]; Did = $entry.Did; Signal = $signal; Name = ('{0:X4} {1} ({2})' -f $entry.Did, $signal.name, $tables.Units[[string]$signal.unit]) })
+            $verifiedColumns.Add(@{ Did = $did; Signal = $signal; Name = ('{0:X4} {1} ({2})' -f $did, $signal.name, $tables.Units[[string]$signal.unit]) })
         }
     }
     $numeric = New-Object System.Collections.Generic.List[object]
@@ -3227,8 +3225,8 @@ function Invoke-BatterySampling([int] $Seconds) {
             foreach ($parameterId in @(0x0C, 0x0D, 0x42)) { $row.Add($engine[$parameterId]) }
             foreach ($column in $verifiedColumns) {
                 $value = $null
-                if ($column.Ecu -ne $gateway -or $gatewayPresent) {
-                    $reply = Send-ScanUdsRequest $column.Ecu ([byte[]]@(0x22, ($column.Did -shr 8), ($column.Did -band 0xFF)))
+                if ($gatewayPresent) {
+                    $reply = Send-ScanUdsRequest $gateway ([byte[]]@(0x22, ($column.Did -shr 8), ($column.Did -band 0xFF)))
                     if ($reply.Result -eq 'Positive') {
                         $result = ConvertFrom-ObdbSignal $column.Signal (Get-ByteSlice $reply.Message 3)
                         if ($null -ne $result) { $value = $result.Value }

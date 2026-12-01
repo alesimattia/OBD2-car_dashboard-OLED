@@ -19,8 +19,9 @@ scrive i double JSON come `1.0` (PS 5.1 `1`), differenza solo di forma.
   `pid_scan.ps1` in dot-source, `Invoke-ElmCommand` ridefinito che risponde dalla traccia del log (chiave = header corrente
   da ATSH/ATCP + comando; DID 22 mai chiesti → `7F 22 31`, 19 nuovi → `7F 19 12`, AT → OK), poi `Initialize-ScanState`,
   `Import-ScanTables`, `Initialize-ElmState`, `Initialize-ElmAdapter`, `Invoke-FullScan`; dal log togliere prima i `\r` e
-  poi il suffisso `  (N ms)` dei TX (in quest'ordine, o la regex con `$` fallisce); una risposta finta accodata alla traccia
-  (es. `73E 22F197`) diventa la seconda registrazione della chiave e prova la ricerca ripetuta;
+  poi il suffisso `  (N ms)` dei TX (in quest'ordine, o la regex con `$` fallisce); per le porte posteriori un
+  `Invoke-ElmCommand` che avvolge quello a chiave: `3E 00` dalla traccia, gli altri servizi di `73E`/`73F` risposti solo
+  dopo `ATSTFF` (come sulla vettura); nei `switch -Regex` del modello ogni clausola con `break`, o vince l'ultima `'^22'`;
 - firmware: `obd_scan.h`+`obd_proto.h` compilati con `c++ -std=c++17` e stub (`Arduino.h` con Serial su std::string, `F()`,
   `PSTR`, `snprintf_P` che converte `%S` in `%s`, `print(x, HEX)`; `ESP8266WebServer.h` vuoto; `pgmspace.h`),
   `obdTransact` che reimmette le righe registrate con `obdElmParseHeaderLine` (idDigits 8 a 29 bit) e `obdAcceptsResponse`,

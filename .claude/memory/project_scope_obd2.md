@@ -50,9 +50,9 @@ in sola lettura e con decodifiche pubbliche.
 - Prova MHEV sulla MQ-BMS `17FC00AE`: i 35 DID del BMS Audi-Q8 (da `7E5`, remappati; Q5/e-tron tolti il 01/12 perchè
   incoerenti), con riga di coerenza; i DID di carica `028C F45B 1E2C 1E2D` anche in default (via `Send-ScanRequest`, così un
   NRC 7F non mette `Skip22`).
-- `-Sampling <s>`: modalità separata, MQ-BMS in sessione 03 + motore `01 0C 0D 42` e `11F1` + gateway `2A07 2A09 2A0C 2A0B
-  2A1C` (`$SamplingVerifiedDids`), un giro ogni ≥2 s (~3,6 s reali), tabella `;` con intervallo medio e min/max, `10 01`
-  finale anche dopo errori non fatali.
+- `-Sampling <s>`: modalità separata, MQ-BMS in sessione 03 + motore `01 0C 0D 42` + gateway `2A07 2A09 2A0C 2A0B 2A1C`
+  (`$SamplingVerifiedDids`), un giro ogni ≥2 s (~4 s reali), tabella `;` con intervallo medio e min/max, `10 01` finale
+  anche dopo errori non fatali. `11F1` tolto il 01/12 (non segue il regime).
 - Identificazione VW in più: `F17C F17E F1A1 F1AB F1AD F1F4` (nomi da VW_Flash). Mode 09 `16` in byte grezzi (definizione
   SAE J1979-DA non pubblica).
 - Byte oltre la decodifica OBDb dei DID verificati in esadecimale; valori saturati dal clamp OBDb segnalati con il valore
@@ -62,12 +62,16 @@ in sola lettura e con decodifiche pubbliche.
 - DTC UDS con una sola `19 02 AF` (bit `20` incluso per i DTC che VCDS mostra con il solo stato `0x20`, bit `10`/`40`
   esclusi), numero in decimale e esadecimale e stato per nome; `19 01` solo come ripiego. Poi `19 0A` (supportati: conteggio
   e guasti non elencati) e `19 0F` (mirror). Scartati dall'utente: `19 04`/`19 06` per DTC.
-- Ricerca ripetuta a fine scansione: a ogni ID ODIS muto `3E 00` (timing normale, risveglio) poi `22 F197` con
-  `ATAT0`+`ATSTFF` (`SlowRequestIds`, ~1 s); durante la sonda niente `STCFCPA` (RegisterStnPairs falso: ~70 coppie
-  rischierebbero il rifiuto che spegne le coppie STN), basta il first frame; chi risponde resta lento, `FoundLate`, budget
-  300 s, F197 della sonda in cache. Per le porte posteriori (risposta dopo 0,4-0,5 s).
+- Ricerca ripetuta a fine scansione: a ogni ID ODIS muto `3E 00` (timing normale, risveglio), poi l'ID entra in
+  `SlowRequestIds` (`ATAT0`+`ATSTFF`, ~1 s) e, se il `3E 00` non ha risposto, `22 F197`; durante la sonda niente `STCFCPA`
+  (RegisterStnPairs falso: ~70 coppie rischierebbero il rifiuto che spegne le coppie STN), basta il first frame. Chi
+  risponde a uno dei due resta lento anche se il `3E 00` è arrivato subito (le porte rispondono ai `22` dopo ~0,4 s),
+  `FoundLate`, budget 300 s, F197 della sonda in cache. ~105 s di sonda + ~70 s per porta.
 - Mode 06 anche con MID senza nome standard e TID del costruttore (valore, limiti, unità UASID); Mode 09 anche CVN `06`.
-- Nessun limite dei buffer del firmware: risposte fino a 4095 byte, tutti i DTC OBD e i test Mode 06, testi interi.
+- Nessun limite dei buffer del firmware: risposte fino a 4095 byte, tutti i DTC OBD e i test Mode 06, testi interi. Timeout
+  seriale di 3 s dall'ultimo dato ricevuto, tetto 10 s (`OBD_RESPONSE_PENDING_CAP_MS`): il `19 0A` del gateway dura ~3 s.
+- Campi di identificazione di soli trattini (e spazi) = nessun valore, in firmware (`obdCopyPrintableText`) e script
+  (`ConvertFrom-PrintableText`); la firma `F187`+`F19E` resta vuota, quindi niente alias fra centraline non impostate.
 - Anno modello per i filtri OBDb: 2022, parametro del solo generatore.
 - Inclusi per scelta dell'utente quattro segnali di confine: Torque transmitting ratio, Cat OSC age factor, Oil pressure
   valve control, Piston cooling nozzles.

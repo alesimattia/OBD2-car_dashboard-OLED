@@ -19,7 +19,9 @@ decodifica OBDb pubblica.
   (batteria Li-ion del mild hybrid). OBDb non ha DID per il BMS del mild hybrid; sulla MQ-BMS valgono quelli del BMS Audi-Q8 (48 V), coerenti sulla
   vettura, e `028C` (carica A %) risponde in default → casella MHEV del firmware ([[project_vehicle]]).
 - Discovery con `3E 00`, come dtcsweep; per gli ID ODIS muti un tentativo con `22 F197`. SFD non blocca le letture. Porte
-  posteriori (`73E/7A8`, `73F/7A9`): niente risposta a `3E 00`, `22 F197` dopo 0,4-0,5 s (oltre il timeout adattivo ELM).
+  posteriori (`73E/7A8`, `73F/7A9`): `3E 00` dopo ~0,15 s e `22` dopo 0,35-0,45 s, oltre il timeout adattivo ELM (~0,12 s):
+  vanno lette tutte con `ATAT0`+`ATSTFF`.
+- Campi di identificazione di soli trattini = riempimento VW di un campo non impostato (nessun valore).
 - Ident VW `F1A1` = le 4 cifre dopo "Dataset Number" in VCDS; `F1AD` = sigla motore (`DMSA`).
 - Flow control in UDS all'ID di richiesta: l'ELM327 in modo 0 lo manda a risposta − 8, quindi servono `ATFCSH`, `ATFCSD300005`
   e `ATFCSM1`, in quest'ordine (altrimenti `?`).

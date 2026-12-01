@@ -107,7 +107,10 @@ $VehicleCorrections = @{ 'A5_ECU_TEMP' = 'A5_ECU_TEMP_KELVIN' }
 # suo byte è identico a quello di 220C (temperatura esterna) in tre giorni a temperature diverse, 82/8A/78 il 22/11, il
 # 30/11 e il 01/12/2026 (15, 19 e 10 °C), quindi si decodifica come 220C. 2431 (satelliti): il byte 0 vale 4 in entrambi
 # i report, i byte 1 e 2 valgono 23/19 e 28/22; con OBDb i visibili (4) sarebbero meno dei tracciati, letti un byte
-# dopo i visibili sono 23 e 28 e i tracciati 19 e 22.
+# dopo i visibili sono 23 e 28 e i tracciati 19 e 22. 2A17 (bilancio energetico della batteria AGM, per OBDb ×21/20):
+# il grezzo cala di 3 fra il 30/11 e il 01/12/2026 e di 1 fra la mattina e la sera del 01/12 (5007, 5004, 5003), mentre
+# negli stessi intervalli il saldo Bze_q_lad - Bze_q_elad di 123A, in decimi di Ah, cala di 0,3 e di 0,1 Ah: conta in
+# decimi di Ah, con i limiti di 2A18.
 $FormulaCorrections = @{
     'A5_DRIVE_TIME_SPORT'  = @{ div = 2.5 }
     'A5_DRIVE_TIME_MANUAL' = @{ div = 2.5 }
@@ -115,6 +118,7 @@ $FormulaCorrections = @{
     'A5_PQ35_CHG_AIR_P'    = [ordered]@{ name = 'Outside temperature'; mul = 1; div = 2; add = -50; min = -50; max = 77.5; unit = 'celsius' }
     'A5_GPS_SATS_VISIBLE'  = @{ bix = 8 }
     'A5_GPS_SATS_TRACKED'  = @{ bix = 16 }
+    'A5_OVERALL_ENERGY'    = [ordered]@{ mul = 1; div = 10; min = -838860; max = 838860 }
 }
 $AppliedCorrections = New-Object System.Collections.Generic.List[string]
 $ScalarStatePattern = '\b(status|mode|state)\b'

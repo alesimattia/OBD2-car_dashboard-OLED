@@ -11,7 +11,8 @@ Quando OBDb ha più varianti dello stesso DID per anni diversi e la scansione de
 anno, la tabella `$VehicleCorrections` dello script la sostituisce: oggi `028D`, che la vettura riporta in kelvin. Quando
 nessuna variante OBDb è giusta ma la vettura permette di determinare la formula, la tabella `$FormulaCorrections` ne
 sostituisce i campi: oggi `0304` e `0305` (scala ×0,4 come `0303`), `2AB6` (autonomia in km invece che in miglia), `2211`
-(temperatura esterna come `220C`, di cui ripete il byte) e `2431` (satelliti letti un byte più avanti).
+(temperatura esterna come `220C`, di cui ripete il byte), `2431` (satelliti letti un byte più avanti) e `2A17` (bilancio
+energetico della batteria AGM in decimi di Ah, come il saldo di `123A`).
 
 I DID dell'A5 esclusi solo perchè non verificati per l'anno (`dbg`, `dbgfilter`, filtro anni) o perchè chiedono la
 sessione 03 (`din`), ma con segnali interpretabili, diventano **candidati alle prove DID** di `pid_scan.ps1`. Lo
