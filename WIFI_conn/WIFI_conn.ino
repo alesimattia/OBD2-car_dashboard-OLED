@@ -5,7 +5,9 @@
  * - Pressione boost (bar), letta dalla centralina (PID 0x70 meno la barometrica 0x33)
  * - Coppia motore all'albero (Nm), letta dalla centralina (PID 0x62, 0x8E, 0x63)
  * - Temperatura liquido raffreddamento (C)
- * - Carica batteria al litio del mild hybrid (%): N/D finchè non c'è un DID con decodifica verificata
+ * - MHEV: carica della batteria Li-ion del sistema mild hybrid (%), letta dalla centralina MQ-BMS (DID 028C)
+ *   ogni 5 s; non la batteria AGM di avviamento, che il monitor non legge
+ * Un valore non disponibile si mostra come "--".
  *
  * Comunica con un adattatore ELM327 WiFi tramite comandi AT su TCP, con gli header CAN attivi
  * per distinguere le risposte delle diverse centraline. Dopo la connessione va subito al monitor con il
@@ -149,7 +151,7 @@ bool otaClientWasConnected = false;         // Traccia se un client era connesso
 int prevBoostInt = -99999;  // (int)(boostBar * 100) per confronto senza errori float
 int prevTorqueNm = -99999;
 int prevCoolantC = -99999;
-int prevHybBattPct = -99999;
+int prevHybLiIonPct = -99999;
 bool labelsDrawn = false;  // Etichette statiche gia' disegnate nel buffer
 unsigned long lastDiagPrint = 0;
 
@@ -920,6 +922,7 @@ void executeMonitorMode() {
     currentMode = MODE_CONNECT;
     return;
   }
+  obdLiveHybLiIonStep();
 
   if (currentScreen > 0) {
     // Pagina DTC: ridisegno solo al cambio pagina o dei codici; al ritorno ai dati ridisegno completo
@@ -973,7 +976,7 @@ void drawBoostValue() {
     if (a > 9999) a = 9999;
     snprintf(val, sizeof(val), "%c%u.%02u Bar", s, a / 100, a % 100);
   } else {
-    snprintf(val, sizeof(val), "N/D");
+    snprintf(val, sizeof(val), "--");
   }
   u8g2.drawStr(0, 15, val);
 }
@@ -988,7 +991,7 @@ void drawTorqueValue() {
   if (torqueAvailable) {
     snprintf(val, sizeof(val), "%d Nm", torqueNm);
   } else {
-    snprintf(val, sizeof(val), "N/D");
+    snprintf(val, sizeof(val), "--");
   }
   u8g2.drawStr(0, 50, val);
 }
@@ -1003,7 +1006,7 @@ void drawCoolantValue() {
   if (coolantAvailable) {
     snprintf(val, sizeof(val), "%d C", coolantC);
   } else {
-    snprintf(val, sizeof(val), "N/D");
+    snprintf(val, sizeof(val), "--");
   }
   // Valori larghi (es. "-40 C") traslano a sinistra per toccare il bordo destro
   int w = u8g2.getStrWidth(val);
@@ -1012,16 +1015,17 @@ void drawCoolantValue() {
 }
 
 /**
- * Disegna la carica della batteria al litio del mild hybrid nella colonna destra della riga 2, y=50: "100%"
- * occupa esattamente i 28 px fra RIGHT_COL_X e il bordo. Senza un DID verificato la carica resta N/D.
+ * Disegna la carica della batteria Li-ion del sistema mild hybrid (casella MHEV) nella colonna destra della riga 2,
+ * y=50: "100%"
+ * occupa esattamente i 28 px fra RIGHT_COL_X e il bordo. Senza la risposta della MQ-BMS (motore spento) "--".
  * @see updateDisplay()
  */
-void drawHybBattValue() {
+void drawHybLiIonValue() {
   char val[14];
-  if (hybBattAvailable) {
-    snprintf(val, sizeof(val), "%d%%", hybBattPct);
+  if (hybLiIonSocAvailable) {
+    snprintf(val, sizeof(val), "%d%%", hybLiIonSocPct);
   } else {
-    snprintf(val, sizeof(val), "N/D");
+    snprintf(val, sizeof(val), "--");
   }
   u8g2.drawStr(RIGHT_COL_X, 50, val);
 }
@@ -1030,7 +1034,7 @@ void drawHybBattValue() {
  * Aggiorna il display OLED con i valori correnti.
  * In landscape usa aggiornamento parziale: ridisegna solo le tile modificate
  * invece dell'intero framebuffer, riducendo il trasferimento I2C da ~1024 a ~256-384 byte.
- * Le etichette statiche (BOOST, TEMP, COPPIA, BATT) vengono disegnate una sola volta.
+ * Le etichette statiche (BOOST, TEMP, COPPIA, MHEV) vengono disegnate una sola volta.
  *
  * Tile layout landscape (font 7x14B, 14px alto):
  *   Etichette riga 1 (y=0):  pixel 0-13  -> tile rows 0-1
@@ -1045,7 +1049,7 @@ void updateDisplay() {
   int curBoostInt = boostAvailable ? (int)(boostBar * 100.0f) : -99999;
   int curTorqueNm = torqueAvailable ? torqueNm : -99999;
   int curCoolantC = coolantAvailable ? coolantC : -99999;
-  int curHybBattPct = hybBattAvailable ? hybBattPct : -99999;
+  int curHybLiIonPct = hybLiIonSocAvailable ? hybLiIonSocPct : -99999;
 
   if (!labelsDrawn) {
     // --- RIDISEGNO COMPLETO: etichette + valori + sendBuffer ---
@@ -1055,13 +1059,13 @@ void updateDisplay() {
     u8g2.drawStr(0, 0, "BOOST");
     u8g2.drawStr(RIGHT_COL_X, 0, "TEMP");
     u8g2.drawStr(0, 35, "COPPIA");
-    u8g2.drawStr(RIGHT_COL_X, 35, "BATT");
+    u8g2.drawStr(RIGHT_COL_X, 35, "MHEV");
 
     // Valori iniziali
     drawBoostValue();
     drawTorqueValue();
     drawCoolantValue();
-    drawHybBattValue();
+    drawHybLiIonValue();
 
     u8g2.sendBuffer();
     labelsDrawn = true;
@@ -1070,7 +1074,7 @@ void updateDisplay() {
     prevBoostInt = curBoostInt;
     prevTorqueNm = curTorqueNm;
     prevCoolantC = curCoolantC;
-    prevHybBattPct = curHybBattPct;
+    prevHybLiIonPct = curHybLiIonPct;
     return;
   }
 
@@ -1102,11 +1106,11 @@ void updateDisplay() {
     row2dirty = true;
   }
 
-  // Batteria ibrida (colonna destra, riga 2)
-  if (curHybBattPct != prevHybBattPct) {
+  // Batteria Li-ion del mild hybrid, casella MHEV (colonna destra, riga 2)
+  if (curHybLiIonPct != prevHybLiIonPct) {
     clearValueArea(RIGHT_COL_X, 50, 128 - RIGHT_COL_X, 14);
-    drawHybBattValue();
-    prevHybBattPct = curHybBattPct;
+    drawHybLiIonValue();
+    prevHybLiIonPct = curHybLiIonPct;
     row2dirty = true;
   }
 

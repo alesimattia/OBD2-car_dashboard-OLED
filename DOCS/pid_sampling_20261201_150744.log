@@ -1,0 +1,3404 @@
+Campionamento della batteria da PC  2026-12-01 15:07:44
+Selezione OBDb anno modello 2022: 205 PID SAE, 169 DID VAG, 1478 DID candidati alle prove; elenco ODIS di 89 coppie
+Adattatore: COM3 @ 115200 | ATI: ELM327 v2.3 | AT@1: OBDII to RS232 Interpreter | STI: STN1170 v4.3.2
+Protocollo: 6 AUTO, ISO 15765-4 (CAN 11/500) | Tensione: 15.0V
+
+=== CAMPIONAMENTO BATTERIA: 120 s, un campione ogni 2 s circa ===
+  [MQ-BMS 17FC00AE/17FE00AE] sessione estesa 03 aperta
+  [MQ-BMS] PROVA DID 028C (non verificato: BMS Audi-E-Tron riportato sulla MQ-BMS 12 V; BMS Audi-Q8 riportato sulla MQ-BMS 12 V; 2 varianti di decodifica)
+  [MQ-BMS] PROVA DID 028C [Audi-E-Tron, Audi-Q5] State of charge: 27.2 %
+  [MQ-BMS] PROVA DID 028C [Audi-Q8] HV battery state of charge: 68 %
+  [MQ-BMS] PROVA DID 028C byte: 62 02 8C 44
+  [MQ-BMS] PROVA DID 1E1B (non verificato: BMS Audi-E-Tron riportato sulla MQ-BMS 12 V; BMS Audi-Q8 riportato sulla MQ-BMS 12 V; 2 varianti di decodifica)
+  [MQ-BMS] PROVA DID 1E1B [Audi-E-Tron, Audi-Q5] Battery current limit, charging: 40.8 A
+  [MQ-BMS] PROVA DID 1E1B [Audi-Q8] Maximum dynamic charge current limit: 204 A
+  [MQ-BMS] PROVA DID 1E1B byte: 62 1E 1B 00 CC
+  [MQ-BMS] PROVA DID 1E1C (non verificato: BMS Audi-E-Tron riportato sulla MQ-BMS 12 V; BMS Audi-Q8 riportato sulla MQ-BMS 12 V; 2 varianti di decodifica)
+  [MQ-BMS] PROVA DID 1E1C [Audi-E-Tron, Audi-Q5] Battery current limit, discharging: 62 A
+  [MQ-BMS] PROVA DID 1E1C [Audi-Q8] Maximum dynamic discharge current limit: 310 A
+  [MQ-BMS] PROVA DID 1E1C byte: 62 1E 1C 01 36
+  [MQ-BMS] PROVA DID 1E2C (non verificato: BMS Audi-E-Tron riportato sulla MQ-BMS 12 V; BMS Audi-Q8 riportato sulla MQ-BMS 12 V; 2 varianti di decodifica)
+  [MQ-BMS] PROVA DID 1E2C [Audi-E-Tron, Audi-Q5] Battery cell soc, maximum: 100 % (saturato al limite OBDb: la formula dà 174.08)
+  [MQ-BMS] PROVA DID 1E2C [Audi-Q8] Cell state of charge max, value: 68 %
+  [MQ-BMS] PROVA DID 1E2C byte: 62 1E 2C 44 00 01
+  [MQ-BMS] PROVA DID 1E2D (non verificato: BMS Audi-E-Tron riportato sulla MQ-BMS 12 V; BMS Audi-Q8 riportato sulla MQ-BMS 12 V; 2 varianti di decodifica)
+  [MQ-BMS] PROVA DID 1E2D [Audi-E-Tron, Audi-Q5] Battery cell soc, minimum: 100 % (saturato al limite OBDb: la formula dà 171.52)
+  [MQ-BMS] PROVA DID 1E2D [Audi-Q8] Cell state of charge min, value: 67 %
+  [MQ-BMS] PROVA DID 1E2D byte: 62 1E 2D 43 00 02
+  [MQ-BMS] PROVA DID 1E33 (non verificato: BMS Audi-E-Tron riportato sulla MQ-BMS 12 V; BMS Audi-Q5 riportato sulla MQ-BMS 12 V; BMS Audi-Q8 riportato sulla MQ-BMS 12 V; 4 varianti di decodifica)
+  [MQ-BMS] PROVA DID 1E33 [Audi-E-Tron] HV battery cell voltage, maximum: 3.765 V
+  [MQ-BMS] PROVA DID 1E33 [Audi-E-Tron] HV battery cell voltage, maximum: 0.3765 V
+  [MQ-BMS] PROVA DID 1E33 [Audi-Q5] HV battery cell voltage, maximum: 15.997 V (saturato al limite OBDb: la formula dà 919.037)
+  [MQ-BMS] PROVA DID 1E33 [Audi-Q8] Cell voltage max, value: 3.765 V
+  [MQ-BMS] PROVA DID 1E33 byte: 62 1E 33 0E B5 00 01
+  [MQ-BMS] PROVA DID 1E34 (non verificato: BMS Audi-E-Tron riportato sulla MQ-BMS 12 V; BMS Audi-Q5 riportato sulla MQ-BMS 12 V; BMS Audi-Q8 riportato sulla MQ-BMS 12 V; 4 varianti di decodifica)
+  [MQ-BMS] PROVA DID 1E34 [Audi-E-Tron] HV battery cell voltage, minimum: 3.752 V
+  [MQ-BMS] PROVA DID 1E34 [Audi-E-Tron] HV battery cell voltage, minimum: 0.3752 V
+  [MQ-BMS] PROVA DID 1E34 [Audi-Q5] HV battery cell voltage, minimum: 15.997 V (saturato al limite OBDb: la formula dà 915.863)
+  [MQ-BMS] PROVA DID 1E34 [Audi-Q8] Cell voltage min, value: 3.752 V
+  [MQ-BMS] PROVA DID 1E34 byte: 62 1E 34 0E A8 00 00
+  [MQ-BMS] PROVA DID 1E40 (non verificato: BMS Audi-E-Tron riportato sulla MQ-BMS 12 V; BMS Audi-Q8 riportato sulla MQ-BMS 12 V; 2 varianti di decodifica)
+  [MQ-BMS] PROVA DID 1E40 [Audi-E-Tron, Audi-Q5] HV battery cell voltage, #1: 4.5 V (saturato al limite OBDb: la formula dà 4.745)
+  [MQ-BMS] PROVA DID 1E40 [Audi-Q8] HV battery cell 1 voltage: 3.745 V
+  [MQ-BMS] PROVA DID 1E40 byte: 62 1E 40 0E A1
+  [MQ-BMS] PROVA DID 1E41 (non verificato: BMS Audi-E-Tron riportato sulla MQ-BMS 12 V; BMS Audi-Q8 riportato sulla MQ-BMS 12 V; 2 varianti di decodifica)
+  [MQ-BMS] PROVA DID 1E41 [Audi-E-Tron, Audi-Q5] HV battery cell voltage, #2: 4.5 V (saturato al limite OBDb: la formula dà 4.764)
+  [MQ-BMS] PROVA DID 1E41 [Audi-Q8] HV battery cell 2 voltage: 3.764 V
+  [MQ-BMS] PROVA DID 1E41 byte: 62 1E 41 0E B4
+  [MQ-BMS] PROVA DID 1E42 (non verificato: BMS Audi-E-Tron riportato sulla MQ-BMS 12 V; BMS Audi-Q8 riportato sulla MQ-BMS 12 V; 2 varianti di decodifica)
+  [MQ-BMS] PROVA DID 1E42 [Audi-E-Tron, Audi-Q5] HV battery cell voltage, #3: 4.5 V (saturato al limite OBDb: la formula dà 4.756)
+  [MQ-BMS] PROVA DID 1E42 [Audi-Q8] HV battery cell 3 voltage: 3.756 V
+  [MQ-BMS] PROVA DID 1E42 byte: 62 1E 42 0E AC
+  [MQ-BMS] PROVA DID 1E43 (non verificato: BMS Audi-E-Tron riportato sulla MQ-BMS 12 V; BMS Audi-Q8 riportato sulla MQ-BMS 12 V; 2 varianti di decodifica)
+  [MQ-BMS] PROVA DID 1E43 [Audi-E-Tron, Audi-Q5] HV battery cell voltage, #4: 4.5 V (saturato al limite OBDb: la formula dà 4.756)
+  [MQ-BMS] PROVA DID 1E43 [Audi-Q8] HV battery cell 4 voltage: 3.756 V
+  [MQ-BMS] PROVA DID 1E43 byte: 62 1E 43 0E AC
+  [MQ-BMS] PROVA DID 2A0B (non verificato: BMS Audi-E-Tron riportato sulla MQ-BMS 12 V; BMS Audi-Q8 riportato sulla MQ-BMS 12 V; 2 varianti di decodifica)
+  [MQ-BMS] PROVA DID 2A0B [Audi-E-Tron, Audi-Q5] Temperature, battery: 15 °C
+  [MQ-BMS] PROVA DID 2A0B [Audi-Q8] High voltage battery temperature: 10 °C
+  [MQ-BMS] PROVA DID 2A0B byte: 62 2A 0B 6E
+  [MQ-BMS] PROVA DID 5170 (non verificato: BMS Audi-E-Tron riportato sulla MQ-BMS 12 V; BMS Audi-Q8 riportato sulla MQ-BMS 12 V; 2 varianti di decodifica)
+  [MQ-BMS] PROVA DID 5170 [Audi-E-Tron, Audi-Q5] Discharge voltage, min: 138 V
+  [MQ-BMS] PROVA DID 5170 [Audi-Q8] Minimum discharge voltage: 13.8 V
+  [MQ-BMS] PROVA DID 5170 byte: 62 51 70 00 8A
+  [MQ-BMS] PROVA DID 5171 (non verificato: BMS Audi-E-Tron riportato sulla MQ-BMS 12 V; BMS Audi-Q8 riportato sulla MQ-BMS 12 V; 2 varianti di decodifica)
+  [MQ-BMS] PROVA DID 5171 [Audi-E-Tron, Audi-Q5] Charge voltage, max: 158 V
+  [MQ-BMS] PROVA DID 5171 [Audi-Q8] Maximum charge voltage: 15.8 V
+  [MQ-BMS] PROVA DID 5171 byte: 62 51 71 00 9E
+  [MQ-BMS] PROVA DID 1E1D (non verificato: BMS Audi-Q8 riportato sulla MQ-BMS 12 V, sessione 03)
+  [MQ-BMS] PROVA DID 1E1D [Audi-Q8] Maximum predicted charge current limit: 77 A
+  [MQ-BMS] PROVA DID 1E1D byte: 62 1E 1D 00 4D
+  [MQ-BMS] PROVA DID 1E1E (non verificato: BMS Audi-Q8 riportato sulla MQ-BMS 12 V, sessione 03)
+  [MQ-BMS] PROVA DID 1E1E [Audi-Q8] Maximum predicted discharge current limit: 108 A
+  [MQ-BMS] PROVA DID 1E1E byte: 62 1E 1E 00 6C
+  [MQ-BMS] PROVA DID 1E3C (non verificato: BMS Audi-Q8 riportato sulla MQ-BMS 12 V)
+  [MQ-BMS] PROVA DID 1E3C [Audi-Q8] HV battery cell voltage sum: 15.038 V
+  [MQ-BMS] PROVA DID 1E3C byte: 62 1E 3C 00 3A BE
+  [MQ-BMS] PROVA DID 5172 (non verificato: BMS Audi-Q8 riportato sulla MQ-BMS 12 V, sessione 03)
+  [MQ-BMS] PROVA DID 5172 [Audi-Q8] Minimum predicted charge voltage: 15.3 V
+  [MQ-BMS] PROVA DID 5172 byte: 62 51 72 00 99
+  [MQ-BMS] PROVA DID 5173 (non verificato: BMS Audi-Q8 riportato sulla MQ-BMS 12 V, sessione 03)
+  [MQ-BMS] PROVA DID 5173 [Audi-Q8] Minimum predicted discharge voltage: 14.6 V
+  [MQ-BMS] PROVA DID 5173 byte: 62 51 73 00 92
+  [MQ-BMS] PROVA DID 5174 (non verificato: BMS Audi-Q8 riportato sulla MQ-BMS 12 V, sessione 03)
+  [MQ-BMS] PROVA DID 5174 [Audi-Q8] Minimum dynamic charge voltage: 15.8 V
+  [MQ-BMS] PROVA DID 5174 byte: 62 51 74 00 9E
+  [MQ-BMS] PROVA DID 5175 (non verificato: BMS Audi-Q8 riportato sulla MQ-BMS 12 V, sessione 03)
+  [MQ-BMS] PROVA DID 5175 [Audi-Q8] Minimum dynamic discharge voltage: 13.8 V
+  [MQ-BMS] PROVA DID 5175 byte: 62 51 75 00 8A
+
+t (s); 0C regime (rpm); 0D velocità (km/h); 42 tensione modulo (V); 2A07 Start/stop battery voltage (V); 2A09 Start/stop battery current (A); 2A0C Start/stop battery state of charge (%); 2A0B Start/stop battery sensor temperature (°C); 028C State of charge [Audi-E-Tron, Audi-Q5] (%); 028C HV battery state of charge [Audi-Q8] (%); 028C byte; 1E1B Battery current limit, charging [Audi-E-Tron, Audi-Q5] (A); 1E1B Maximum dynamic charge current limit [Audi-Q8] (A); 1E1B byte; 1E1C Battery current limit, discharging [Audi-E-Tron, Audi-Q5] (A); 1E1C Maximum dynamic discharge current limit [Audi-Q8] (A); 1E1C byte; 1E2C Battery cell soc, maximum [Audi-E-Tron, Audi-Q5] (%); 1E2C Cell state of charge max, value [Audi-Q8] (%); 1E2C byte; 1E2D Battery cell soc, minimum [Audi-E-Tron, Audi-Q5] (%); 1E2D Cell state of charge min, value [Audi-Q8] (%); 1E2D byte; 1E33 HV battery cell voltage, maximum [Audi-E-Tron] (V); 1E33 HV battery cell voltage, maximum [Audi-E-Tron] (V); 1E33 HV battery cell voltage, maximum [Audi-Q5] (V); 1E33 Cell voltage max, value [Audi-Q8] (V); 1E33 byte; 1E34 HV battery cell voltage, minimum [Audi-E-Tron] (V); 1E34 HV battery cell voltage, minimum [Audi-E-Tron] (V); 1E34 HV battery cell voltage, minimum [Audi-Q5] (V); 1E34 Cell voltage min, value [Audi-Q8] (V); 1E34 byte; 1E40 HV battery cell voltage, #1 [Audi-E-Tron, Audi-Q5] (V); 1E40 HV battery cell 1 voltage [Audi-Q8] (V); 1E40 byte; 1E41 HV battery cell voltage, #2 [Audi-E-Tron, Audi-Q5] (V); 1E41 HV battery cell 2 voltage [Audi-Q8] (V); 1E41 byte; 1E42 HV battery cell voltage, #3 [Audi-E-Tron, Audi-Q5] (V); 1E42 HV battery cell 3 voltage [Audi-Q8] (V); 1E42 byte; 1E43 HV battery cell voltage, #4 [Audi-E-Tron, Audi-Q5] (V); 1E43 HV battery cell 4 voltage [Audi-Q8] (V); 1E43 byte; 2A0B Temperature, battery [Audi-E-Tron, Audi-Q5] (°C); 2A0B High voltage battery temperature [Audi-Q8] (°C); 2A0B byte; 5170 Discharge voltage, min [Audi-E-Tron, Audi-Q5] (V); 5170 Minimum discharge voltage [Audi-Q8] (V); 5170 byte; 5171 Charge voltage, max [Audi-E-Tron, Audi-Q5] (V); 5171 Maximum charge voltage [Audi-Q8] (V); 5171 byte; 1E1D Maximum predicted charge current limit [Audi-Q8] (A); 1E1D byte; 1E1E Maximum predicted discharge current limit [Audi-Q8] (A); 1E1E byte; 1E3C HV battery cell voltage sum [Audi-Q8] (V); 1E3C byte; 5172 Minimum predicted charge voltage [Audi-Q8] (V); 5172 byte; 5173 Minimum predicted discharge voltage [Audi-Q8] (V); 5173 byte; 5174 Minimum dynamic charge voltage [Audi-Q8] (V); 5174 byte; 5175 Minimum dynamic discharge voltage [Audi-Q8] (V); 5175 byte
+0; 797.5; 0; 14.72; 15.028; 1.506; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.769; 0.377; 15.997; 3.769; 0E B9 00 01; 3.754; 0.375; 15.997; 3.754; 0E AA 00 00; 4.5; 3.754; 0E AA; 4.5; 3.769; 0E B9; 4.5; 3.758; 0E AE; 4.5; 3.757; 0E AD; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.031; 00 3A B7; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+3.6; 1666.5; 0; 14.64; 15.023; 1.46; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.767; 0.377; 15.997; 3.767; 0E B7 00 01; 3.752; 0.375; 15.997; 3.752; 0E A8 00 00; 4.5; 3.752; 0E A8; 4.5; 3.768; 0E B8; 4.5; 3.756; 0E AC; 4.5; 3.756; 0E AC; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.034; 00 3A BA; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+7.2; 1572; 0; 14.68; 15.023; 1.481; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.766; 0.377; 15.997; 3.766; 0E B6 00 01; 3.751; 0.375; 15.997; 3.751; 0E A7 00 00; 4.5; 3.752; 0E A8; 4.5; 3.767; 0E B7; 4.5; 3.756; 0E AC; 4.5; 3.757; 0E AD; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.032; 00 3A B8; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+10.9; 812; 0; 14.72; 15.025; 1.529; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.768; 0.377; 15.997; 3.768; 0E B8 00 01; 3.753; 0.375; 15.997; 3.753; 0E A9 00 00; 4.5; 3.753; 0E A9; 4.5; 3.767; 0E B7; 4.5; 3.757; 0E AD; 4.5; 3.758; 0E AE; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.035; 00 3A BB; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+14.4; 801; 0; 14.72; 15.027; 1.489; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.768; 0.377; 15.997; 3.768; 0E B8 00 01; 3.753; 0.375; 15.997; 3.753; 0E A9 00 00; 4.5; 3.753; 0E A9; 4.5; 3.768; 0E B8; 4.5; 3.757; 0E AD; 4.5; 3.758; 0E AE; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.035; 00 3A BB; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+17.9; 799.5; 0; 14.74; 15.029; 1.534; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.769; 0.377; 15.997; 3.769; 0E B9 00 01; 3.753; 0.375; 15.997; 3.753; 0E A9 00 00; 4.5; 3.754; 0E AA; 4.5; 3.768; 0E B8; 4.5; 3.758; 0E AE; 4.5; 3.757; 0E AD; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.039; 00 3A BF; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+21.6; 802; 0; 14.72; 15.029; 1.503; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.769; 0.377; 15.997; 3.769; 0E B9 00 01; 3.753; 0.375; 15.997; 3.753; 0E A9 00 00; 4.5; 3.754; 0E AA; 4.5; 3.769; 0E B9; 4.5; 3.758; 0E AE; 4.5; 3.757; 0E AD; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.044; 00 3A C4; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+25.1; 804; 0; 14.74; 15.035; 1.534; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.77; 0.377; 15.997; 3.77; 0E BA 00 01; 3.754; 0.375; 15.997; 3.754; 0E AA 00 00; 4.5; 3.755; 0E AB; 4.5; 3.77; 0E BA; 4.5; 3.759; 0E AF; 4.5; 3.759; 0E AF; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.044; 00 3A C4; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+28.7; 798; 0; 14.76; 15.036; 1.507; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.77; 0.377; 15.997; 3.77; 0E BA 00 01; 3.755; 0.376; 15.997; 3.755; 0E AB 00 00; 4.5; 3.754; 0E AA; 4.5; 3.77; 0E BA; 4.5; 3.76; 0E B0; 4.5; 3.76; 0E B0; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.042; 00 3A C2; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+32.5; 802; 0; 14.74; 15.037; 1.544; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.771; 0.377; 15.997; 3.771; 0E BB 00 01; 3.755; 0.376; 15.997; 3.755; 0E AB 00 00; 4.5; 3.754; 0E AA; 4.5; 3.77; 0E BA; 4.5; 3.759; 0E AF; 4.5; 3.759; 0E AF; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.043; 00 3A C3; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+36.2; 799.5; 0; 14.74; 15.031; 1.512; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.769; 0.377; 15.997; 3.769; 0E B9 00 01; 3.753; 0.375; 15.997; 3.753; 0E A9 00 00; 4.5; 3.755; 0E AB; 4.5; 3.768; 0E B8; 4.5; 3.758; 0E AE; 4.5; 3.757; 0E AD; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.04; 00 3A C0; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+40; 800.5; 0; 14.76; 15.034; 1.569; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.77; 0.377; 15.997; 3.77; 0E BA 00 01; 3.755; 0.376; 15.997; 3.755; 0E AB 00 00; 4.5; 3.755; 0E AB; 4.5; 3.768; 0E B8; 4.5; 3.759; 0E AF; 4.5; 3.758; 0E AE; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.04; 00 3A C0; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+43.6; 800; 0; 14.72; 15.03; 1.539; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.769; 0.377; 15.997; 3.769; 0E B9 00 01; 3.753; 0.375; 15.997; 3.753; 0E A9 00 00; 4.5; 3.755; 0E AB; 4.5; 3.769; 0E B9; 4.5; 3.758; 0E AE; 4.5; 3.757; 0E AD; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.039; 00 3A BF; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+47.3; 800; 0; 14.72; 15.029; 1.522; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.77; 0.377; 15.997; 3.77; 0E BA 00 01; 3.755; 0.376; 15.997; 3.755; 0E AB 00 00; 4.5; 3.755; 0E AB; 4.5; 3.77; 0E BA; 4.5; 3.76; 0E B0; 4.5; 3.76; 0E B0; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.047; 00 3A C7; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+50.9; 803.5; 0; 14.74; 15.031; 1.51; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.77; 0.377; 15.997; 3.77; 0E BA 00 01; 3.756; 0.376; 15.997; 3.756; 0E AC 00 00; 4.5; 3.755; 0E AB; 4.5; 3.77; 0E BA; 4.5; 3.759; 0E AF; 4.5; 3.759; 0E AF; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.044; 00 3A C4; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+54.8; 1033; 0; 14.76; 15.044; 1.455; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.77; 0.377; 15.997; 3.77; 0E BA 00 01; 3.755; 0.376; 15.997; 3.755; 0E AB 00 00; 4.5; 3.754; 0E AA; 4.5; 3.769; 0E B9; 4.5; 3.759; 0E AF; 4.5; 3.759; 0E AF; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.039; 00 3A BF; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+58.4; 1205.5; 0; 14.72; 15.028; 1.531; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.771; 0.377; 15.997; 3.771; 0E BB 00 01; 3.755; 0.376; 15.997; 3.755; 0E AB 00 00; 4.5; 3.754; 0E AA; 4.5; 3.771; 0E BB; 4.5; 3.76; 0E B0; 4.5; 3.759; 0E AF; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.044; 00 3A C4; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+61.9; 802; 0; 14.76; 15.037; 1.52; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.77; 0.377; 15.997; 3.77; 0E BA 00 01; 3.755; 0.376; 15.997; 3.755; 0E AB 00 00; 4.5; 3.755; 0E AB; 4.5; 3.77; 0E BA; 4.5; 3.76; 0E B0; 4.5; 3.76; 0E B0; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.042; 00 3A C2; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+65.7; 801.5; 0; 14.74; 15.038; 1.544; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.77; 0.377; 15.997; 3.77; 0E BA 00 01; 3.756; 0.376; 15.997; 3.756; 0E AC 00 00; 4.5; 3.756; 0E AC; 4.5; 3.77; 0E BA; 4.5; 3.76; 0E B0; 4.5; 3.759; 0E AF; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.047; 00 3A C7; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+69.3; 800; 0; 14.76; 15.038; 1.515; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.77; 0.377; 15.997; 3.77; 0E BA 00 01; 3.756; 0.376; 15.997; 3.756; 0E AC 00 00; 4.5; 3.755; 0E AB; 4.5; 3.771; 0E BB; 4.5; 3.76; 0E B0; 4.5; 3.76; 0E B0; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.044; 00 3A C4; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+73; 799.5; 0; 14.76; 15.039; 1.494; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.77; 0.377; 15.997; 3.77; 0E BA 00 01; 3.756; 0.376; 15.997; 3.756; 0E AC 00 00; 4.5; 3.755; 0E AB; 4.5; 3.771; 0E BB; 4.5; 3.76; 0E B0; 4.5; 3.76; 0E B0; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.047; 00 3A C7; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+76.6; 799.5; 0; 14.74; 15.035; 1.506; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.771; 0.377; 15.997; 3.771; 0E BB 00 01; 3.756; 0.376; 15.997; 3.756; 0E AC 00 00; 4.5; 3.755; 0E AB; 4.5; 3.771; 0E BB; 4.5; 3.76; 0E B0; 4.5; 3.76; 0E B0; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.047; 00 3A C7; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+80.3; 793; 0; 14.76; 15.039; 1.543; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.771; 0.377; 15.997; 3.771; 0E BB 00 01; 3.756; 0.376; 15.997; 3.756; 0E AC 00 00; 4.5; 3.756; 0E AC; 4.5; 3.771; 0E BB; 4.5; 3.76; 0E B0; 4.5; 3.76; 0E B0; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.047; 00 3A C7; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+84; 795.5; 0; 14.74; 15.038; 1.506; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.771; 0.377; 15.997; 3.771; 0E BB 00 01; 3.755; 0.376; 15.997; 3.755; 0E AB 00 00; 4.5; 3.756; 0E AC; 4.5; 3.77; 0E BA; 4.5; 3.761; 0E B1; 4.5; 3.76; 0E B0; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.048; 00 3A C8; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+87.8; 810.5; 0; 14.76; 15.039; 1.513; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.771; 0.377; 15.997; 3.771; 0E BB 00 01; 3.756; 0.376; 15.997; 3.756; 0E AC 00 00; 4.5; 3.756; 0E AC; 4.5; 3.771; 0E BB; 4.5; 3.76; 0E B0; 4.5; 3.76; 0E B0; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.05; 00 3A CA; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+91.4; 801; 0; 14.74; 15.039; 1.524; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.77; 0.377; 15.997; 3.77; 0E BA 00 01; 3.756; 0.376; 15.997; 3.756; 0E AC 00 00; 4.5; 3.756; 0E AC; 4.5; 3.77; 0E BA; 4.5; 3.761; 0E B1; 4.5; 3.76; 0E B0; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.047; 00 3A C7; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+95.2; 798.5; 0; 14.72; 15.038; 1.52; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.772; 0.377; 15.997; 3.772; 0E BC 00 01; 3.758; 0.376; 15.997; 3.758; 0E AE 00 00; 4.5; 3.758; 0E AE; 4.5; 3.772; 0E BC; 4.5; 3.761; 0E B1; 4.5; 3.761; 0E B1; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.05; 00 3A CA; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+98.8; 1364.5; 0; 14.74; 15.037; 1.486; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.77; 0.377; 15.997; 3.77; 0E BA 00 01; 3.756; 0.376; 15.997; 3.756; 0E AC 00 00; 4.5; 3.755; 0E AB; 4.5; 3.77; 0E BA; 4.5; 3.76; 0E B0; 4.5; 3.759; 0E AF; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.047; 00 3A C7; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+102.6; 825.5; 0; 14.76; 15.038; 1.543; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.771; 0.377; 15.997; 3.771; 0E BB 00 01; 3.756; 0.376; 15.997; 3.756; 0E AC 00 00; 4.5; 3.756; 0E AC; 4.5; 3.771; 0E BB; 4.5; 3.761; 0E B1; 4.5; 3.761; 0E B1; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.048; 00 3A C8; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+106.3; 807; 0; 14.74; 15.039; 1.565; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.771; 0.377; 15.997; 3.771; 0E BB 00 01; 3.756; 0.376; 15.997; 3.756; 0E AC 00 00; 4.5; 3.756; 0E AC; 4.5; 3.771; 0E BB; 4.5; 3.76; 0E B0; 4.5; 3.76; 0E B0; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.048; 00 3A C8; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+109.9; 799; 0; 14.74; 15.04; 1.536; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.771; 0.377; 15.997; 3.771; 0E BB 00 01; 3.756; 0.376; 15.997; 3.756; 0E AC 00 00; 4.5; 3.756; 0E AC; 4.5; 3.771; 0E BB; 4.5; 3.76; 0E B0; 4.5; 3.761; 0E B1; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.05; 00 3A CA; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+113.4; 801.5; 0; 14.74; 15.04; 1.511; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.771; 0.377; 15.997; 3.771; 0E BB 00 01; 3.756; 0.376; 15.997; 3.756; 0E AC 00 00; 4.5; 3.755; 0E AB; 4.5; 3.771; 0E BB; 4.5; 3.76; 0E B0; 4.5; 3.76; 0E B0; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.047; 00 3A C7; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+116.9; 803; 0; 14.76; 15.04; 1.53; 71; 8; 27.2; 68; 44; 40.8; 204; 00 CC; 62; 310; 01 36; 100; 68; 44 00 01; 100; 67; 43 00 02; 3.771; 0.377; 15.997; 3.771; 0E BB 00 01; 3.756; 0.376; 15.997; 3.756; 0E AC 00 00; 4.5; 3.756; 0E AC; 4.5; 3.771; 0E BB; 4.5; 3.761; 0E B1; 4.5; 3.76; 0E B0; 15; 10; 6E; 138; 13.8; 00 8A; 158; 15.8; 00 9E; 77; 00 4D; 108; 00 6C; 15.051; 00 3A CB; 15.3; 00 99; 14.6; 00 92; 15.8; 00 9E; 13.8; 00 8A
+
+Campioni: 33. Minimo e massimo delle colonne numeriche:
+  0C regime (rpm): da 793 a 1666.5
+  0D velocità (km/h): da 0 a 0
+  42 tensione modulo (V): da 14.64 a 14.76
+  2A07 Start/stop battery voltage (V): da 15.023 a 15.044
+  2A09 Start/stop battery current (A): da 1.455 a 1.569
+  2A0C Start/stop battery state of charge (%): da 71 a 71
+  2A0B Start/stop battery sensor temperature (°C): da 8 a 8
+  028C State of charge [Audi-E-Tron, Audi-Q5] (%): da 27.2 a 27.2
+  028C HV battery state of charge [Audi-Q8] (%): da 68 a 68
+  1E1B Battery current limit, charging [Audi-E-Tron, Audi-Q5] (A): da 40.8 a 40.8
+  1E1B Maximum dynamic charge current limit [Audi-Q8] (A): da 204 a 204
+  1E1C Battery current limit, discharging [Audi-E-Tron, Audi-Q5] (A): da 62 a 62
+  1E1C Maximum dynamic discharge current limit [Audi-Q8] (A): da 310 a 310
+  1E2C Battery cell soc, maximum [Audi-E-Tron, Audi-Q5] (%): da 100 a 100
+  1E2C Cell state of charge max, value [Audi-Q8] (%): da 68 a 68
+  1E2D Battery cell soc, minimum [Audi-E-Tron, Audi-Q5] (%): da 100 a 100
+  1E2D Cell state of charge min, value [Audi-Q8] (%): da 67 a 67
+  1E33 HV battery cell voltage, maximum [Audi-E-Tron] (V): da 3.766 a 3.772
+  1E33 HV battery cell voltage, maximum [Audi-E-Tron] (V): da 0.377 a 0.377
+  1E33 HV battery cell voltage, maximum [Audi-Q5] (V): da 15.997 a 15.997
+  1E33 Cell voltage max, value [Audi-Q8] (V): da 3.766 a 3.772
+  1E34 HV battery cell voltage, minimum [Audi-E-Tron] (V): da 3.751 a 3.758
+  1E34 HV battery cell voltage, minimum [Audi-E-Tron] (V): da 0.375 a 0.376
+  1E34 HV battery cell voltage, minimum [Audi-Q5] (V): da 15.997 a 15.997
+  1E34 Cell voltage min, value [Audi-Q8] (V): da 3.751 a 3.758
+  1E40 HV battery cell voltage, #1 [Audi-E-Tron, Audi-Q5] (V): da 4.5 a 4.5
+  1E40 HV battery cell 1 voltage [Audi-Q8] (V): da 3.752 a 3.758
+  1E41 HV battery cell voltage, #2 [Audi-E-Tron, Audi-Q5] (V): da 4.5 a 4.5
+  1E41 HV battery cell 2 voltage [Audi-Q8] (V): da 3.767 a 3.772
+  1E42 HV battery cell voltage, #3 [Audi-E-Tron, Audi-Q5] (V): da 4.5 a 4.5
+  1E42 HV battery cell 3 voltage [Audi-Q8] (V): da 3.756 a 3.761
+  1E43 HV battery cell voltage, #4 [Audi-E-Tron, Audi-Q5] (V): da 4.5 a 4.5
+  1E43 HV battery cell 4 voltage [Audi-Q8] (V): da 3.756 a 3.761
+  2A0B Temperature, battery [Audi-E-Tron, Audi-Q5] (°C): da 15 a 15
+  2A0B High voltage battery temperature [Audi-Q8] (°C): da 10 a 10
+  5170 Discharge voltage, min [Audi-E-Tron, Audi-Q5] (V): da 138 a 138
+  5170 Minimum discharge voltage [Audi-Q8] (V): da 13.8 a 13.8
+  5171 Charge voltage, max [Audi-E-Tron, Audi-Q5] (V): da 158 a 158
+  5171 Maximum charge voltage [Audi-Q8] (V): da 15.8 a 15.8
+  1E1D Maximum predicted charge current limit [Audi-Q8] (A): da 77 a 77
+  1E1E Maximum predicted discharge current limit [Audi-Q8] (A): da 108 a 108
+  1E3C HV battery cell voltage sum [Audi-Q8] (V): da 15.031 a 15.051
+  5172 Minimum predicted charge voltage [Audi-Q8] (V): da 15.3 a 15.3
+  5173 Minimum predicted discharge voltage [Audi-Q8] (V): da 14.6 a 14.6
+  5174 Minimum dynamic charge voltage [Audi-Q8] (V): da 15.8 a 15.8
+  5175 Minimum dynamic discharge voltage [Audi-Q8] (V): da 13.8 a 13.8
+=== FINE CAMPIONAMENTO BATTERIA ===
+
+==================== Traccia TX/RX ====================
+TX ATI  (18 ms)
+RX ATI
+RX ELM327 v2.3
+TX ATZ  (1228 ms)
+RX ATZ
+RX ELM327 v2.3
+TX ATE0  (25 ms)
+RX ATE0
+RX OK
+TX ATL0  (13 ms)
+RX OK
+TX ATS1  (14 ms)
+RX OK
+TX ATH1  (14 ms)
+RX OK
+TX ATD0  (14 ms)
+RX OK
+TX ATAT0  (45 ms)
+RX OK
+TX ATSP0  (15 ms)
+RX OK
+TX ATI  (22 ms)
+RX ELM327 v2.3
+TX AT@1  (46 ms)
+RX OBDII to RS232 Interpreter
+TX STI  (27 ms)
+RX STN1170 v4.3.2
+TX 0100  (6224 ms)
+RX SEARCHING...
+RX 7E9 06 41 00 98 18 00 01
+RX 7E8 06 41 00 BE 3E A8 13
+TX ATDPN  (25 ms)
+RX A6
+TX ATDP  (23 ms)
+RX AUTO, ISO 15765-4 (CAN 11/500)
+TX ATRV  (30 ms)
+RX 15.0V
+TX ATSP6  (35 ms)
+RX OK
+TX ATSH7E0  (30 ms)
+RX OK
+TX ATCF700  (16 ms)
+RX OK
+TX ATCM700  (28 ms)
+RX OK
+TX ATFCSD300005  (14 ms)
+RX OK
+TX ATSH710  (14 ms)
+RX OK
+TX ATAT1  (12 ms)
+RX OK
+TX 3E00  (125 ms)
+RX 77A 02 7E 00
+TX ATSP7  (30 ms)
+RX OK
+TX ATCF17FE0000  (29 ms)
+RX OK
+TX ATCM1FFFFF00  (29 ms)
+RX OK
+TX ATFCSD300005  (27 ms)
+RX OK
+TX ATCP17  (31 ms)
+RX OK
+TX ATSHFC00AE  (19 ms)
+RX OK
+TX 3E00  (139 ms)
+RX 17 FE 00 AE 02 7E 00
+TX ATFCSH17FC00AE  (26 ms)
+RX OK
+TX ATFCSM1  (13 ms)
+RX OK
+TX STCFCPA 17FC00AE, 17FE00AE  (13 ms)
+RX OK
+TX 22F197  (156 ms)
+RX 17 FE 00 AE 10 10 62 F1 97 4D 51 2D
+RX 17 FE 00 AE 21 42 4D 53 20 20 20 20
+RX 17 FE 00 AE 22 20 20 20 AA AA AA AA
+TX 1003  (101 ms)
+RX 17 FE 00 AE 06 50 03 00 32 01 F4
+TX 22028C  (76 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 22189B  (85 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 22189D  (105 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E0E  (93 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E0F  (93 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E1B  (94 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (89 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (77 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (95 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (80 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E B5 00 01
+TX 221E34  (70 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E A8 00 00
+TX 221E3B  (80 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E40  (72 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E A1
+TX 221E41  (85 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E B4
+TX 221E42  (66 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E AC
+TX 221E43  (82 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E AC
+TX 221E44  (59 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E45  (64 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E46  (78 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E47  (83 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E48  (54 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E49  (62 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E4A  (57 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E4B  (59 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E4C  (54 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E4D  (58 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E4E  (56 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E4F  (62 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E50  (72 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E51  (73 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E52  (56 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E53  (43 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E54  (56 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E55  (56 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E56  (43 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E57  (46 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E58  (39 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E59  (45 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E5A  (42 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E5B  (64 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E5C  (56 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E5D  (57 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E5E  (52 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E5F  (56 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E60  (57 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E61  (47 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E62  (54 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E63  (39 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E64  (51 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E65  (64 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E66  (41 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E67  (58 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E68  (51 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E69  (39 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E6A  (54 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E6B  (41 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E6C  (47 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E6D  (44 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E6E  (43 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E6F  (42 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E70  (45 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E71  (58 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E72  (55 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E73  (71 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E74  (57 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E75  (56 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E76  (73 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E77  (53 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E78  (53 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E79  (56 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E7A  (57 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E7B  (51 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E7C  (57 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E7D  (42 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E7E  (63 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E7F  (60 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E80  (43 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E81  (51 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E82  (40 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E83  (43 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E84  (64 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E85  (47 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E86  (58 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E87  (41 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E88  (45 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E89  (62 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E8A  (40 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E8B  (54 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E8C  (42 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E8D  (58 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E8E  (44 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E8F  (57 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E90  (45 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E91  (54 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E92  (52 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E93  (43 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E94  (58 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E95  (55 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E96  (43 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E97  (56 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E98  (56 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E99  (57 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E9A  (46 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E9B  (39 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E9C  (61 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E9D  (53 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E9E  (62 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E9F  (40 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221EA0  (62 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221EA1  (43 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221EA2  (43 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221EA3  (47 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221EA4  (46 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221EA5  (72 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221EA6  (40 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221EA7  (47 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221EA8  (48 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221EA9  (56 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221EAA  (67 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221EAB  (71 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 222A0B  (57 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (40 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (72 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 22743B  (59 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 227448  (62 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 22F40C  (56 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 22F40D  (56 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221823  (57 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 221E1D  (62 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (54 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (57 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A BE
+TX 221E3D  (41 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX 225172  (58 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (70 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (48 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (59 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX 22F45B  (72 ms)
+RX 17 FE 00 AE 03 7F 22 31
+TX ATSP6  (29 ms)
+RX OK
+TX ATAR  (15 ms)
+RX OK
+TX ATFCSM0  (12 ms)
+RX OK
+TX ATSH7E0  (19 ms)
+RX OK
+TX 010C0D42  (150 ms)
+RX 7E8 10 09 41 0C 0C 76 0D 00
+RX 7E8 21 42 39 80 00 00 00 00
+TX ATCF700  (25 ms)
+RX OK
+TX ATCM700  (31 ms)
+RX OK
+TX ATFCSD300005  (27 ms)
+RX OK
+TX ATSH710  (18 ms)
+RX OK
+TX ATFCSH710  (20 ms)
+RX OK
+TX ATFCSM1  (13 ms)
+RX OK
+TX STCFCPA 710, 77A  (13 ms)
+RX OK
+TX 222A07  (124 ms)
+RX 77A 05 62 2A 07 2B 14
+TX 222A09  (107 ms)
+RX 77A 07 62 2A 09 00 00 05 E2
+TX 222A0C  (99 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (85 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (35 ms)
+RX OK
+TX ATCF17FE0000  (21 ms)
+RX OK
+TX ATCM1FFFFF00  (13 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATCP17  (11 ms)
+RX OK
+TX ATSHFC00AE  (14 ms)
+RX OK
+TX ATFCSH17FC00AE  (12 ms)
+RX OK
+TX 22028C  (132 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (142 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (130 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (117 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (81 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (84 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E B9 00 01
+TX 221E34  (77 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AA 00 00
+TX 221E40  (92 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AA
+TX 221E41  (102 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E B9
+TX 221E42  (95 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E AE
+TX 221E43  (85 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E AD
+TX 222A0B  (83 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (99 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (84 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (84 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (53 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (65 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A B7
+TX 225172  (56 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (66 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (67 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (53 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (25 ms)
+RX OK
+TX ATAR  (29 ms)
+RX OK
+TX ATFCSM0  (31 ms)
+RX OK
+TX ATSH7E0  (12 ms)
+RX OK
+TX 010C0D42  (140 ms)
+RX 7E8 10 09 41 0C 1A 0A 0D 00
+RX 7E8 21 42 39 30 00 00 00 00
+TX ATCF700  (26 ms)
+RX OK
+TX ATCM700  (12 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATSH710  (12 ms)
+RX OK
+TX ATFCSH710  (22 ms)
+RX OK
+TX ATFCSM1  (12 ms)
+RX OK
+TX 222A07  (126 ms)
+RX 77A 05 62 2A 07 2B 0F
+TX 222A09  (131 ms)
+RX 77A 07 62 2A 09 00 00 05 B4
+TX 222A0C  (84 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (86 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (24 ms)
+RX OK
+TX ATCF17FE0000  (13 ms)
+RX OK
+TX ATCM1FFFFF00  (13 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATCP17  (18 ms)
+RX OK
+TX ATSHFC00AE  (22 ms)
+RX OK
+TX ATFCSH17FC00AE  (11 ms)
+RX OK
+TX 22028C  (125 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (138 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (121 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (115 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (89 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (102 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E B7 00 01
+TX 221E34  (81 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E A8 00 00
+TX 221E40  (84 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E A8
+TX 221E41  (84 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E B8
+TX 221E42  (83 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E AC
+TX 221E43  (81 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E AC
+TX 222A0B  (87 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (85 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (71 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (106 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (81 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (65 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A BA
+TX 225172  (54 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (55 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (53 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (77 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (25 ms)
+RX OK
+TX ATAR  (33 ms)
+RX OK
+TX ATFCSM0  (27 ms)
+RX OK
+TX ATSH7E0  (12 ms)
+RX OK
+TX 010C0D42  (136 ms)
+RX 7E8 10 09 41 0C 18 90 0D 00
+RX 7E8 21 42 39 58 00 00 00 00
+TX ATCF700  (29 ms)
+RX OK
+TX ATCM700  (29 ms)
+RX OK
+TX ATFCSD300005  (36 ms)
+RX OK
+TX ATSH710  (19 ms)
+RX OK
+TX ATFCSH710  (12 ms)
+RX OK
+TX ATFCSM1  (30 ms)
+RX OK
+TX 222A07  (139 ms)
+RX 77A 05 62 2A 07 2B 0F
+TX 222A09  (132 ms)
+RX 77A 07 62 2A 09 00 00 05 C9
+TX 222A0C  (84 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (95 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (21 ms)
+RX OK
+TX ATCF17FE0000  (24 ms)
+RX OK
+TX ATCM1FFFFF00  (29 ms)
+RX OK
+TX ATFCSD300005  (29 ms)
+RX OK
+TX ATCP17  (29 ms)
+RX OK
+TX ATSHFC00AE  (26 ms)
+RX OK
+TX ATFCSH17FC00AE  (29 ms)
+RX OK
+TX 22028C  (118 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (123 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (135 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (116 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (84 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (85 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E B6 00 01
+TX 221E34  (85 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E A7 00 00
+TX 221E40  (104 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E A8
+TX 221E41  (106 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E B7
+TX 221E42  (85 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E AC
+TX 221E43  (102 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E AD
+TX 222A0B  (84 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (107 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (89 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (94 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (70 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (68 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A B8
+TX 225172  (85 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (69 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (85 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (64 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (33 ms)
+RX OK
+TX ATAR  (25 ms)
+RX OK
+TX ATFCSM0  (30 ms)
+RX OK
+TX ATSH7E0  (28 ms)
+RX OK
+TX 010C0D42  (138 ms)
+RX 7E8 10 09 41 0C 0C B0 0D 00
+RX 7E8 21 42 39 80 00 00 00 00
+TX ATCF700  (12 ms)
+RX OK
+TX ATCM700  (13 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATSH710  (12 ms)
+RX OK
+TX ATFCSH710  (7 ms)
+RX OK
+TX ATFCSM1  (12 ms)
+RX OK
+TX 222A07  (125 ms)
+RX 77A 05 62 2A 07 2B 11
+TX 222A09  (129 ms)
+RX 77A 07 62 2A 09 00 00 05 F9
+TX 222A0C  (76 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (74 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (35 ms)
+RX OK
+TX ATCF17FE0000  (6 ms)
+RX OK
+TX ATCM1FFFFF00  (12 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATCP17  (12 ms)
+RX OK
+TX ATSHFC00AE  (13 ms)
+RX OK
+TX ATFCSH17FC00AE  (17 ms)
+RX OK
+TX 22028C  (135 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (118 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (121 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (120 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (100 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (85 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E B8 00 01
+TX 221E34  (83 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E A9 00 00
+TX 221E40  (100 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E A9
+TX 221E41  (89 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E B7
+TX 221E42  (90 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E AD
+TX 221E43  (84 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E AE
+TX 222A0B  (87 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (82 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (84 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (95 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (69 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (68 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A BB
+TX 225172  (83 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (53 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (64 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (69 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (24 ms)
+RX OK
+TX ATAR  (36 ms)
+RX OK
+TX ATFCSM0  (22 ms)
+RX OK
+TX ATSH7E0  (26 ms)
+RX OK
+TX 010C0D42  (160 ms)
+RX 7E8 10 09 41 0C 0C 84 0D 00
+RX 7E8 21 42 39 80 00 00 00 00
+TX ATCF700  (18 ms)
+RX OK
+TX ATCM700  (29 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATSH710  (26 ms)
+RX OK
+TX ATFCSH710  (12 ms)
+RX OK
+TX ATFCSM1  (13 ms)
+RX OK
+TX 222A07  (112 ms)
+RX 77A 05 62 2A 07 2B 13
+TX 222A09  (118 ms)
+RX 77A 07 62 2A 09 00 00 05 D1
+TX 222A0C  (69 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (74 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (29 ms)
+RX OK
+TX ATCF17FE0000  (12 ms)
+RX OK
+TX ATCM1FFFFF00  (14 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATCP17  (23 ms)
+RX OK
+TX ATSHFC00AE  (13 ms)
+RX OK
+TX ATFCSH17FC00AE  (12 ms)
+RX OK
+TX 22028C  (139 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (117 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (117 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (117 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (106 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (71 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E B8 00 01
+TX 221E34  (85 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E A9 00 00
+TX 221E40  (101 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E A9
+TX 221E41  (101 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E B8
+TX 221E42  (97 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E AD
+TX 221E43  (80 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E AE
+TX 222A0B  (84 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (101 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (101 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (84 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (59 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (60 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A BB
+TX 225172  (53 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (58 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (86 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (59 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (24 ms)
+RX OK
+TX ATAR  (32 ms)
+RX OK
+TX ATFCSM0  (12 ms)
+RX OK
+TX ATSH7E0  (12 ms)
+RX OK
+TX 010C0D42  (157 ms)
+RX 7E8 10 09 41 0C 0C 7E 0D 00
+RX 7E8 21 42 39 94 00 00 00 00
+TX ATCF700  (26 ms)
+RX OK
+TX ATCM700  (13 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATSH710  (35 ms)
+RX OK
+TX ATFCSH710  (20 ms)
+RX OK
+TX ATFCSM1  (30 ms)
+RX OK
+TX 222A07  (123 ms)
+RX 77A 05 62 2A 07 2B 15
+TX 222A09  (128 ms)
+RX 77A 07 62 2A 09 00 00 05 FE
+TX 222A0C  (88 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (98 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (23 ms)
+RX OK
+TX ATCF17FE0000  (31 ms)
+RX OK
+TX ATCM1FFFFF00  (33 ms)
+RX OK
+TX ATFCSD300005  (23 ms)
+RX OK
+TX ATCP17  (28 ms)
+RX OK
+TX ATSHFC00AE  (30 ms)
+RX OK
+TX ATFCSH17FC00AE  (26 ms)
+RX OK
+TX 22028C  (124 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (131 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (133 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (117 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (100 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (78 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E B9 00 01
+TX 221E34  (82 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E A9 00 00
+TX 221E40  (84 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AA
+TX 221E41  (85 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E B8
+TX 221E42  (100 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E AE
+TX 221E43  (90 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E AD
+TX 222A0B  (106 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (101 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (97 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (73 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (85 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (65 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A BF
+TX 225172  (69 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (54 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (75 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (76 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (28 ms)
+RX OK
+TX ATAR  (30 ms)
+RX OK
+TX ATFCSM0  (19 ms)
+RX OK
+TX ATSH7E0  (29 ms)
+RX OK
+TX 010C0D42  (139 ms)
+RX 7E8 10 09 41 0C 0C 88 0D 00
+RX 7E8 21 42 39 80 00 00 00 00
+TX ATCF700  (33 ms)
+RX OK
+TX ATCM700  (23 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATSH710  (12 ms)
+RX OK
+TX ATFCSH710  (12 ms)
+RX OK
+TX ATFCSM1  (13 ms)
+RX OK
+TX 222A07  (123 ms)
+RX 77A 05 62 2A 07 2B 15
+TX 222A09  (132 ms)
+RX 77A 07 62 2A 09 00 00 05 DF
+TX 222A0C  (100 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (73 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (29 ms)
+RX OK
+TX ATCF17FE0000  (12 ms)
+RX OK
+TX ATCM1FFFFF00  (13 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATCP17  (12 ms)
+RX OK
+TX ATSHFC00AE  (13 ms)
+RX OK
+TX ATFCSH17FC00AE  (12 ms)
+RX OK
+TX 22028C  (123 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (145 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (146 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (116 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (86 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (86 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E B9 00 01
+TX 221E34  (100 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E A9 00 00
+TX 221E40  (88 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AA
+TX 221E41  (92 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E B9
+TX 221E42  (85 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E AE
+TX 221E43  (107 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E AD
+TX 222A0B  (71 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (103 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (85 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (86 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (63 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (69 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A C4
+TX 225172  (70 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (69 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (56 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (58 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (31 ms)
+RX OK
+TX ATAR  (28 ms)
+RX OK
+TX ATFCSM0  (30 ms)
+RX OK
+TX ATSH7E0  (30 ms)
+RX OK
+TX 010C0D42  (154 ms)
+RX 7E8 10 09 41 0C 0C 90 0D 00
+RX 7E8 21 42 39 94 00 00 00 00
+TX ATCF700  (39 ms)
+RX OK
+TX ATCM700  (24 ms)
+RX OK
+TX ATFCSD300005  (27 ms)
+RX OK
+TX ATSH710  (12 ms)
+RX OK
+TX ATFCSH710  (12 ms)
+RX OK
+TX ATFCSM1  (13 ms)
+RX OK
+TX 222A07  (118 ms)
+RX 77A 05 62 2A 07 2B 1B
+TX 222A09  (138 ms)
+RX 77A 07 62 2A 09 00 00 05 FE
+TX 222A0C  (74 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (84 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (24 ms)
+RX OK
+TX ATCF17FE0000  (13 ms)
+RX OK
+TX ATCM1FFFFF00  (13 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATCP17  (12 ms)
+RX OK
+TX ATSHFC00AE  (7 ms)
+RX OK
+TX ATFCSH17FC00AE  (12 ms)
+RX OK
+TX 22028C  (124 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (115 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (139 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (126 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (101 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (84 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BA 00 01
+TX 221E34  (100 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AA 00 00
+TX 221E40  (83 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AB
+TX 221E41  (72 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E BA
+TX 221E42  (108 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E AF
+TX 221E43  (86 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E AF
+TX 222A0B  (85 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (97 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (101 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (85 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (68 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (53 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A C4
+TX 225172  (67 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (72 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (64 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (69 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (16 ms)
+RX OK
+TX ATAR  (28 ms)
+RX OK
+TX ATFCSM0  (26 ms)
+RX OK
+TX ATSH7E0  (25 ms)
+RX OK
+TX 010C0D42  (155 ms)
+RX 7E8 10 09 41 0C 0C 78 0D 00
+RX 7E8 21 42 39 A8 00 00 00 00
+TX ATCF700  (33 ms)
+RX OK
+TX ATCM700  (22 ms)
+RX OK
+TX ATFCSD300005  (29 ms)
+RX OK
+TX ATSH710  (28 ms)
+RX OK
+TX ATFCSH710  (30 ms)
+RX OK
+TX ATFCSM1  (27 ms)
+RX OK
+TX 222A07  (135 ms)
+RX 77A 05 62 2A 07 2B 1C
+TX 222A09  (135 ms)
+RX 77A 07 62 2A 09 00 00 05 E3
+TX 222A0C  (87 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (70 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (25 ms)
+RX OK
+TX ATCF17FE0000  (31 ms)
+RX OK
+TX ATCM1FFFFF00  (27 ms)
+RX OK
+TX ATFCSD300005  (38 ms)
+RX OK
+TX ATCP17  (17 ms)
+RX OK
+TX ATSHFC00AE  (26 ms)
+RX OK
+TX ATFCSH17FC00AE  (30 ms)
+RX OK
+TX 22028C  (137 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (117 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (127 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (138 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (100 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (96 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BA 00 01
+TX 221E34  (98 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AB 00 00
+TX 221E40  (100 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AA
+TX 221E41  (85 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E BA
+TX 221E42  (101 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E B0
+TX 221E43  (101 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E B0
+TX 222A0B  (105 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (112 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (100 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (102 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (69 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (58 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A C2
+TX 225172  (90 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (53 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (65 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (54 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (29 ms)
+RX OK
+TX ATAR  (31 ms)
+RX OK
+TX ATFCSM0  (26 ms)
+RX OK
+TX ATSH7E0  (30 ms)
+RX OK
+TX 010C0D42  (154 ms)
+RX 7E8 10 09 41 0C 0C 88 0D 00
+RX 7E8 21 42 39 94 00 00 00 00
+TX ATCF700  (31 ms)
+RX OK
+TX ATCM700  (23 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATSH710  (12 ms)
+RX OK
+TX ATFCSH710  (12 ms)
+RX OK
+TX ATFCSM1  (13 ms)
+RX OK
+TX 222A07  (107 ms)
+RX 77A 05 62 2A 07 2B 1D
+TX 222A09  (133 ms)
+RX 77A 07 62 2A 09 00 00 06 08
+TX 222A0C  (99 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (70 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (23 ms)
+RX OK
+TX ATCF17FE0000  (13 ms)
+RX OK
+TX ATCM1FFFFF00  (13 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATCP17  (12 ms)
+RX OK
+TX ATSHFC00AE  (23 ms)
+RX OK
+TX ATFCSH17FC00AE  (27 ms)
+RX OK
+TX 22028C  (139 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (117 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (137 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (137 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (99 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (100 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BB 00 01
+TX 221E34  (99 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AB 00 00
+TX 221E40  (102 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AA
+TX 221E41  (96 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E BA
+TX 221E42  (84 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E AF
+TX 221E43  (84 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E AF
+TX 222A0B  (88 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (80 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (84 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (100 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (55 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (64 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A C3
+TX 225172  (68 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (70 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (71 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (70 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (27 ms)
+RX OK
+TX ATAR  (31 ms)
+RX OK
+TX ATFCSM0  (12 ms)
+RX OK
+TX ATSH7E0  (8 ms)
+RX OK
+TX 010C0D42  (157 ms)
+RX 7E8 10 09 41 0C 0C 7E 0D 00
+RX 7E8 21 42 39 94 00 00 00 00
+TX ATCF700  (30 ms)
+RX OK
+TX ATCM700  (26 ms)
+RX OK
+TX ATFCSD300005  (27 ms)
+RX OK
+TX ATSH710  (28 ms)
+RX OK
+TX ATFCSH710  (29 ms)
+RX OK
+TX ATFCSM1  (27 ms)
+RX OK
+TX 222A07  (135 ms)
+RX 77A 05 62 2A 07 2B 17
+TX 222A09  (135 ms)
+RX 77A 07 62 2A 09 00 00 05 E8
+TX 222A0C  (99 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (74 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (29 ms)
+RX OK
+TX ATCF17FE0000  (36 ms)
+RX OK
+TX ATCM1FFFFF00  (20 ms)
+RX OK
+TX ATFCSD300005  (38 ms)
+RX OK
+TX ATCP17  (18 ms)
+RX OK
+TX ATSHFC00AE  (30 ms)
+RX OK
+TX ATFCSH17FC00AE  (30 ms)
+RX OK
+TX 22028C  (117 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (137 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (138 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (117 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (101 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (101 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E B9 00 01
+TX 221E34  (100 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E A9 00 00
+TX 221E40  (99 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AB
+TX 221E41  (106 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E B8
+TX 221E42  (90 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E AE
+TX 221E43  (100 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E AD
+TX 222A0B  (94 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (99 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (85 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (86 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (85 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (65 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A C0
+TX 225172  (85 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (85 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (59 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (52 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (30 ms)
+RX OK
+TX ATAR  (34 ms)
+RX OK
+TX ATFCSM0  (23 ms)
+RX OK
+TX ATSH7E0  (31 ms)
+RX OK
+TX 010C0D42  (136 ms)
+RX 7E8 10 09 41 0C 0C 82 0D 00
+RX 7E8 21 42 39 A8 00 00 00 00
+TX ATCF700  (19 ms)
+RX OK
+TX ATCM700  (24 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATSH710  (12 ms)
+RX OK
+TX ATFCSH710  (12 ms)
+RX OK
+TX ATFCSM1  (13 ms)
+RX OK
+TX 222A07  (123 ms)
+RX 77A 05 62 2A 07 2B 1A
+TX 222A09  (132 ms)
+RX 77A 07 62 2A 09 00 00 06 21
+TX 222A0C  (83 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (86 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (25 ms)
+RX OK
+TX ATCF17FE0000  (13 ms)
+RX OK
+TX ATCM1FFFFF00  (12 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATCP17  (18 ms)
+RX OK
+TX ATSHFC00AE  (22 ms)
+RX OK
+TX ATFCSH17FC00AE  (11 ms)
+RX OK
+TX 22028C  (141 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (131 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (122 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (134 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (101 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (90 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BA 00 01
+TX 221E34  (88 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AB 00 00
+TX 221E40  (87 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AB
+TX 221E41  (99 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E B8
+TX 221E42  (89 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E AF
+TX 221E43  (106 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E AE
+TX 222A0B  (106 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (101 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (86 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (85 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (59 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (76 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A C0
+TX 225172  (88 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (91 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (54 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (54 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (30 ms)
+RX OK
+TX ATAR  (25 ms)
+RX OK
+TX ATFCSM0  (13 ms)
+RX OK
+TX ATSH7E0  (27 ms)
+RX OK
+TX 010C0D42  (139 ms)
+RX 7E8 10 09 41 0C 0C 80 0D 00
+RX 7E8 21 42 39 80 00 00 00 00
+TX ATCF700  (27 ms)
+RX OK
+TX ATCM700  (29 ms)
+RX OK
+TX ATFCSD300005  (34 ms)
+RX OK
+TX ATSH710  (22 ms)
+RX OK
+TX ATFCSH710  (28 ms)
+RX OK
+TX ATFCSM1  (29 ms)
+RX OK
+TX 222A07  (122 ms)
+RX 77A 05 62 2A 07 2B 16
+TX 222A09  (133 ms)
+RX 77A 07 62 2A 09 00 00 06 03
+TX 222A0C  (70 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (70 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (26 ms)
+RX OK
+TX ATCF17FE0000  (29 ms)
+RX OK
+TX ATCM1FFFFF00  (27 ms)
+RX OK
+TX ATFCSD300005  (38 ms)
+RX OK
+TX ATCP17  (24 ms)
+RX OK
+TX ATSHFC00AE  (23 ms)
+RX OK
+TX ATFCSH17FC00AE  (30 ms)
+RX OK
+TX 22028C  (120 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (139 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (146 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (131 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (101 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (90 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E B9 00 01
+TX 221E34  (111 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E A9 00 00
+TX 221E40  (81 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AB
+TX 221E41  (84 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E B9
+TX 221E42  (101 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E AE
+TX 221E43  (85 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E AD
+TX 222A0B  (84 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (98 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (101 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (84 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (94 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (65 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A BF
+TX 225172  (58 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (54 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (55 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (55 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (30 ms)
+RX OK
+TX ATAR  (26 ms)
+RX OK
+TX ATFCSM0  (27 ms)
+RX OK
+TX ATSH7E0  (22 ms)
+RX OK
+TX 010C0D42  (155 ms)
+RX 7E8 10 09 41 0C 0C 80 0D 00
+RX 7E8 21 42 39 80 00 00 00 00
+TX ATCF700  (28 ms)
+RX OK
+TX ATCM700  (19 ms)
+RX OK
+TX ATFCSD300005  (23 ms)
+RX OK
+TX ATSH710  (13 ms)
+RX OK
+TX ATFCSH710  (12 ms)
+RX OK
+TX ATFCSM1  (13 ms)
+RX OK
+TX 222A07  (123 ms)
+RX 77A 05 62 2A 07 2B 15
+TX 222A09  (112 ms)
+RX 77A 07 62 2A 09 00 00 05 F2
+TX 222A0C  (99 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (86 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (35 ms)
+RX OK
+TX ATCF17FE0000  (22 ms)
+RX OK
+TX ATCM1FFFFF00  (12 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATCP17  (12 ms)
+RX OK
+TX ATSHFC00AE  (12 ms)
+RX OK
+TX ATFCSH17FC00AE  (13 ms)
+RX OK
+TX 22028C  (141 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (143 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (116 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (116 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (100 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (106 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BA 00 01
+TX 221E34  (104 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AB 00 00
+TX 221E40  (90 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AB
+TX 221E41  (84 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E BA
+TX 221E42  (84 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E B0
+TX 221E43  (85 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E B0
+TX 222A0B  (106 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (106 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (105 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (96 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (68 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (80 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A C7
+TX 225172  (73 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (59 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (60 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (61 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (26 ms)
+RX OK
+TX ATAR  (25 ms)
+RX OK
+TX ATFCSM0  (12 ms)
+RX OK
+TX ATSH7E0  (17 ms)
+RX OK
+TX 010C0D42  (150 ms)
+RX 7E8 10 09 41 0C 0C 8E 0D 00
+RX 7E8 21 42 39 94 00 00 00 00
+TX ATCF700  (28 ms)
+RX OK
+TX ATCM700  (31 ms)
+RX OK
+TX ATFCSD300005  (27 ms)
+RX OK
+TX ATSH710  (30 ms)
+RX OK
+TX ATFCSH710  (19 ms)
+RX OK
+TX ATFCSM1  (30 ms)
+RX OK
+TX 222A07  (123 ms)
+RX 77A 05 62 2A 07 2B 17
+TX 222A09  (140 ms)
+RX 77A 07 62 2A 09 00 00 05 E6
+TX 222A0C  (88 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (100 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (23 ms)
+RX OK
+TX ATCF17FE0000  (29 ms)
+RX OK
+TX ATCM1FFFFF00  (29 ms)
+RX OK
+TX ATFCSD300005  (30 ms)
+RX OK
+TX ATCP17  (33 ms)
+RX OK
+TX ATSHFC00AE  (38 ms)
+RX OK
+TX ATFCSH17FC00AE  (30 ms)
+RX OK
+TX 22028C  (122 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (148 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (138 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (119 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (82 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (84 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BA 00 01
+TX 221E34  (88 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AC 00 00
+TX 221E40  (103 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AB
+TX 221E41  (99 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E BA
+TX 221E42  (102 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E AF
+TX 221E43  (107 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E AF
+TX 222A0B  (100 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (99 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (85 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (90 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (75 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (84 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A C4
+TX 225172  (64 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (69 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (85 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (73 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (29 ms)
+RX OK
+TX ATAR  (32 ms)
+RX OK
+TX ATFCSM0  (29 ms)
+RX OK
+TX ATSH7E0  (25 ms)
+RX OK
+TX 010C0D42  (156 ms)
+RX 7E8 10 09 41 0C 10 24 0D 00
+RX 7E8 21 42 39 A8 00 00 00 00
+TX ATCF700  (25 ms)
+RX OK
+TX ATCM700  (18 ms)
+RX OK
+TX ATFCSD300005  (24 ms)
+RX OK
+TX ATSH710  (27 ms)
+RX OK
+TX ATFCSH710  (12 ms)
+RX OK
+TX ATFCSM1  (13 ms)
+RX OK
+TX 222A07  (107 ms)
+RX 77A 05 62 2A 07 2B 24
+TX 222A09  (132 ms)
+RX 77A 07 62 2A 09 00 00 05 AF
+TX 222A0C  (69 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (74 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (22 ms)
+RX OK
+TX ATCF17FE0000  (13 ms)
+RX OK
+TX ATCM1FFFFF00  (13 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATCP17  (12 ms)
+RX OK
+TX ATSHFC00AE  (13 ms)
+RX OK
+TX ATFCSH17FC00AE  (12 ms)
+RX OK
+TX 22028C  (119 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (137 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (123 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (132 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (98 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (84 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BA 00 01
+TX 221E34  (89 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AB 00 00
+TX 221E40  (73 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AA
+TX 221E41  (88 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E B9
+TX 221E42  (84 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E AF
+TX 221E43  (100 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E AF
+TX 222A0B  (102 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (102 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (105 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (90 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (54 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (70 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A BF
+TX 225172  (86 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (81 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (69 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (54 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (27 ms)
+RX OK
+TX ATAR  (11 ms)
+RX OK
+TX ATFCSM0  (12 ms)
+RX OK
+TX ATSH7E0  (10 ms)
+RX OK
+TX 010C0D42  (157 ms)
+RX 7E8 10 09 41 0C 12 D6 0D 00
+RX 7E8 21 42 39 80 00 00 00 00
+TX ATCF700  (19 ms)
+RX OK
+TX ATCM700  (14 ms)
+RX OK
+TX ATFCSD300005  (15 ms)
+RX OK
+TX ATSH710  (14 ms)
+RX OK
+TX ATFCSH710  (14 ms)
+RX OK
+TX ATFCSM1  (15 ms)
+RX OK
+TX 222A07  (106 ms)
+RX 77A 05 62 2A 07 2B 14
+TX 222A09  (124 ms)
+RX 77A 07 62 2A 09 00 00 05 FB
+TX 222A0C  (96 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (84 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (23 ms)
+RX OK
+TX ATCF17FE0000  (13 ms)
+RX OK
+TX ATCM1FFFFF00  (13 ms)
+RX OK
+TX ATFCSD300005  (18 ms)
+RX OK
+TX ATCP17  (22 ms)
+RX OK
+TX ATSHFC00AE  (12 ms)
+RX OK
+TX ATFCSH17FC00AE  (29 ms)
+RX OK
+TX 22028C  (123 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (115 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (139 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (138 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (85 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (99 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BB 00 01
+TX 221E34  (99 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AB 00 00
+TX 221E40  (84 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AA
+TX 221E41  (96 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E BB
+TX 221E42  (100 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E B0
+TX 221E43  (101 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E AF
+TX 222A0B  (100 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (85 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (106 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (95 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (69 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (85 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A C4
+TX 225172  (75 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (59 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (67 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (55 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (26 ms)
+RX OK
+TX ATAR  (26 ms)
+RX OK
+TX ATFCSM0  (16 ms)
+RX OK
+TX ATSH7E0  (25 ms)
+RX OK
+TX 010C0D42  (154 ms)
+RX 7E8 10 09 41 0C 0C 88 0D 00
+RX 7E8 21 42 39 A8 00 00 00 00
+TX ATCF700  (26 ms)
+RX OK
+TX ATCM700  (22 ms)
+RX OK
+TX ATFCSD300005  (29 ms)
+RX OK
+TX ATSH710  (13 ms)
+RX OK
+TX ATFCSH710  (12 ms)
+RX OK
+TX ATFCSM1  (12 ms)
+RX OK
+TX 222A07  (139 ms)
+RX 77A 05 62 2A 07 2B 1D
+TX 222A09  (132 ms)
+RX 77A 07 62 2A 09 00 00 05 F0
+TX 222A0C  (99 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (92 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (29 ms)
+RX OK
+TX ATCF17FE0000  (35 ms)
+RX OK
+TX ATCM1FFFFF00  (22 ms)
+RX OK
+TX ATFCSD300005  (12 ms)
+RX OK
+TX ATCP17  (12 ms)
+RX OK
+TX ATSHFC00AE  (13 ms)
+RX OK
+TX ATFCSH17FC00AE  (12 ms)
+RX OK
+TX 22028C  (139 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (132 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (131 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (133 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (83 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (98 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BA 00 01
+TX 221E34  (83 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AB 00 00
+TX 221E40  (88 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AB
+TX 221E41  (79 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E BA
+TX 221E42  (102 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E B0
+TX 221E43  (84 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E B0
+TX 222A0B  (100 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (107 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (91 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (100 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (81 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (69 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A C2
+TX 225172  (69 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (86 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (69 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (74 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (34 ms)
+RX OK
+TX ATAR  (12 ms)
+RX OK
+TX ATFCSM0  (27 ms)
+RX OK
+TX ATSH7E0  (13 ms)
+RX OK
+TX 010C0D42  (155 ms)
+RX 7E8 10 09 41 0C 0C 86 0D 00
+RX 7E8 21 42 39 94 00 00 00 00
+TX ATCF700  (24 ms)
+RX OK
+TX ATCM700  (23 ms)
+RX OK
+TX ATFCSD300005  (12 ms)
+RX OK
+TX ATSH710  (12 ms)
+RX OK
+TX ATFCSH710  (12 ms)
+RX OK
+TX ATFCSM1  (12 ms)
+RX OK
+TX 222A07  (108 ms)
+RX 77A 05 62 2A 07 2B 1E
+TX 222A09  (117 ms)
+RX 77A 07 62 2A 09 00 00 06 08
+TX 222A0C  (95 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (72 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (24 ms)
+RX OK
+TX ATCF17FE0000  (13 ms)
+RX OK
+TX ATCM1FFFFF00  (13 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATCP17  (18 ms)
+RX OK
+TX ATSHFC00AE  (22 ms)
+RX OK
+TX ATFCSH17FC00AE  (11 ms)
+RX OK
+TX 22028C  (125 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (145 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (138 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (121 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (101 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (101 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BA 00 01
+TX 221E34  (97 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AC 00 00
+TX 221E40  (83 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AC
+TX 221E41  (79 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E BA
+TX 221E42  (104 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E B0
+TX 221E43  (83 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E AF
+TX 222A0B  (100 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (101 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (106 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (90 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (83 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (66 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A C7
+TX 225172  (67 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (58 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (67 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (83 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (14 ms)
+RX OK
+TX ATAR  (25 ms)
+RX OK
+TX ATFCSM0  (11 ms)
+RX OK
+TX ATSH7E0  (12 ms)
+RX OK
+TX 010C0D42  (156 ms)
+RX 7E8 10 09 41 0C 0C 80 0D 00
+RX 7E8 21 42 39 A8 00 00 00 00
+TX ATCF700  (32 ms)
+RX OK
+TX ATCM700  (23 ms)
+RX OK
+TX ATFCSD300005  (29 ms)
+RX OK
+TX ATSH710  (29 ms)
+RX OK
+TX ATFCSH710  (27 ms)
+RX OK
+TX ATFCSM1  (13 ms)
+RX OK
+TX 222A07  (139 ms)
+RX 77A 05 62 2A 07 2B 1E
+TX 222A09  (131 ms)
+RX 77A 07 62 2A 09 00 00 05 EB
+TX 222A0C  (69 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (88 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (23 ms)
+RX OK
+TX ATCF17FE0000  (29 ms)
+RX OK
+TX ATCM1FFFFF00  (31 ms)
+RX OK
+TX ATFCSD300005  (27 ms)
+RX OK
+TX ATCP17  (12 ms)
+RX OK
+TX ATSHFC00AE  (12 ms)
+RX OK
+TX ATFCSH17FC00AE  (12 ms)
+RX OK
+TX 22028C  (139 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (137 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (116 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (132 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (101 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (102 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BA 00 01
+TX 221E34  (98 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AC 00 00
+TX 221E40  (83 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AB
+TX 221E41  (96 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E BB
+TX 221E42  (85 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E B0
+TX 221E43  (97 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E B0
+TX 222A0B  (99 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (105 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (96 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (100 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (69 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (69 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A C4
+TX 225172  (70 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (85 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (75 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (58 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (24 ms)
+RX OK
+TX ATAR  (12 ms)
+RX OK
+TX ATFCSM0  (14 ms)
+RX OK
+TX ATSH7E0  (26 ms)
+RX OK
+TX 010C0D42  (150 ms)
+RX 7E8 10 09 41 0C 0C 7E 0D 00
+RX 7E8 21 42 39 A8 00 00 00 00
+TX ATCF700  (27 ms)
+RX OK
+TX ATCM700  (13 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATSH710  (25 ms)
+RX OK
+TX ATFCSH710  (26 ms)
+RX OK
+TX ATFCSM1  (13 ms)
+RX OK
+TX 222A07  (124 ms)
+RX 77A 05 62 2A 07 2B 1F
+TX 222A09  (115 ms)
+RX 77A 07 62 2A 09 00 00 05 D6
+TX 222A0C  (84 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (67 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (13 ms)
+RX OK
+TX ATCF17FE0000  (24 ms)
+RX OK
+TX ATCM1FFFFF00  (13 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATCP17  (12 ms)
+RX OK
+TX ATSHFC00AE  (12 ms)
+RX OK
+TX ATFCSH17FC00AE  (24 ms)
+RX OK
+TX 22028C  (140 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (115 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (133 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (122 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (90 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (84 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BA 00 01
+TX 221E34  (81 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AC 00 00
+TX 221E40  (98 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AB
+TX 221E41  (91 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E BB
+TX 221E42  (96 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E B0
+TX 221E43  (101 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E B0
+TX 222A0B  (99 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (86 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (86 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (84 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (65 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (84 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A C7
+TX 225172  (73 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (62 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (78 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (53 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (33 ms)
+RX OK
+TX ATAR  (31 ms)
+RX OK
+TX ATFCSM0  (19 ms)
+RX OK
+TX ATSH7E0  (22 ms)
+RX OK
+TX 010C0D42  (140 ms)
+RX 7E8 10 09 41 0C 0C 7E 0D 00
+RX 7E8 21 42 39 94 00 00 00 00
+TX ATCF700  (27 ms)
+RX OK
+TX ATCM700  (29 ms)
+RX OK
+TX ATFCSD300005  (29 ms)
+RX OK
+TX ATSH710  (21 ms)
+RX OK
+TX ATFCSH710  (29 ms)
+RX OK
+TX ATFCSM1  (29 ms)
+RX OK
+TX 222A07  (123 ms)
+RX 77A 05 62 2A 07 2B 1B
+TX 222A09  (139 ms)
+RX 77A 07 62 2A 09 00 00 05 E2
+TX 222A0C  (73 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (90 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (19 ms)
+RX OK
+TX ATCF17FE0000  (30 ms)
+RX OK
+TX ATCM1FFFFF00  (29 ms)
+RX OK
+TX ATFCSD300005  (36 ms)
+RX OK
+TX ATCP17  (19 ms)
+RX OK
+TX ATSHFC00AE  (30 ms)
+RX OK
+TX ATFCSH17FC00AE  (30 ms)
+RX OK
+TX 22028C  (122 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (131 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (113 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (145 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (84 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (100 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BB 00 01
+TX 221E34  (94 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AC 00 00
+TX 221E40  (100 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AB
+TX 221E41  (101 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E BB
+TX 221E42  (101 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E B0
+TX 221E43  (89 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E B0
+TX 222A0B  (90 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (103 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (101 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (101 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (91 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (59 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A C7
+TX 225172  (84 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (54 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (64 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (56 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (23 ms)
+RX OK
+TX ATAR  (29 ms)
+RX OK
+TX ATFCSM0  (23 ms)
+RX OK
+TX ATSH7E0  (29 ms)
+RX OK
+TX 010C0D42  (155 ms)
+RX 7E8 10 09 41 0C 0C 64 0D 00
+RX 7E8 21 42 39 A8 00 00 00 00
+TX ATCF700  (27 ms)
+RX OK
+TX ATCM700  (13 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATSH710  (22 ms)
+RX OK
+TX ATFCSH710  (11 ms)
+RX OK
+TX ATFCSM1  (13 ms)
+RX OK
+TX 222A07  (124 ms)
+RX 77A 05 62 2A 07 2B 1F
+TX 222A09  (134 ms)
+RX 77A 07 62 2A 09 00 00 06 07
+TX 222A0C  (85 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (80 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (11 ms)
+RX OK
+TX ATCF17FE0000  (13 ms)
+RX OK
+TX ATCM1FFFFF00  (12 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATCP17  (12 ms)
+RX OK
+TX ATSHFC00AE  (18 ms)
+RX OK
+TX ATFCSH17FC00AE  (24 ms)
+RX OK
+TX 22028C  (139 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (138 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (120 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (132 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (105 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (106 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BB 00 01
+TX 221E34  (101 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AC 00 00
+TX 221E40  (97 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AC
+TX 221E41  (100 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E BB
+TX 221E42  (85 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E B0
+TX 221E43  (102 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E B0
+TX 222A0B  (99 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (102 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (112 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (104 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (70 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (54 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A C7
+TX 225172  (60 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (60 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (54 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (66 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (27 ms)
+RX OK
+TX ATAR  (33 ms)
+RX OK
+TX ATFCSM0  (13 ms)
+RX OK
+TX ATSH7E0  (12 ms)
+RX OK
+TX 010C0D42  (138 ms)
+RX 7E8 10 09 41 0C 0C 6E 0D 00
+RX 7E8 21 42 39 94 00 00 00 00
+TX ATCF700  (33 ms)
+RX OK
+TX ATCM700  (30 ms)
+RX OK
+TX ATFCSD300005  (27 ms)
+RX OK
+TX ATSH710  (30 ms)
+RX OK
+TX ATFCSH710  (26 ms)
+RX OK
+TX ATFCSM1  (30 ms)
+RX OK
+TX 222A07  (120 ms)
+RX 77A 05 62 2A 07 2B 1E
+TX 222A09  (130 ms)
+RX 77A 07 62 2A 09 00 00 05 E2
+TX 222A0C  (99 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (68 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (34 ms)
+RX OK
+TX ATCF17FE0000  (17 ms)
+RX OK
+TX ATCM1FFFFF00  (36 ms)
+RX OK
+TX ATFCSD300005  (22 ms)
+RX OK
+TX ATCP17  (29 ms)
+RX OK
+TX ATSHFC00AE  (29 ms)
+RX OK
+TX ATFCSH17FC00AE  (30 ms)
+RX OK
+TX 22028C  (121 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (116 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (133 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (132 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (99 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (89 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BB 00 01
+TX 221E34  (89 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AB 00 00
+TX 221E40  (83 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AC
+TX 221E41  (100 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E BA
+TX 221E42  (104 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E B1
+TX 221E43  (91 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E B0
+TX 222A0B  (105 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (102 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (100 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (96 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (85 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (69 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A C8
+TX 225172  (53 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (78 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (77 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (86 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (35 ms)
+RX OK
+TX ATAR  (24 ms)
+RX OK
+TX ATFCSM0  (28 ms)
+RX OK
+TX ATSH7E0  (31 ms)
+RX OK
+TX 010C0D42  (159 ms)
+RX 7E8 10 09 41 0C 0C AA 0D 00
+RX 7E8 21 42 39 A8 00 00 00 00
+TX ATCF700  (22 ms)
+RX OK
+TX ATCM700  (13 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATSH710  (12 ms)
+RX OK
+TX ATFCSH710  (12 ms)
+RX OK
+TX ATFCSM1  (7 ms)
+RX OK
+TX 222A07  (123 ms)
+RX 77A 05 62 2A 07 2B 1F
+TX 222A09  (116 ms)
+RX 77A 07 62 2A 09 00 00 05 E9
+TX 222A0C  (85 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (85 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (34 ms)
+RX OK
+TX ATCF17FE0000  (22 ms)
+RX OK
+TX ATCM1FFFFF00  (13 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATCP17  (12 ms)
+RX OK
+TX ATSHFC00AE  (13 ms)
+RX OK
+TX ATFCSH17FC00AE  (12 ms)
+RX OK
+TX 22028C  (129 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (132 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (132 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (115 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (86 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (85 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BB 00 01
+TX 221E34  (99 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AC 00 00
+TX 221E40  (100 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AC
+TX 221E41  (101 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E BB
+TX 221E42  (90 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E B0
+TX 221E43  (101 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E B0
+TX 222A0B  (105 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (74 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (96 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (84 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (85 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (71 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A CA
+TX 225172  (69 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (70 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (65 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (69 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (28 ms)
+RX OK
+TX ATAR  (37 ms)
+RX OK
+TX ATFCSM0  (21 ms)
+RX OK
+TX ATSH7E0  (13 ms)
+RX OK
+TX 010C0D42  (157 ms)
+RX 7E8 10 09 41 0C 0C 84 0D 00
+RX 7E8 21 42 39 94 00 00 00 00
+TX ATCF700  (28 ms)
+RX OK
+TX ATCM700  (31 ms)
+RX OK
+TX ATFCSD300005  (26 ms)
+RX OK
+TX ATSH710  (22 ms)
+RX OK
+TX ATFCSH710  (28 ms)
+RX OK
+TX ATFCSM1  (30 ms)
+RX OK
+TX 222A07  (138 ms)
+RX 77A 05 62 2A 07 2B 1F
+TX 222A09  (133 ms)
+RX 77A 07 62 2A 09 00 00 05 F4
+TX 222A0C  (100 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (69 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (22 ms)
+RX OK
+TX ATCF17FE0000  (30 ms)
+RX OK
+TX ATCM1FFFFF00  (27 ms)
+RX OK
+TX ATFCSD300005  (30 ms)
+RX OK
+TX ATCP17  (36 ms)
+RX OK
+TX ATSHFC00AE  (20 ms)
+RX OK
+TX ATFCSH17FC00AE  (29 ms)
+RX OK
+TX 22028C  (123 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (122 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (119 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (116 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (84 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (84 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BA 00 01
+TX 221E34  (96 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AC 00 00
+TX 221E40  (104 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AC
+TX 221E41  (112 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E BA
+TX 221E42  (100 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E B1
+TX 221E43  (100 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E B0
+TX 222A0B  (102 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (99 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (105 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (90 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (69 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (72 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A C7
+TX 225172  (69 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (75 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (59 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (68 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (28 ms)
+RX OK
+TX ATAR  (36 ms)
+RX OK
+TX ATFCSM0  (20 ms)
+RX OK
+TX ATSH7E0  (14 ms)
+RX OK
+TX 010C0D42  (156 ms)
+RX 7E8 10 09 41 0C 0C 7A 0D 00
+RX 7E8 21 42 39 80 00 00 00 00
+TX ATCF700  (25 ms)
+RX OK
+TX ATCM700  (7 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATSH710  (12 ms)
+RX OK
+TX ATFCSH710  (11 ms)
+RX OK
+TX ATFCSM1  (13 ms)
+RX OK
+TX 222A07  (126 ms)
+RX 77A 05 62 2A 07 2B 1E
+TX 222A09  (133 ms)
+RX 77A 07 62 2A 09 00 00 05 F0
+TX 222A0C  (84 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (67 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (19 ms)
+RX OK
+TX ATCF17FE0000  (14 ms)
+RX OK
+TX ATCM1FFFFF00  (13 ms)
+RX OK
+TX ATFCSD300005  (13 ms)
+RX OK
+TX ATCP17  (18 ms)
+RX OK
+TX ATSHFC00AE  (24 ms)
+RX OK
+TX ATFCSH17FC00AE  (12 ms)
+RX OK
+TX 22028C  (139 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (137 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (138 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (131 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (84 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (100 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BC 00 01
+TX 221E34  (83 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AE 00 00
+TX 221E40  (100 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AE
+TX 221E41  (91 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E BC
+TX 221E42  (112 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E B1
+TX 221E43  (100 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E B1
+TX 222A0B  (84 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (100 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (74 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (96 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (84 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (74 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A CA
+TX 225172  (59 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (52 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (72 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (68 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (34 ms)
+RX OK
+TX ATAR  (31 ms)
+RX OK
+TX ATFCSM0  (18 ms)
+RX OK
+TX ATSH7E0  (23 ms)
+RX OK
+TX 010C0D42  (141 ms)
+RX 7E8 10 09 41 0C 15 52 0D 00
+RX 7E8 21 42 39 94 00 00 00 00
+TX ATCF700  (26 ms)
+RX OK
+TX ATCM700  (29 ms)
+RX OK
+TX ATFCSD300005  (36 ms)
+RX OK
+TX ATSH710  (19 ms)
+RX OK
+TX ATFCSH710  (29 ms)
+RX OK
+TX ATFCSM1  (29 ms)
+RX OK
+TX 222A07  (139 ms)
+RX 77A 05 62 2A 07 2B 1D
+TX 222A09  (137 ms)
+RX 77A 07 62 2A 09 00 00 05 CE
+TX 222A0C  (105 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (97 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (27 ms)
+RX OK
+TX ATCF17FE0000  (31 ms)
+RX OK
+TX ATCM1FFFFF00  (27 ms)
+RX OK
+TX ATFCSD300005  (29 ms)
+RX OK
+TX ATCP17  (18 ms)
+RX OK
+TX ATSHFC00AE  (22 ms)
+RX OK
+TX ATFCSH17FC00AE  (11 ms)
+RX OK
+TX 22028C  (109 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (117 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (137 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (137 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (99 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (102 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BA 00 01
+TX 221E34  (97 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AC 00 00
+TX 221E40  (83 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AB
+TX 221E41  (90 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E BA
+TX 221E42  (90 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E B0
+TX 221E43  (100 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E AF
+TX 222A0B  (99 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (91 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (106 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (100 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (85 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (59 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A C7
+TX 225172  (59 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (85 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (68 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (84 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (27 ms)
+RX OK
+TX ATAR  (30 ms)
+RX OK
+TX ATFCSM0  (13 ms)
+RX OK
+TX ATSH7E0  (25 ms)
+RX OK
+TX 010C0D42  (154 ms)
+RX 7E8 10 09 41 0C 0C E6 0D 00
+RX 7E8 21 42 39 A8 00 00 00 00
+TX ATCF700  (27 ms)
+RX OK
+TX ATCM700  (18 ms)
+RX OK
+TX ATFCSD300005  (22 ms)
+RX OK
+TX ATSH710  (11 ms)
+RX OK
+TX ATFCSH710  (12 ms)
+RX OK
+TX ATFCSM1  (12 ms)
+RX OK
+TX 222A07  (124 ms)
+RX 77A 05 62 2A 07 2B 1E
+TX 222A09  (116 ms)
+RX 77A 07 62 2A 09 00 00 06 07
+TX 222A0C  (100 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (86 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (29 ms)
+RX OK
+TX ATCF17FE0000  (19 ms)
+RX OK
+TX ATCM1FFFFF00  (23 ms)
+RX OK
+TX ATFCSD300005  (28 ms)
+RX OK
+TX ATCP17  (12 ms)
+RX OK
+TX ATSHFC00AE  (13 ms)
+RX OK
+TX ATFCSH17FC00AE  (30 ms)
+RX OK
+TX 22028C  (120 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (118 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (130 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (143 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (84 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (100 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BB 00 01
+TX 221E34  (95 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AC 00 00
+TX 221E40  (99 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AC
+TX 221E41  (88 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E BB
+TX 221E42  (101 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E B1
+TX 221E43  (88 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E B1
+TX 222A0B  (97 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (84 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (100 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (100 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (64 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (70 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A C8
+TX 225172  (57 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (55 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (74 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (70 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (27 ms)
+RX OK
+TX ATAR  (23 ms)
+RX OK
+TX ATFCSM0  (19 ms)
+RX OK
+TX ATSH7E0  (12 ms)
+RX OK
+TX 010C0D42  (141 ms)
+RX 7E8 10 09 41 0C 0C 9C 0D 00
+RX 7E8 21 42 39 94 00 00 00 00
+TX ATCF700  (33 ms)
+RX OK
+TX ATCM700  (22 ms)
+RX OK
+TX ATFCSD300005  (29 ms)
+RX OK
+TX ATSH710  (28 ms)
+RX OK
+TX ATFCSH710  (30 ms)
+RX OK
+TX ATFCSM1  (26 ms)
+RX OK
+TX 222A07  (107 ms)
+RX 77A 05 62 2A 07 2B 1F
+TX 222A09  (134 ms)
+RX 77A 07 62 2A 09 00 00 06 1D
+TX 222A0C  (100 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (86 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (33 ms)
+RX OK
+TX ATCF17FE0000  (22 ms)
+RX OK
+TX ATCM1FFFFF00  (29 ms)
+RX OK
+TX ATFCSD300005  (29 ms)
+RX OK
+TX ATCP17  (12 ms)
+RX OK
+TX ATSHFC00AE  (13 ms)
+RX OK
+TX ATFCSH17FC00AE  (12 ms)
+RX OK
+TX 22028C  (129 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (132 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (131 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (135 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (85 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (89 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BB 00 01
+TX 221E34  (80 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AC 00 00
+TX 221E40  (102 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AC
+TX 221E41  (83 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E BB
+TX 221E42  (82 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E B0
+TX 221E43  (93 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E B0
+TX 222A0B  (69 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (88 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (100 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (90 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (52 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (55 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A C8
+TX 225172  (54 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (66 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (69 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (86 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (21 ms)
+RX OK
+TX ATAR  (24 ms)
+RX OK
+TX ATFCSM0  (28 ms)
+RX OK
+TX ATSH7E0  (32 ms)
+RX OK
+TX 010C0D42  (144 ms)
+RX 7E8 10 09 41 0C 0C 7C 0D 00
+RX 7E8 21 42 39 94 00 00 00 00
+TX ATCF700  (15 ms)
+RX OK
+TX ATCM700  (14 ms)
+RX OK
+TX ATFCSD300005  (16 ms)
+RX OK
+TX ATSH710  (12 ms)
+RX OK
+TX ATFCSH710  (13 ms)
+RX OK
+TX ATFCSM1  (15 ms)
+RX OK
+TX 222A07  (109 ms)
+RX 77A 05 62 2A 07 2B 20
+TX 222A09  (107 ms)
+RX 77A 07 62 2A 09 00 00 06 00
+TX 222A0C  (97 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (73 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (9 ms)
+RX OK
+TX ATCF17FE0000  (15 ms)
+RX OK
+TX ATCM1FFFFF00  (14 ms)
+RX OK
+TX ATFCSD300005  (33 ms)
+RX OK
+TX ATCP17  (25 ms)
+RX OK
+TX ATSHFC00AE  (31 ms)
+RX OK
+TX ATFCSH17FC00AE  (12 ms)
+RX OK
+TX 22028C  (142 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (134 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (141 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (127 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (94 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (82 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BB 00 01
+TX 221E34  (85 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AC 00 00
+TX 221E40  (98 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AC
+TX 221E41  (88 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E BB
+TX 221E42  (81 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E B0
+TX 221E43  (89 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E B1
+TX 222A0B  (88 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (80 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (102 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (85 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (66 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (80 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A CA
+TX 225172  (87 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (55 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (54 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (58 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (25 ms)
+RX OK
+TX ATAR  (30 ms)
+RX OK
+TX ATFCSM0  (38 ms)
+RX OK
+TX ATSH7E0  (25 ms)
+RX OK
+TX 010C0D42  (162 ms)
+RX 7E8 10 09 41 0C 0C 86 0D 00
+RX 7E8 21 42 39 94 00 00 00 00
+TX ATCF700  (22 ms)
+RX OK
+TX ATCM700  (24 ms)
+RX OK
+TX ATFCSD300005  (27 ms)
+RX OK
+TX ATSH710  (34 ms)
+RX OK
+TX ATFCSH710  (26 ms)
+RX OK
+TX ATFCSM1  (21 ms)
+RX OK
+TX 222A07  (117 ms)
+RX 77A 05 62 2A 07 2B 20
+TX 222A09  (105 ms)
+RX 77A 07 62 2A 09 00 00 05 E7
+TX 222A0C  (70 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (88 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (18 ms)
+RX OK
+TX ATCF17FE0000  (18 ms)
+RX OK
+TX ATCM1FFFFF00  (13 ms)
+RX OK
+TX ATFCSD300005  (18 ms)
+RX OK
+TX ATCP17  (3 ms)
+RX OK
+TX ATSHFC00AE  (11 ms)
+RX OK
+TX ATFCSH17FC00AE  (13 ms)
+RX OK
+TX 22028C  (141 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (117 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (133 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (118 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (96 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (90 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BB 00 01
+TX 221E34  (89 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AC 00 00
+TX 221E40  (80 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AB
+TX 221E41  (99 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E BB
+TX 221E42  (90 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E B0
+TX 221E43  (106 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E B0
+TX 222A0B  (99 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (90 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (94 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (85 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (56 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (54 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A C7
+TX 225172  (63 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (81 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (69 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (61 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX ATSP6  (34 ms)
+RX OK
+TX ATAR  (30 ms)
+RX OK
+TX ATFCSM0  (30 ms)
+RX OK
+TX ATSH7E0  (26 ms)
+RX OK
+TX 010C0D42  (130 ms)
+RX 7E8 10 09 41 0C 0C 8C 0D 00
+RX 7E8 21 42 39 A8 00 00 00 00
+TX ATCF700  (17 ms)
+RX OK
+TX ATCM700  (29 ms)
+RX OK
+TX ATFCSD300005  (33 ms)
+RX OK
+TX ATSH710  (24 ms)
+RX OK
+TX ATFCSH710  (10 ms)
+RX OK
+TX ATFCSM1  (38 ms)
+RX OK
+TX 222A07  (130 ms)
+RX 77A 05 62 2A 07 2B 20
+TX 222A09  (118 ms)
+RX 77A 07 62 2A 09 00 00 05 FA
+TX 222A0C  (73 ms)
+RX 77A 04 62 2A 0C 47
+TX 222A0B  (73 ms)
+RX 77A 04 62 2A 0B 30
+TX ATSP7  (17 ms)
+RX OK
+TX ATCF17FE0000  (13 ms)
+RX OK
+TX ATCM1FFFFF00  (32 ms)
+RX OK
+TX ATFCSD300005  (30 ms)
+RX OK
+TX ATCP17  (21 ms)
+RX OK
+TX ATSHFC00AE  (23 ms)
+RX OK
+TX ATFCSH17FC00AE  (28 ms)
+RX OK
+TX 22028C  (114 ms)
+RX 17 FE 00 AE 04 62 02 8C 44
+TX 221E1B  (136 ms)
+RX 17 FE 00 AE 05 62 1E 1B 00 CC
+TX 221E1C  (128 ms)
+RX 17 FE 00 AE 05 62 1E 1C 01 36
+TX 221E2C  (123 ms)
+RX 17 FE 00 AE 06 62 1E 2C 44 00 01
+TX 221E2D  (101 ms)
+RX 17 FE 00 AE 06 62 1E 2D 43 00 02
+TX 221E33  (74 ms)
+RX 17 FE 00 AE 07 62 1E 33 0E BB 00 01
+TX 221E34  (104 ms)
+RX 17 FE 00 AE 07 62 1E 34 0E AC 00 00
+TX 221E40  (88 ms)
+RX 17 FE 00 AE 05 62 1E 40 0E AC
+TX 221E41  (97 ms)
+RX 17 FE 00 AE 05 62 1E 41 0E BB
+TX 221E42  (84 ms)
+RX 17 FE 00 AE 05 62 1E 42 0E B1
+TX 221E43  (95 ms)
+RX 17 FE 00 AE 05 62 1E 43 0E B0
+TX 222A0B  (95 ms)
+RX 17 FE 00 AE 04 62 2A 0B 6E
+TX 225170  (102 ms)
+RX 17 FE 00 AE 05 62 51 70 00 8A
+TX 225171  (85 ms)
+RX 17 FE 00 AE 05 62 51 71 00 9E
+TX 221E1D  (90 ms)
+RX 17 FE 00 AE 05 62 1E 1D 00 4D
+TX 221E1E  (59 ms)
+RX 17 FE 00 AE 05 62 1E 1E 00 6C
+TX 221E3C  (53 ms)
+RX 17 FE 00 AE 06 62 1E 3C 00 3A CB
+TX 225172  (54 ms)
+RX 17 FE 00 AE 05 62 51 72 00 99
+TX 225173  (65 ms)
+RX 17 FE 00 AE 05 62 51 73 00 92
+TX 225174  (70 ms)
+RX 17 FE 00 AE 05 62 51 74 00 9E
+TX 225175  (55 ms)
+RX 17 FE 00 AE 05 62 51 75 00 8A
+TX 1001  (91 ms)
+RX 17 FE 00 AE 06 50 01 00 32 01 F4
+TX ATZ  (1227 ms)
+RX ELM327 v2.3

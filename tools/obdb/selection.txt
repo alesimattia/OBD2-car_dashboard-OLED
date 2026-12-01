@@ -35,12 +35,12 @@ Candidati alle prove DID di pid_scan.ps1 (decodifica interpretabile, non verific
     7E0/7E8: 210 / 27 / 10 / 200 / 0
     7E1/7E9: 79 / 0 / 0 / 79 / 0
 
-Candidati dagli altri signalset VAG (in candidates\, decodifica di un'altra vettura): 1245 DID, 1508 varianti
-    per signalset: Audi-A3 335, Audi-A4 13, Audi-A6 1, Audi-A7 201, Audi-E-Tron 358, Audi-Q2 285, Audi-Q3 34, Audi-Q5 20, Audi-Q7 13, Audi-Q8 43, Audi-Q8-E-Tron 50, Audi-S4 10, Audi-S5 0, Audi-SQ5 4, Audi-TT 10, Cupra-Formentor 44, Porsche-Cayenne 4, Porsche-Macan 51, Seat-Leon 4, Volkswagen-Arteon 2, Volkswagen-Golf 6, Volkswagen-Passat 8, Volkswagen-Tiguan 12, Volkswagen-Touareg 0
+Candidati dagli altri signalset VAG (in candidates\, decodifica di un'altra vettura): 1157 DID, 1398 varianti
+    per signalset: Audi-A3 335, Audi-A4 13, Audi-A6 1, Audi-A7 201, Audi-E-Tron 252, Audi-Q2 285, Audi-Q3 34, Audi-Q5 17, Audi-Q7 13, Audi-Q8 44, Audi-Q8-E-Tron 50, Audi-S4 10, Audi-S5 0, Audi-SQ5 4, Audi-TT 10, Cupra-Formentor 42, Porsche-Cayenne 4, Porsche-Macan 51, Seat-Leon 4, Volkswagen-Arteon 2, Volkswagen-Golf 6, Volkswagen-Passat 8, Volkswagen-Tiguan 12, Volkswagen-Touareg 0
     per centralina (DID / in sessione 03):
         17FC0076/17FE0076: 26 / 0
-        17FC007B/17FE007B: 126 / 0
-        17FC00AE/17FE00AE: 137 / 8
+        17FC007B/17FE007B: 140 / 0
+        17FC00AE/17FE00AE: 35 / 18
         17FC00B9/17FE00B9: 2 / 0
         70B/775: 4 / 0
         70F/779: 14 / 0
@@ -114,7 +114,7 @@ Controllo: valori senza bit di supporto abbinato in PID che ne hanno (da verific
     PID C6  PM_INDUC_L2        Particulate level two inducement status
     PID C6  PM_INDUC_L1        Particulate level one inducement status
 Nomi corretti rispetto a OBDb: BP_A, BP_B
-Correzioni verificate sulla vettura: 710 22 2AB6: A5_RANGE_V2 con unit = kilometers; 7E0 22 028D: A5_ECU_TEMP sostituito da A5_ECU_TEMP_KELVIN; 7E1 22 0304: A5_DRIVE_TIME_SPORT con div = 2.5; 7E1 22 0305: A5_DRIVE_TIME_MANUAL con div = 2.5
+Correzioni verificate sulla vettura: 710 22 2AB6: A5_RANGE_V2 con unit = kilometers; 714 22 2211: A5_PQ35_CHG_AIR_P con name = Outside temperature, mul = 1, div = 2, add = -50, min = -50, max = 77.5, unit = celsius; 767 22 2431: A5_GPS_SATS_VISIBLE con bix = 8; 767 22 2431: A5_GPS_SATS_TRACKED con bix = 16; 7E0 22 028D: A5_ECU_TEMP sostituito da A5_ECU_TEMP_KELVIN; 7E1 22 0304: A5_DRIVE_TIME_SPORT con div = 2.5; 7E1 22 0305: A5_DRIVE_TIME_MANUAL con div = 2.5
 Inclusi per scelta dopo la revisione: A5_OIL_P_VLV_SWITCH, A5_PISTON_COOLING
 
 ==================== INCLUSI SAE ====================
@@ -1478,7 +1478,7 @@ Mode 01 PID DC
 714/77E 22 220C  [catture: risposto]
     A5_OUTSIDE_T           Outside temperature [celsius]
 714/77E 22 2211  [catture: risposto]
-    A5_PQ35_CHG_AIR_P      Charge air pressure [percent]
+    A5_PQ35_CHG_AIR_P      Outside temperature [celsius]
 714/77E 22 224B  [catture: risposto]
     A5_DASH_OIL_THERMAL_WEAR Oil thermal wear [kilometers]
 714/77E 22 22B8  [catture: risposto]

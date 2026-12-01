@@ -18,13 +18,20 @@ scrive i double JSON come `1.0` (PS 5.1 `1`), differenza solo di forma.
 - script: copia di radice (`*.h`) + `tools/pid_scan.ps1` + `tools/obdb/selection.json` + `tools/obdb/candidates/`;
   `pid_scan.ps1` in dot-source, `Invoke-ElmCommand` ridefinito che risponde dalla traccia del log (chiave = header corrente
   da ATSH/ATCP + comando; DID 22 mai chiesti → `7F 22 31`, 19 nuovi → `7F 19 12`, AT → OK), poi `Initialize-ScanState`,
-  `Import-ScanTables`, `Initialize-ElmState`, `Initialize-ElmAdapter`, `Invoke-FullScan`; il log ha CRLF e, nella traccia,
-  le durate `  (N ms)` dopo il comando da togliere;
+  `Import-ScanTables`, `Initialize-ElmState`, `Initialize-ElmAdapter`, `Invoke-FullScan`; dal log togliere prima i `\r` e
+  poi il suffisso `  (N ms)` dei TX (in quest'ordine, o la regex con `$` fallisce); una risposta finta accodata alla traccia
+  (es. `73E 22F197`) diventa la seconda registrazione della chiave e prova la ricerca ripetuta;
 - firmware: `obd_scan.h`+`obd_proto.h` compilati con `c++ -std=c++17` e stub (`Arduino.h` con Serial su std::string, `F()`,
   `PSTR`, `snprintf_P` che converte `%S` in `%s`, `print(x, HEX)`; `ESP8266WebServer.h` vuoto; `pgmspace.h`),
   `obdTransact` che reimmette le righe registrate con `obdElmParseHeaderLine` (idDigits 8 a 29 bit) e `obdAcceptsResponse`,
   `obdLiveProfileCandidates` copiato da `obd_live.h`, `19 02 0D` ricavata dalla `19 02 AF`; ciclo `obdProbeStart`/`obdProbeStep`.
-- Test pwsh di `-Sampling` con un modello di motore/gateway/MQ-BMS in `Invoke-ElmCommand` e `$SamplingIntervalMs` ridotto.
+- Test pwsh di `-Sampling` con un modello di motore/gateway/MQ-BMS in `Invoke-ElmCommand` e `$SamplingIntervalMs` ridotto;
+  nei test della ricerca ripetuta registrare meno di `OBD_MAX_UDS_ECUS` (64) centraline, o `Add-UdsEcu` rende `$null`.
+- Carica Li-ion (`obdLiveHybLiIonStep`): test C++ con la funzione e le costanti `OBD_HYB_LIION_*` estratte da `obd_live.h` per regex, stub
+  Arduino del replay e `obdTransact` che riempie il collettore.
+- Valori della §8 del README da un report nuovo: script che in ogni cella sostituisce i numeri corrispondenti (arrotondati
+  come nel README) ai valori del report precedente con quelli nuovi, decimali del nuovo valore se il README non arrotondava,
+  sostituendo solo la cella (non ricostruire la riga, `| |` diventerebbe `|  |`); le righe non abbinate a mano.
 
 `A:\obd\build.ps1` (su `pc-030`, Windows) serve solo a verificare che il codice compili: non esporta binari e non carica
 niente sulla board, come gli script analoghi di `A:\epd` e `A:\rd`.

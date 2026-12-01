@@ -125,69 +125,69 @@ h1{text-align:center;color:#00d4ff;font-size:1.2em;margin-bottom:4px}
 </div>
 <div class="tabC act" id="tcD">
 <div class="s"><div class="st">Dati principali</div><div class="mg">
-<div class="mc"><div class="l">BOOST</div><div class="v" id="d_boost">--</div><div class="u">bar</div></div>
-<div class="mc"><div class="l">TEMP</div><div class="v" id="d_cool">--</div><div class="u">&deg;C</div></div>
-<div class="mc"><div class="l">COPPIA</div><div class="v" id="d_torq">--</div><div class="u">Nm</div></div>
-<div class="mc"><div class="l">BATTERIA IBRIDA</div><div class="v" id="d_hyb">--</div><div class="u">%</div></div>
+<div class="mc"><div class="l">BOOST</div><div class="v" id="d_boost">&mdash;</div><div class="u">bar</div></div>
+<div class="mc"><div class="l">TEMP</div><div class="v" id="d_cool">&mdash;</div><div class="u">&deg;C</div></div>
+<div class="mc"><div class="l">COPPIA</div><div class="v" id="d_torq">&mdash;</div><div class="u">Nm</div></div>
+<div class="mc"><div class="l">LI-ION MILD HYBRID</div><div class="v" id="d_hyb_liion">&mdash;</div><div class="u">%</div></div>
 </div></div>
 <div class="s"><div class="st">Luce ambiente</div>
 <div class="g">
-<div class="i"><span class="l">LDR</span><span class="v" id="d_ldr">--</span></div>
-<div class="i"><span class="l">Contrasto</span><span class="v" id="d_ctr">--</span></div>
+<div class="i"><span class="l">LDR</span><span class="v" id="d_ldr">&mdash;</span></div>
+<div class="i"><span class="l">Contrasto</span><span class="v" id="d_ctr">&mdash;</span></div>
 </div>
-<div class="i" style="margin-top:6px"><span class="l">Modo</span><span class="v" id="d_brm">--</span></div>
+<div class="i" style="margin-top:6px"><span class="l">Modo</span><span class="v" id="d_brm">&mdash;</span></div>
 <input type="range" min="0" max="255" id="brSld" oninput="brSet(this.value)" style="width:100%;margin-top:8px">
 <button onclick="fetch('/brightness?auto')" style="width:100%;margin-top:6px;background:#1a2a30;color:#8eddf0;border:1px solid #1a3060;border-radius:4px;padding:6px;font-weight:600;cursor:pointer">Reset auto</button>
 </div>
 <div class="db hid" id="dtcBox"><div class="st">Errori DTC <span class="mil" id="milB">MIL</span><button id="btnClr" onclick="clrDtc()">CANCELLA</button></div><div id="dtcL"></div></div>
 <div class="s debug" style="display:none"><div class="st">Motore</div><div class="g">
-<div class="i"><span class="l">Carico</span><span class="v" id="d_load">--</span></div>
-<div class="i"><span class="l">RPM</span><span class="v" id="d_rpm">--</span></div>
-<div class="i"><span class="l">Press. rail</span><span class="v" id="d_rail">--</span></div>
-<div class="i"><span class="l">Lambda</span><span class="v" id="d_lam">--</span></div>
-<div class="i"><span class="l">Lambda cmd</span><span class="v" id="d_lamc">--</span></div>
-<div class="i"><span class="l">Air/Fuel Ratio</span><span class="v" id="d_afr">--</span></div>
-<div class="i"><span class="l">Temp. liq.</span><span class="v" id="d_cool2">--</span></div>
-<div class="i"><span class="l">IAT</span><span class="v" id="d_iat">--</span></div>
+<div class="i"><span class="l">Carico</span><span class="v" id="d_load">&mdash;</span></div>
+<div class="i"><span class="l">RPM</span><span class="v" id="d_rpm">&mdash;</span></div>
+<div class="i"><span class="l">Press. rail</span><span class="v" id="d_rail">&mdash;</span></div>
+<div class="i"><span class="l">Lambda</span><span class="v" id="d_lam">&mdash;</span></div>
+<div class="i"><span class="l">Lambda cmd</span><span class="v" id="d_lamc">&mdash;</span></div>
+<div class="i"><span class="l">Air/Fuel Ratio</span><span class="v" id="d_afr">&mdash;</span></div>
+<div class="i"><span class="l">Temp. liq.</span><span class="v" id="d_cool2">&mdash;</span></div>
+<div class="i"><span class="l">IAT</span><span class="v" id="d_iat">&mdash;</span></div>
 </div></div>
 <div class="s debug" style="display:none"><div class="st">Veicolo</div><div class="g">
-<div class="i"><span class="l">Velocit&agrave;</span><span class="v" id="d_spd">--</span></div>
-<div class="i"><span class="l">Farfalla</span><span class="v" id="d_thr">--</span></div>
-<div class="i"><span class="l">Marcia</span><span class="v" id="d_gear">--</span></div>
-<div class="i"><span class="l">Acceleraz.</span><span class="v" id="d_acc">--</span></div>
-<div class="i"><span class="l">Pedale D</span><span class="v" id="d_pD">--</span></div>
-<div class="i"><span class="l">Pedale E</span><span class="v" id="d_pE">--</span></div>
+<div class="i"><span class="l">Velocit&agrave;</span><span class="v" id="d_spd">&mdash;</span></div>
+<div class="i"><span class="l">Farfalla</span><span class="v" id="d_thr">&mdash;</span></div>
+<div class="i"><span class="l">Marcia</span><span class="v" id="d_gear">&mdash;</span></div>
+<div class="i"><span class="l">Acceleraz.</span><span class="v" id="d_acc">&mdash;</span></div>
+<div class="i"><span class="l">Pedale D</span><span class="v" id="d_pD">&mdash;</span></div>
+<div class="i"><span class="l">Pedale E</span><span class="v" id="d_pE">&mdash;</span></div>
 </div></div>
 <div class="s debug" style="display:none"><div class="st">Consumi</div><div class="g">
-<div class="i"><span class="l">Consumo</span><span class="v" id="d_fl100">--</span></div>
-<div class="i"><span class="l">Portata carb.</span><span class="v" id="d_flh">--</span></div>
-<div class="i"><span class="l">Cons. specifico</span><span class="v" id="d_bsfc">--</span></div>
-<div class="i"><span class="l">Potenza</span><span class="v" id="d_pow">--</span></div>
+<div class="i"><span class="l">Consumo</span><span class="v" id="d_fl100">&mdash;</span></div>
+<div class="i"><span class="l">Portata carb.</span><span class="v" id="d_flh">&mdash;</span></div>
+<div class="i"><span class="l">Cons. specifico</span><span class="v" id="d_bsfc">&mdash;</span></div>
+<div class="i"><span class="l">Potenza</span><span class="v" id="d_pow">&mdash;</span></div>
 </div></div>
 <div class="s debug" style="display:none"><div class="st">Turbo</div><div class="g">
-<div class="i"><span class="l">Boost</span><span class="v" id="d_boost2">--</span></div>
-<div class="i"><span class="l">Press. boost</span><span class="v" id="d_bkpa">--</span></div>
-<div class="i"><span class="l">Rapporto compr.</span><span class="v" id="d_pr">--</span></div>
-<div class="i"><span class="l">Eff. intercooler</span><span class="v" id="d_ic">--</span></div>
-<div class="i"><span class="l">Variaz. boost</span><span class="v" id="d_br">--</span></div>
+<div class="i"><span class="l">Boost</span><span class="v" id="d_boost2">&mdash;</span></div>
+<div class="i"><span class="l">Press. boost</span><span class="v" id="d_bkpa">&mdash;</span></div>
+<div class="i"><span class="l">Rapporto compr.</span><span class="v" id="d_pr">&mdash;</span></div>
+<div class="i"><span class="l">Eff. intercooler</span><span class="v" id="d_ic">&mdash;</span></div>
+<div class="i"><span class="l">Variaz. boost</span><span class="v" id="d_br">&mdash;</span></div>
 </div></div>
 <div class="s debug" style="display:none"><div class="st">Diagnostica</div><div class="g">
-<div class="i"><span class="l">Batteria</span><span class="v" id="d_volt">--</span></div>
-<div class="i"><span class="l">Motore</span><span class="v" id="d_eng">--</span></div>
-<div class="i"><span class="l">Drift pedale</span><span class="v" id="d_drift">--</span></div>
-<div class="i"><span class="l">Taglio iniezione</span><span class="v" id="d_dfco">--</span></div>
-<div class="i"><span class="l">&Delta; farfalla</span><span class="v" id="d_dt">--</span></div>
+<div class="i"><span class="l">Tensione impianto</span><span class="v" id="d_volt">&mdash;</span></div>
+<div class="i"><span class="l">Motore</span><span class="v" id="d_eng">&mdash;</span></div>
+<div class="i"><span class="l">Drift pedale</span><span class="v" id="d_drift">&mdash;</span></div>
+<div class="i"><span class="l">Taglio iniezione</span><span class="v" id="d_dfco">&mdash;</span></div>
+<div class="i"><span class="l">&Delta; farfalla</span><span class="v" id="d_dt">&mdash;</span></div>
 </div></div>
 <div class="s debug" style="display:none"><div class="st">Ambiente</div><div class="g">
-<div class="i"><span class="l">Temp. esterna</span><span class="v" id="d_amb">--</span></div>
-<div class="i"><span class="l">Press. baro</span><span class="v" id="d_bar">--</span></div>
-<div class="i"><span class="l">Altitudine</span><span class="v" id="d_alt">--</span></div>
-<div class="i"><span class="l">Densit&agrave; aria</span><span class="v" id="d_ad">--</span></div>
+<div class="i"><span class="l">Temp. esterna</span><span class="v" id="d_amb">&mdash;</span></div>
+<div class="i"><span class="l">Press. baro</span><span class="v" id="d_bar">&mdash;</span></div>
+<div class="i"><span class="l">Altitudine</span><span class="v" id="d_alt">&mdash;</span></div>
+<div class="i"><span class="l">Densit&agrave; aria</span><span class="v" id="d_ad">&mdash;</span></div>
 </div></div>
 <div class="s debug" style="display:none"><div class="st">Contatori</div><div class="g">
-<div class="i"><span class="l">Tempo motore</span><span class="v" id="d_rt">--</span></div>
-<div class="i"><span class="l">Km con MIL</span><span class="v" id="d_km">--</span></div>
-<div class="i"><span class="l">Riscaldamenti</span><span class="v" id="d_st">--</span></div>
+<div class="i"><span class="l">Tempo motore</span><span class="v" id="d_rt">&mdash;</span></div>
+<div class="i"><span class="l">Km con MIL</span><span class="v" id="d_km">&mdash;</span></div>
+<div class="i"><span class="l">Riscaldamenti</span><span class="v" id="d_st">&mdash;</span></div>
 </div></div>
 <div class="sb">Auto-refresh 500ms</div>
 </div>
@@ -244,7 +244,7 @@ var prN=0;
 function probePoll(){if(prT)return;var tok={};prT=tok;(function step(){fetch('/probe-status').then(function(r){return r.json();}).then(function(p){if(prT!==tok)return;var s=document.getElementById('prSt');if(s)s.textContent=prText(p);if(p.state!=='running'){prT=null;scanRun=false;setTimeout(function(){if(!scanRun&&!document.getElementById('tcL').classList.contains('act'))logStop();},5000);loadScan();}else if(++prN%5===0&&document.getElementById('tcS').classList.contains('act'))loadScan();}).catch(function(){}).finally(function(){if(prT===tok)setTimeout(step,1000);});})();}
 function logSave(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.getElementById('smPre').textContent],{type:'text/plain'}));a.download='obd_scan.txt';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);}
 var brT;function brSet(v){clearTimeout(brT);brT=setTimeout(function(){fetch('/brightness?set='+v);},200);}
-function f(v,n,u){return v===null||v===undefined?'N/D':v.toFixed(n)+(u||'');}
+function f(v,n,u){return v===null||v===undefined?'\u2014':v.toFixed(n)+(u||'');}
 function c(e,r,y){e.className='v'+(r?' al':y?' w':'');}
 function set(id,t,r,y){var e=document.getElementById(id);e.textContent=t;c(e,r,y);}
 var busy=false,uN=0;
@@ -256,11 +256,11 @@ if(d.scan&&!scanRun)scanFollow();
 if(busy&&!d.busy&&document.getElementById('tcS').classList.contains('act'))loadScan();busy=d.busy;
 document.querySelectorAll('.debug').forEach(function(e){e.style.display=d.debug?'':'none';});
 var bs=d.boost!==null&&d.boost>=0?'+':'';
-set('d_boost',d.boost===null?'N/D':bs+d.boost.toFixed(2),d.boost>1.5,d.boost>1.3);
-set('d_cool',d.coolant===null?'N/D':d.coolant,d.coolant>115,d.coolant>110);
-set('d_torq',d.torque===null?'N/D':d.torque,false,false);
-set('d_hyb',d.hybBatt===null?'N/D':d.hybBatt,false,false);
-document.getElementById('d_ldr').textContent=d.lightLevel===null?'N/D':d.lightLevel;
+set('d_boost',d.boost===null?'\u2014':bs+d.boost.toFixed(2),d.boost>1.5,d.boost>1.3);
+set('d_cool',d.coolant===null?'\u2014':d.coolant,d.coolant>115,d.coolant>110);
+set('d_torq',d.torque===null?'\u2014':d.torque,false,false);
+set('d_hyb_liion',d.hybLiIonSoc===null?'\u2014':d.hybLiIonSoc,false,false);
+document.getElementById('d_ldr').textContent=d.lightLevel===null?'\u2014':d.lightLevel;
 document.getElementById('d_ctr').textContent=d.contrast;
 document.getElementById('d_brm').textContent=d.brightnessMode;
 var sl=document.getElementById('brSld');if(document.activeElement!==sl)sl.value=d.contrast;
@@ -284,8 +284,8 @@ set('d_acc',f(g.accel,2,' m/s²'));
 set('d_fl100',f(g.fuelL100,1,' L/100'));
 set('d_flh',f(g.fuelLh,2,' L/h'));
 set('d_bsfc',f(g.bsfc,0,' g/kWh'),g.bsfc>400&&g.load>50);
-set('d_pow',g.powerKw===null?'N/D':g.powerKw.toFixed(1)+' kW / '+(g.powerKw*1.36).toFixed(1)+' CV');
-set('d_boost2',g.boost===null?'N/D':(g.boost>=0?'+':'')+g.boost.toFixed(2)+' bar',g.boost>1.5,g.boost>1.3);
+set('d_pow',g.powerKw===null?'\u2014':g.powerKw.toFixed(1)+' kW / '+(g.powerKw*1.36).toFixed(1)+' CV');
+set('d_boost2',g.boost===null?'\u2014':(g.boost>=0?'+':'')+g.boost.toFixed(2)+' bar',g.boost>1.5,g.boost>1.3);
 set('d_bkpa',f(g.boostKpa,1,' kPa'));
 set('d_pr',f(g.pressureRatio,2,''));
 set('d_ic',f(g.intercoolerEff,0,' %'),g.intercoolerEff!==null&&g.intercoolerEff<40);
@@ -293,13 +293,13 @@ set('d_br',f(g.boostRate,2,' bar/s'));
 set('d_volt',f(g.volts,2,' V'),g.volts!==null&&(g.volts<11.8||g.volts>15.3),g.volts!==null&&(g.volts<12.2||g.volts>15.0));
 set('d_eng',g.engineStopped?'FERMO':'ACCESO');
 set('d_drift',f(g.driftPedal,0,' %'),g.driftPedal>5,g.driftPedal>=3);
-set('d_dfco',g.dfco===null?'N/D':g.dfco?'ATTIVO':'OFF');
+set('d_dfco',g.dfco===null?'\u2014':g.dfco?'ATTIVO':'OFF');
 set('d_dt',f(g.deltaThrottlePedal,0,' %'));
 set('d_amb',f(g.ambient,0,' °C'));
 set('d_bar',f(g.baro,0,' kPa'));
 set('d_alt',f(g.altitude,0,' m'));
 set('d_ad',f(g.airDensity,3,' kg/m³'));
-if(g.runtime===null){set('d_rt','N/D');}else{var rt=g.runtime;var h=Math.floor(rt/3600);var m=Math.floor((rt%3600)/60);var sc=rt%60;set('d_rt',h+':'+String(m).padStart(2,'0')+':'+String(sc).padStart(2,'0'));}
+if(g.runtime===null){set('d_rt','\u2014');}else{var rt=g.runtime;var h=Math.floor(rt/3600);var m=Math.floor((rt%3600)/60);var sc=rt%60;set('d_rt',h+':'+String(m).padStart(2,'0')+':'+String(sc).padStart(2,'0'));}
 set('d_km',f(g.kmMil,0,' km'));
 set('d_st',f(g.starts,0,''));
 }
@@ -413,7 +413,7 @@ static void handleData(ESP8266WebServer &server)
 	jsonNumberField(json, PSTR("boost"), boostAvailable, boostBar, 2);
 	jsonNumberField(json, PSTR("coolant"), coolantAvailable, (float)coolantC, 0);
 	jsonNumberField(json, PSTR("torque"), torqueAvailable, (float)torqueNm, 0);
-	jsonNumberField(json, PSTR("hybBatt"), hybBattAvailable, (float)hybBattPct, 0);
+	jsonNumberField(json, PSTR("hybLiIonSoc"), hybLiIonSocAvailable, (float)hybLiIonSocPct, 0);
 	jsonNumberField(json, PSTR("lightLevel"), br.ldrPresent, br.ldrEma, 0);
 	json.printfP(PSTR(",\"contrast\":%u,\"brightnessMode\":\"%s\""), br.currentContrast, brightnessModeName());
 
@@ -549,7 +549,7 @@ void setupWebDashboard(ESP8266WebServer &server)
 			br.targetContrast = autoContrastTarget();
 			br.mode = BR_FADING;
 		}
-		// Finchè la presenza dell'LDR non è provata il valore filtrato non ha significato e la dashboard mostra N/D
+		// Finchè la presenza dell'LDR non è provata il valore filtrato non ha significato e la dashboard mostra —
 		char ldr[8];
 		if (br.ldrPresent) snprintf(ldr, sizeof(ldr), "%d", (int)br.ldrEma);
 		else strcpy(ldr, "null");

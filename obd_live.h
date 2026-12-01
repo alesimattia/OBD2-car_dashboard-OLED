@@ -1,9 +1,10 @@
 /**
  * Lettura live OBD2 condivisa dalle due build: valori mostrati da display e dashboard (boost, coppia,
- * temperatura liquido, carica batteria al litio del mild hybrid), lettura multi-PID con ripiego a PID
+ * temperatura liquido, carica della batteria Li-ion del sistema mild hybrid), lettura multi-PID con ripiego a PID
  * singolo, stato MIL e DTC di tutte le centraline, cancellazione DTC e istantanea diagnostica usata da
  * /data e dal Serial. Ogni valore che la centralina espone si legge, mai stimato: boost da 0x70 e 0x33,
- * coppia da 0x62, 0x8E e 0x63; senza quei PID il valore è non disponibile. Al boot non c'è nessuna
+ * coppia da 0x62, 0x8E e 0x63, carica della Li-ion dal DID 028C della MQ-BMS; senza quei dati il valore è non
+ * disponibile. Al boot non c'è nessuna
  * discovery: i PID del motore e il modo di lettura vengono dal blocco "Profilo vettura", da sostituire
  * con il profilo suggerito dalla scansione completa.
  *
@@ -28,7 +29,7 @@
 // ============================================================
 
 // PID Mode 01 del motore 7E8 usati da lettura live e diagnostica, dalla scansione completa del 22/11/2026, confermati
-// identici da quella del 30/11/2026
+// identici da quelle del 30/11 e del 01/12/2026
 static const uint8_t OBD_ENGINE_PIDS[] PROGMEM = {0x70, 0x0C, 0x62, 0x8E, 0x05, 0x33, 0x63, 0x04, 0x0B,
 												  0x0D, 0x0F, 0x23, 0x34, 0x44, 0x42, 0x46, 0x49, 0x4A,
 												  0x4C, 0x01, 0x1F, 0x21, 0x30, 0x5E, 0x9D, 0xA4};
@@ -75,7 +76,8 @@ inline const ObdIsoTpRx *obdRequestEngine(const uint8_t *request, uint8_t reques
 
 static constexpr uint8_t OBD_MAX_DTC = 12;
 static constexpr unsigned long OBD_DTC_CHECK_INTERVAL_MS = 30000;
-// Dopo 3 letture consecutive fallite il valore viene mostrato come N/D invece di restare congelato
+// Dopo 3 letture consecutive fallite il valore torna non disponibile ("--" sul display, "—" nella dashboard) invece di
+// restare congelato
 static constexpr uint8_t OBD_STALE_AFTER_FAILURES = 3;
 static constexpr uint8_t OBD_MULTI_PID_MAX_MALFORMED = 3;
 
@@ -97,10 +99,22 @@ inline int torqueNm = 0;
 inline bool torqueAvailable = false;
 inline int coolantC = 0;
 inline bool coolantAvailable = false;
-// Carica della batteria al litio del mild hybrid: nessun DID con decodifica verificata, quindi resta non
-// disponibile finchè la prova di tools/pid_scan.ps1 non ne trova uno (README §6.2)
-inline int hybBattPct = 0;
-inline bool hybBattAvailable = false;
+// Carica della batteria Li-ion del sistema mild hybrid (casella MHEV dell'OLED): DID 028C della centralina MQ-BMS (UDS a
+// 29 bit 17FC00AE/
+// 17FE00AE), letto nella default session ogni OBD_HYB_LIION_INTERVAL_MS, unica lettura live fuori dal motore (richiesta
+// dell'utente del 01/12/2026). Decodifica del BMS Audi-Q8 di OBDb (Q8_BMS_SOC: A %, massimo 100), l'unica coerente
+// sulla vettura nelle scansioni del 30/11 e del 01/12/2026: carica fra la minima (1E2D) e la massima (1E2C) delle
+// celle, somma delle 4 celle uguale a 1E3C e alla tensione del bus (README §7.3). A motore spento il relè della batteria
+// è aperto e la MQ-BMS non risponde: dopo OBD_STALE_AFTER_FAILURES letture fallite la carica è non disponibile.
+static constexpr uint32_t OBD_HYB_LIION_BMS_REQUEST_ID = OBD_ID_EXTENDED | 0x17FC00AEUL;
+static constexpr uint32_t OBD_HYB_LIION_BMS_RESPONSE_ID = OBD_ID_EXTENDED | 0x17FE00AEUL;
+static constexpr uint16_t OBD_HYB_LIION_SOC_DID = 0x028C;
+static constexpr unsigned long OBD_HYB_LIION_INTERVAL_MS = 5000;
+inline int hybLiIonSocPct = 0;
+inline bool hybLiIonSocAvailable = false;
+inline uint8_t hybLiIonFailures = 0;
+inline unsigned long hybLiIonLastReadMs = 0;
+inline bool hybLiIonPolled = false;
 
 // Ultimi valori letti, NAN se mai letti o scaduti
 inline float cachedBaro = NAN, cachedRpm = NAN;
@@ -209,9 +223,11 @@ inline bool obdDecodeScalar(uint8_t pid, const uint8_t *data, uint8_t len, float
  */
 inline void obdLiveResetValues()
 {
-	boostAvailable = torqueAvailable = coolantAvailable = hybBattAvailable = false;
+	boostAvailable = torqueAvailable = coolantAvailable = hybLiIonSocAvailable = false;
 	cachedBaro = cachedRpm = cachedBoostKpa = cachedTorquePct = cachedFrictionPct = NAN;
 	memset(obdLiveSlotFailures, 0, sizeof(obdLiveSlotFailures));
+	hybLiIonFailures = 0;
+	hybLiIonPolled = false;
 	obdLiveSlowCursor = obdLiveSingleCursor = 0;
 	obdLiveMalformedStreak = obdLiveSilentStreak = 0;
 }
@@ -493,6 +509,42 @@ inline bool obdLiveStep()
 		}
 	}
 	return engineAnswered;
+}
+
+/**
+ * Legge la carica della batteria Li-ion del sistema mild hybrid (casella MHEV) se sono passati
+ * OBD_HYB_LIION_INTERVAL_MS dall'ultima
+ * lettura: 22 02 8C alla MQ-BMS a 29 bit nella default session. Vale solo la risposta 62 02 8C A con A fino a 100; un
+ * silenzio, un rifiuto o un valore fuori scala contano come lettura fallita, e dopo OBD_STALE_AFTER_FAILURES di fila
+ * la carica è non disponibile. Non tocca obdLiveSilentStreak, che riguarda solo il motore. Senza il CAN a 29 bit
+ * (adattatore che rifiuta ATSP7) non invia nulla e la carica resta non disponibile.
+ */
+inline void obdLiveHybLiIonStep()
+{
+	if (!obdTransportExtendedAvailable)
+	{
+		hybLiIonSocAvailable = false;
+		return;
+	}
+	if (hybLiIonPolled && millis() - hybLiIonLastReadMs < OBD_HYB_LIION_INTERVAL_MS)
+		return;
+	hybLiIonPolled = true;
+	hybLiIonLastReadMs = millis();
+	const uint8_t request[3] = {0x22, (uint8_t)(OBD_HYB_LIION_SOC_DID >> 8), (uint8_t)(OBD_HYB_LIION_SOC_DID & 0xFF)};
+	obdTransact(OBD_HYB_LIION_BMS_REQUEST_ID, request, sizeof(request), OBD_SCAN_WINDOW_MS, OBD_HYB_LIION_BMS_RESPONSE_ID, OBD_RX_UDS29);
+	const ObdIsoTpRx *msg = obdCollectorFind(obdCollector, OBD_HYB_LIION_BMS_RESPONSE_ID);
+	if (msg && msg->receivedLen >= 4 && msg->data[0] == 0x62 && msg->data[1] == request[1] && msg->data[2] == request[2] &&
+		msg->data[3] <= 100)
+	{
+		hybLiIonSocPct = msg->data[3];
+		hybLiIonSocAvailable = true;
+		hybLiIonFailures = 0;
+		return;
+	}
+	if (hybLiIonFailures < OBD_STALE_AFTER_FAILURES)
+		hybLiIonFailures++;
+	if (hybLiIonFailures >= OBD_STALE_AFTER_FAILURES)
+		hybLiIonSocAvailable = false;
 }
 
 /**
@@ -989,7 +1041,7 @@ inline void obdPrintDiagnostics(const ObdDiagSnapshot &s)
 	obdPrintDiagPid(s, 0x44, F("Lambda comandata"), 1, 3, F(""));
 	obdPrintDiagLine(F("Corrente sonda O2"), s.hasO2Current, s.o2CurrentMa, 2, F(" mA"));
 	obdPrintDiagPid(s, 0x33, F("Pressione baro"), 1, 0, F(" kPa  [livello mare: 101]"));
-	obdPrintDiagPid(s, 0x42, F("Batteria 12 V"), 1, 2, F(" V  [ricarica: 13.5-14.9, motore spento: ~12.8]"));
+	obdPrintDiagPid(s, 0x42, F("Tensione impianto"), 1, 2, F(" V  [ricarica: 13.5-14.9, motore spento: ~12.8]"));
 	obdPrintDiagPid(s, 0x46, F("Temp. esterna"), 1, 0, F(" C"));
 	obdPrintDiagPid(s, 0x49, F("Pedale D"), 1, 0, F(" %"));
 	obdPrintDiagPid(s, 0x4A, F("Pedale E"), 1, 0, F(" %"));

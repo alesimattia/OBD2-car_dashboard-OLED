@@ -14,13 +14,16 @@ metadata:
   Le fasi `SCAN_*` sono numerate nell'ordine di esecuzione: la regola dei 5 errori di trasporto salta a `phase + 1`.
 - `obd_live.h`: blocco "Profilo vettura" (`OBD_ENGINE_PIDS`, `OBD_ENGINE_MULTI_PID`, `OBD_PHYSICAL_ONLY_ECUS` chiusa da 0),
   richieste al motore su `7E0`, lettura live, DTC (`0101` funzionale + fisico alle solo-fisiche), clear DTC (Mode 04
-  funzionale + fisico; NRC 11/12 non sono rifiuti), istantanea diagnostica per `/data` e Serial, calcoli in
+  funzionale + fisico; NRC 11/12 non sono rifiuti), carica Li-ion (`obdLiveHybLiIonStep`: `22 028C` a MQ-BMS `17FC00AE` UDS29 ogni
+  5 s, `62 02 8C A` con A ≤ 100, 3 fallimenti → non disponibile, fuori da `obdLiveSilentStreak`; senza 29 bit nulla),
+  istantanea diagnostica per `/data` e Serial, calcoli in
   `obdDiagCompute()`, costanti `OBD_FUEL_STOICHIOMETRIC_AFR`/`OBD_GAS_CONSTANT_AIR`. Nessun modello: TorqueModel.h,
   BoostModel.h, EngineConstants.h cancellati il 22/11/2026 ([[feedback_read_not_estimate]]).
 - Ogni sketch implementa il trasporto: `obdTransact()` con modo di ricezione (`OBD_RX_OBD11/UDS11/OBD29/UDS29`),
   `obdTransportDiscoveryBurst()` (raffica `3E 00` sul CAN nativo, non disponibile sull'ELM327) e `obdTransportRestore()`.
   WIFI_conn e pid_scan.ps1: `ATCP` solo se la priorità cambia (stato azzerato a ogni ATSP/ATZ), nessun `ATFCSH` prima di
-  `3E 00` (il FC serve solo al First Frame).
+  `3E 00` (il FC serve solo al First Frame). WIFI_conn: ogni lettura della Li-ion costa ~12 AT (ATSP7…ATSP6). pid_scan.ps1:
+  `Set-ElmTiming $Functional $Slow` (ATAT0/ATAT1, lento = ATAT0+ATSTFF, uscita ATST32 o FF se `LongTimeout`).
 
 **Trasporto:** CAN nativo: `MCP_STDEXT` con maschere a zero (`MCP_ANY` carica anche frame interrotti da errori), `setMode`
 verificato; invio fallito → `canInit()` subito (TXREQ ritrasmetterebbe senza fine); flow control all'ID di
@@ -31,7 +34,7 @@ verificato; invio fallito → `canInit()` subito (TXREQ ritrasmetterebbe senza f
 
 **Lettura live:** una richiesta multi-PID al motore per ciclo: veloci `70 0C 62 8E`, uno lento a rotazione fra `05 33 63`
 (`0x63` in `referenceTorqueNm`, mai azzerato, esce dalla rotazione appena letto); risposta ~22 byte. Boost `(70 − 33)/100`,
-coppia `(62 − 8E) × 63 / 100`, PID mancante → N/D. Campi applicati solo se la risposta è `wellFormed`; PID presente ma non
+coppia `(62 − 8E) × 63 / 100`, PID mancante → non disponibile (`--` OLED, `—` web, `N/D` Serial). Campi applicati solo se la risposta è `wellFormed`; PID presente ma non
 decodificabile = lettura fallita; ISO-TP rimasto a metà (frame persi) non è nè anomalia nè silenzio. Ripiego a PID singolo
 dopo 3 anomalie (silenzio, NRC, malformata, meno PID) confermato con una richiesta singola. Motore muto per 10 cicli: re-init
 se bus-off, altrimenti "Motore non risponde" e nuovo tentativo dopo 10 s (flag `engineRetryPending`, WiFi: riconnessione).
@@ -40,8 +43,8 @@ se bus-off, altrimenti "Motore non risponde" e nuovo tentativo dopo 10 s (flag `
 `buttonPoll()` non vede il pulsante rilasciato e per altri 5 s (flag `buttonLongPressBlocked`: mai confronti con
 `millis() - 0`, che dopo 24,8 giorni risulterebbero nel futuro).
 
-**OLED:** caselle BOOST, TEMP, COPPIA, BATT (carica Li-ion MHEV, `N/D` finchè non c'è un DID verificato,
-[[feedback_dashboard_content]]); pagine DTC con nome ODIS della centralina, titolo "ERRORI n pag.x/y" (≤ 17 caratteri);
+**OLED:** caselle BOOST, TEMP, COPPIA, MHEV (carica della Li-ion da `028C`, [[feedback_dashboard_content]]), valore mancante
+`--`; pagine DTC con nome ODIS della centralina, titolo "ERRORI n pag.x/y" (≤ 17 caratteri);
 schermata della scansione con fase (≤ 21 caratteri) e avanzamento.
 
 **Luminosità (`light_sensor.h`, condiviso):** LDR opzionale su A0, filtrato con mediana mobile su 5 campioni e poi EMA

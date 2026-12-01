@@ -5,7 +5,7 @@ Dashboard motore in tempo reale per **Audi A5 F5 (B9.5) 40 TFSI 150 kW mild hybr
 | | |
 |---|---|
 | **Vettura** | Audi A5 F5 40 TFSI, motore DMSA 150 kW, mild hybrid 12 V, S-tronic 7 rapporti, MY2022 |
-| **Display** | OLED SH1106 128×64 con 4 metriche live: **BOOST**, **TEMP**, **COPPIA**, **BATT** |
+| **Display** | OLED SH1106 128×64 con 4 metriche live: **BOOST**, **TEMP**, **COPPIA**, **MHEV** (carica della batteria Li-ion del mild hybrid) |
 | **Varianti** | [`CANbus_conn`](CANbus_conn/): CAN nativo con MCP2515 su D1 Mini; [`WIFI_conn`](WIFI_conn/): adattatore ELM327 WiFi, su D1 Mini o ESP-01 |
 | **Dashboard web** | SoftAP `OBD2_UPDATE`, `http://192.168.4.1/dashboard`, con OTA del firmware |
 | **Diagnostica** | DTC di tutte le centraline OBD, scansione completa in sola lettura di 3 centraline OBD e 24 UDS |
@@ -26,7 +26,7 @@ Dashboard motore in tempo reale per **Audi A5 F5 (B9.5) 40 TFSI 150 kW mild hybr
 </table>
 
 > [!NOTE]
-> Centraline, PID e profilo vettura vengono dalla scansione completa eseguita sull'auto il 30/11/2026 a motore caldo ([`DOCS/pid_scan_20261130_173316.log`](DOCS/pid_scan_20261130_173316.log)), confrontata con l'autoscan VCDS del 22/11/2026 ([`DOCS/vcds_autoscan_20261122.log`](DOCS/vcds_autoscan_20261122.log)). Restano da verificare la carica della batteria al litio del mild hybrid (§6.2, con `-Sampling`), i DTC con numero da `0xFF0000` in su che VCDS mostra e `19 02` non restituisce (§8.9) e la marcia `0xA4` in movimento.
+> Centraline, PID e profilo vettura vengono dalla scansione completa eseguita sull'auto il 01/12/2026 a motore freddo ([`DOCS/pid_scan_20261201_145838.log`](DOCS/pid_scan_20261201_145838.log)), con il campionamento della batteria subito dopo ([`DOCS/pid_sampling_20261201_150744.log`](DOCS/pid_sampling_20261201_150744.log)), confrontata con quella del 30/11/2026 a motore caldo (in git) e con l'autoscan VCDS del 22/11/2026 ([`DOCS/vcds_autoscan_20261122.log`](DOCS/vcds_autoscan_20261122.log)). Restano da verificare la carica della batteria Li-ion (casella MHEV) con i valori di misura VCDS della MQ-BMS (§7.3), la scala di `11F1` con `-Sampling` a regimi diversi (§8.8), le porte posteriori (§7.5) e la marcia `0xA4` in movimento.
 
 ---
 
@@ -75,7 +75,7 @@ Dashboard motore in tempo reale per **Audi A5 F5 (B9.5) 40 TFSI 150 kW mild hybr
 
 ### 2.1 Funzioni
 
-- 📟 **Monitor**: BOOST, TEMP, COPPIA e BATT sull'OLED, con aggiornamento parziale del framebuffer. Ogni grandezza che la centralina espone si legge dal suo PID e non si stima mai. BATT è la carica della batteria al litio del mild hybrid e resta `N/D` finchè non c'è un DID con decodifica verificata.
+- 📟 **Monitor**: BOOST, TEMP, COPPIA e MHEV sull'OLED, con aggiornamento parziale del framebuffer. Ogni grandezza che la centralina espone si legge dal suo PID e non si stima mai. MHEV è la carica della batteria Li-ion del sistema mild hybrid, letta dalla centralina MQ-BMS (DID `028C`) ogni 5 s; la batteria AGM di avviamento non compare nel monitor. Un valore non disponibile si mostra come `--` sull'OLED e `—` nella dashboard web.
 - ⚡ **Lettura veloce**: una sola richiesta multi-PID per ciclo (fino a 6 PID), con ripiego automatico a un PID per ciclo (§10).
 - 🌐 **Dashboard web** via SoftAP, con diagnostica completa, refresh ogni 500 ms e aggiornamento OTA del firmware (§5.3).
 - 🚨 **DTC**: lettura e cancellazione dei codici di tutte le centraline OBD, mostrati sul display con la centralina di provenienza (§5.4).
@@ -261,7 +261,7 @@ Il display mostra il monitor con le 4 metriche e, se ci sono DTC, alterna ogni 5
 | 15-18 | errori di rete, "Motore non risponde" e riconnessione |
 
 > [!NOTE]
-> Nel veleggio e nello start-stop il motore è spento: boost, coppia e potenza valgono zero e i calcoli che dividono per RPM o potenza mostrano `N/D`. Non è un errore di lettura (§7.3).
+> Nel veleggio e nello start-stop il motore è spento: boost, coppia e potenza valgono zero e i calcoli che dividono per RPM o potenza mostrano `—`. Non è un errore di lettura (§7.3).
 
 ### 5.2 Pulsante
 
@@ -287,7 +287,7 @@ La pagina, mobile-first e larga al massimo 480 px, ha **3 tab**:
 
 | Tab | Contenuto |
 |---|---|
-| **Dashboard** | BOOST, COPPIA, TEMP e BATTERIA IBRIDA; box DTC con badge MIL; card "Luce ambiente" con slider 0-255 e "Reset auto"; pulsante "Cancella DTC" con conferma; con il toggle "Diagnostica Serial" le sezioni avanzate |
+| **Dashboard** | BOOST, COPPIA, TEMP e LI-ION MILD HYBRID; box DTC con badge MIL; card "Luce ambiente" con slider 0-255 e "Reset auto"; pulsante "Cancella DTC" con conferma; con il toggle "Diagnostica Serial" le sezioni avanzate |
 | **PID supportati** | avvio, interruzione e riepilogo della scansione completa (§6.1); `/scan` apre direttamente questa tab |
 | **Serial monitor** | specchio di tutto ciò che il firmware scrive su Serial, con buffer di 4 KB e banner in caso di overflow; l'auto-scroll si sospende scorrendo verso l'alto e "Pulisci" svuota solo la vista locale. Durante la scansione la pagina legge il log anche dalle altre tab, fino a 5 s dopo la fine |
 
@@ -300,7 +300,7 @@ La pagina, mobile-first e larga al massimo 480 px, ha **3 tab**:
 
 | Parametro | 🟡 Warning | 🔴 Allarme |
 |---|---|---|
-| Batteria 12 V | < 12.2 V o > 15.0 V | < 11.8 V o > 15.3 V (13.4 V al minimo sulla vettura) |
+| Tensione impianto (`0x42`) | < 12.2 V o > 15.0 V | < 11.8 V o > 15.3 V (13.4 V al minimo sulla vettura) |
 | Drift pedale D/E | 3-5 % | > 5 % |
 | Lambda | - | < 0.75, oppure > 1.15 fuori dal taglio iniezione e a motore acceso |
 | Temperatura liquido | > 110 °C | > 115 °C (normale fino a 107 °C a carico parziale, termostato d'emergenza a 113 °C) |
@@ -365,21 +365,21 @@ Il riepilogo nella tab contiene:
 
 [`tools/pid_scan.ps1`](tools/pid_scan.ps1) esegue la stessa scansione da un PC Windows, senza ESP, con un adattatore ELM327 USB su porta COM come il **Vgate vLinker FS USB** (bridge FTDI, 115200 baud). Usa le stesse fasi e le stesse regole del firmware, leggendo le tabelle direttamente dagli header del progetto, ed estrae in più tutto ciò che l'auto espone con una decodifica pubblica (sotto). Gira con Windows PowerShell 5.1, senza dipendenze; `Get-Help .\tools\pid_scan.ps1 -Full` ne mostra parametri ed esempi.
 
-Lanciala **a motore acceso e auto ferma**, perchè il relè della batteria al litio del mild hybrid si chiude all'avviamento. Chiudi FORScan e VCDS, perchè la porta COM è esclusiva. Aprire e chiudere una porta posteriore subito prima può svegliarne le centraline, che altrimenti non rispondono. Poi:
+Lanciala **a motore acceso e auto ferma**, perchè il relè della batteria Li-ion del mild hybrid si chiude all'avviamento. Chiudi FORScan e VCDS, perchè la porta COM è esclusiva. Poi:
 
 ```powershell
-.\tools\pid_scan.ps1 -Port COM5                    # scansione completa, circa 9 minuti
+.\tools\pid_scan.ps1 -Port COM5                    # scansione completa, circa 11-12 minuti
 .\tools\pid_scan.ps1                               # se c'è una sola porta COM
 .\tools\pid_scan.ps1 -Port COM5 -BaudRate 115200   # baud fisso invece della ricerca
 .\tools\pid_scan.ps1 -Port COM5 -Verbose           # anche il traffico TX/RX a console
-.\tools\pid_scan.ps1 -Port COM5 -Sampling 120      # campionamento della batteria per 120 s, senza scansione
+.\tools\pid_scan.ps1 -Port COM5 -Sampling 120      # campionamento delle batterie Li-ion e AGM per 120 s, senza scansione
 ```
 
 | Parametro | Effetto |
 |---|---|
 | `-Port` | porta COM dell'adattatore; senza, lo script usa l'unica porta presente e si ferma se ce ne sono di più |
 | `-BaudRate` | baud fisso; senza, prova 115200, 38400, 230400 e 500000 |
-| `-Sampling <s>` | secondi di campionamento della batteria (sotto); 0, il default, esegue la scansione completa |
+| `-Sampling <s>` | secondi di campionamento delle batterie Li-ion e AGM (sotto); 0, il default, esegue la scansione completa |
 | `-Verbose` | mostra a console anche il traffico TX/RX |
 
 Se la policy di esecuzione blocca gli script locali: `powershell -ExecutionPolicy Bypass -File .\tools\pid_scan.ps1 -Port COM5`.
@@ -387,33 +387,36 @@ Se la policy di esecuzione blocca gli script locali: `powershell -ExecutionPolic
 Il report `pid_scan_<data>_<ora>.log` (con `-Sampling`: `pid_sampling_<data>_<ora>.log`) si scrive nella cartella dello script anche dopo un errore o un Ctrl+C, marcato "interrotta", con in coda la traccia TX/RX completa, la durata di ogni scambio e l'inizio di ogni fase. I report eseguiti sull'auto si conservano in [`DOCS/`](DOCS/).
 
 > [!IMPORTANT]
-> **Prova dei DID della batteria al litio del mild hybrid**: per il BMS a 12 V non esiste una decodifica pubblica, quindi lo script chiede alla centralina MQ-BMS (`17FC00AE`) i DID dei BMS VAG che OBDb decodifica, riportati sulla vettura come ipotesi: `Audi-Q8` (48 V) e `Audi-Q5`/`Audi-E-Tron` (ibride plug-in), circa 140 DID. Le due famiglie danno formule diverse allo stesso DID: il report le mostra fianco a fianco, marca come non applicabili quelle che leggono più byte di quelli ricevuti e chiude la sezione `=== PROVA DID BATTERIA AL LITIO MHEV ===` con le righe di coerenza (somma delle tensioni di cella contro la tensione del pacco, carica contro la carica minima e massima delle celle). I DID di carica (`028C`, `F45B`, `1E2C`, `1E2D`) si chiedono anche nella default session, l'unica del firmware, per sapere se la casella BATT potrà leggerli senza aprire la sessione 03.
->
-> Il 30/11/2026, in sessione 03: `028C` = `1E` (30 % con la formula Q8, 12 % con quella Q5/e-tron), `1E3C` = 13,171 V (somma delle celle Q8, coerente con il pacco a 12 V e con i 13,4 V del bus), `2A0B` = 12 °C (Q8) o 16 °C (Q5/e-tron). BATT resta `N/D` finchè la carica non è confermata da letture in condizioni diverse.
+> **Prova dei DID della batteria Li-ion del mild hybrid**: per il suo BMS non esiste una decodifica pubblica, quindi lo script chiede alla centralina MQ-BMS (`17FC00AE`) i 35 DID del BMS `Audi-Q8` (48 V) che OBDb decodifica, riportati sulla vettura. È l'unica famiglia coerente sulla vettura (§7.3); quelle di `Audi-Q5` ed `Audi-E-Tron` davano celle saturate a 4,5 V e limiti di 138/158 V, e non sono più provate. Il report chiude la sezione `=== PROVA DID BATTERIA LI-ION DEL MILD HYBRID ===` con la riga di coerenza (somma delle tensioni di cella contro la tensione del pacco, carica contro la carica minima e massima delle celle). I DID di carica (`028C`, `F45B`, `1E2C`, `1E2D`) si chiedono anche nella default session, l'unica del firmware: `028C` vi risponde, ed è il DID della casella MHEV.
 
 **Cosa estrae lo script oltre al firmware**, per il reverse engineering, una lettura per dato:
 - **Prove DID**: i DID con decodifica OBDb interpretabile che il firmware non legge, una richiesta per DID con ogni decodifica disponibile. Vengono da `Audi-A5` (328 DID non verificati per il 2022 o leggibili solo in sessione 03) e da altri 24 signalset VAG di OBDb, MLBevo e MQB, ai commit fissati in [`tools/obdb_select.ps1`](tools/obdb_select.ps1): sulla vettura circa 1000 richieste, di cui 566 al motore e 229 al cambio. Una risposta positiva si scrive come `PROVA DID xxxx` con il motivo della mancata verifica, l'esito nelle catture OBDb dell'A5, i valori di ogni variante con la sua fonte fra parentesi quadre (`[Audi-Q5]`) e la risposta grezza; una variante che legge più byte di quelli ricevuti è segnata "non applicabile". Rifiuti e silenzi restano conteggi nel riepilogo. Le prove hanno un budget di 300 s per centralina e un avviso oltre 360 s in tutto.
 - **Sessione estesa**: `10 03` prima delle letture e `10 01` alla fine, su ogni centralina tranne quelle di sicurezza (piantone `70C`, servosterzo `712`, ESP `713`/`7E4`, airbag `715`, leva del cambio `753`). Ogni DID si legge una volta in sessione estesa; se la centralina rifiuta `10 03` si resta in default e si saltano i DID della sessione 03. Un DID verificato rifiutato in sessione estesa si rilegge in default dopo `10 01`, e così tutti i rifiutati se la centralina rifiuta `F189` o chiude il servizio con NRC `7F`. Dopo un errore o un Ctrl+C la centralina torna in default allo scadere del timer S3.
 - **Stessa centralina su due indirizzi**: codice ricambio `F187` e file ODX `F19E` uguali la riconoscono, e la seconda non si legge di nuovo; sulla vettura è l'ESP, `713/77D` e `7E4/7EC`.
 - **DTC UDS**: una sola `19 02` con maschera `AF` per centralina, con ogni DTC come numero in decimale (lo stesso della prima colonna di VCDS), esadecimale e bit di stato ISO 14229 per nome; se `19 02` è rifiutato, i conteggi di `19 01`. Poi `19 0A` (DTC supportati, con quelli guasti che `19 02` non ha elencato) e `19 0F` (memoria mirror), per cercare i DTC che VCDS mostra e `19 02` no (§8.9).
-- **Identificazione VW**: oltre ai DID del firmware, `F17C` (FAZIT), `F17E`, `F1A1`, `F1AB`, `F1AD` (sigla motore) e `F1F4` (bootloader), con i nomi pubblici di VW_Flash.
-- **Byte oltre la decodifica**: quando un DID verificato risponde con più byte di quelli che OBDb decodifica, i byte in più si scrivono in esadecimale (il `70D6` del cambio risponde `02 5E` e OBDb legge solo `02`).
+- **Identificazione VW**: oltre ai DID del firmware, `F17C` (FAZIT), `F17E` (indice di modifica di produzione), `F1A1` (versione del set dati), `F1AB` (versioni dei blocchi software), `F1AD` (sigla motore) e `F1F4` (bootloader), con i nomi pubblici di VW_Flash. `F1A1` coincide con le quattro cifre dopo il "Dataset Number" di VCDS su tutte le 14 centraline confrontabili; sul motore `F1AD` vale `DMSA`.
+- **Byte oltre la decodifica**: quando un DID verificato risponde con più byte di quelli che OBDb decodifica, i byte in più si scrivono in esadecimale (il `70D6` del cambio risponde `02 5D` e OBDb legge solo `02`).
 - **Valori saturati**: il decoder OBDb porta ai limiti della scala i valori fuori scala; il report lo dice e riporta quanto darebbe la formula (`1116`: 100 %, la formula dà 327.67).
 - **Precisione**: i valori OBDb si stampano con i decimali della loro risoluzione, fino a 6 (λ `0.99646`, `10D3` `-0.00035 ms`), non a 3 come nel firmware.
 - **Mode 06**: anche i monitor senza nome standard e i test del costruttore, con valore, limiti e unità UASID. **Mode 09**: anche il CVN (`06`) e, in byte grezzi, l'InfoType `16`, dichiarato dal motore ma con una definizione non pubblica (annesso SAE J1979-DA).
-- **Ricerca ripetuta**: a fine scansione un altro `3E 00` agli ID ODIS rimasti muti; chi risponde riceve le stesse letture delle altre centraline.
+- **Ricerca ripetuta**: a fine scansione, a ogni ID ODIS rimasto muto, un `3E 00` che sveglia la centralina e poi `22 F197` con un timeout di 1 s (`ATAT0` e `ATSTFF`), circa 80 s in tutto. Serve alle porte posteriori, che VCDS vede: il 01/12/2026 la sinistra (`73E/7A8`) ha risposto a `22 F197` dopo 0,4-0,5 s, oltre il timeout adattivo di circa 0,12 s della ricerca, e la risposta è andata persa; a `3E 00` non risponde. Durante la sonda le coppie di flow control dell'STN non si registrano, così una settantina di ID muti non rischia di esaurirne la tabella; per riconoscere la centralina basta il first frame. Chi risponde mantiene il timeout lungo e riceve le stesse letture delle altre centraline, con un budget di 300 s invece di 60: con almeno 1 s per richiesta, una porta ne richiede circa 45.
 - **Nessun limite dei buffer del firmware**: risposte fino a 4095 byte (il firmware le tronca a 72), tutti i DTC OBD, tutti i test Mode 06, testi interi.
 
-**Campionamento della batteria** (`-Sampling <secondi>`): senza la scansione completa, lo script apre la sessione estesa sulla MQ-BMS, ne prova una volta i DID BMS e poi, ogni 2 s circa, legge regime, velocità e tensione `0x42` dal motore, tensione, corrente, carica e temperatura della batteria AGM dal gateway (`2A07`, `2A09`, `2A0C`, `2A0B`) e i DID BMS che hanno risposto, con ogni famiglia di decodifica. Il log è una tabella con separatore `;` più il minimo e il massimo di ogni colonna. Serve a vedere la carica cambiare: durante il campionamento accendi e spegni carichi (fari, lunotto termico, ventilazione al massimo) o dai qualche colpo di acceleratore.
+**Campionamento delle batterie Li-ion e AGM** (`-Sampling <secondi>`): senza la scansione completa, lo script apre la sessione estesa sulla MQ-BMS e ne prova una volta i DID BMS. Poi, a ogni giro di letture (circa 4 s sulla vettura, mai meno di 2 s), legge:
+- dal motore regime, velocità e tensione `0x42`, più la velocità dell'albero d'ingresso del cambio `11F1`, da confrontare con il regime;
+- dal gateway tensione, corrente, carica e temperatura della batteria AGM di avviamento (`2A07`, `2A09`, `2A0C`, `2A0B`, per OBDb "Start/stop battery") e la corrente del generatore `2A1C`, che mostra i carichi accesi;
+- dalla MQ-BMS i DID che hanno risposto.
 
-**Esito sulla vettura** (30/11/2026): 361 s, 3 centraline OBD e 24 UDS, nessun errore di trasporto, 26 attese `7F xx 78` tutte seguite dalla risposta. Il vLinker FS si presenta come ELM327 v2.3 su STN1170 v4.3.2 e supera tutti i controlli: richieste fisiche, flow control verso l'ID di richiesta, CAN a 29 bit e gestione autonoma delle attese `78`. Sessione estesa aperta su 18 centraline, nessun rifiuto, esclusa sulle 5 di sicurezza; prove DID 59 positive su 311 in 52 s, di cui 40 con una risposta più corta della decodifica. Quel report è della versione precedente dello script: con le estrazioni descritte sopra la scansione dura circa 9 minuti.
+Il log è una tabella con separatore `;`, chiusa dal numero di campioni con l'intervallo medio e dal minimo e massimo di ogni colonna. Durante il campionamento accendi e spegni carichi (fari, lunotto termico, ventilazione al massimo) e dai qualche colpo di acceleratore. A motore acceso e da fermo la carica della Li-ion non si muove, perchè i carichi li copre il generatore: cambia nello start-stop, nel veleggio e nel recupero in frenata, cioè in marcia.
+
+**Esito sulla vettura** (01/12/2026, motore freddo a 39 °C, 86 s dopo l'avviamento): 499 s, 3 centraline OBD e 24 UDS, nessun errore di trasporto. Il vLinker FS si presenta come ELM327 v2.3 su STN1170 v4.3.2 e supera tutti i controlli: richieste fisiche, flow control verso l'ID di richiesta, CAN a 29 bit e gestione autonoma delle attese `78`. Sessione estesa aperta su 18 centraline, nessun rifiuto, esclusa sulle 5 di sicurezza. Prove DID: 214 positive su 1006 richieste in 171 s, di cui 38 con una risposta più corta di ogni decodifica; le 1006 sono tutti i candidati delle centraline presenti, tolti i `F4xx` già letti. Dei 499 s, 419 sono di traffico con l'adattatore e il resto è l'elaborazione di PowerShell. La ricerca ripetuta, allora con il solo `3E 00`, non ha trovato le porte posteriori. Il campionamento di 120 s che segue ha 33 campioni, uno ogni 3,6 s.
 
 > [!NOTE]
 > Le unità vLinker FS prodotte prima del 7/2/2025 hanno problemi su alcune porte USB 3.0: collegale tramite un hub USB 2.0. L'interfaccia Ross-Tech HEX-V2 di VCDS non è utilizzabile, perchè si presenta come dispositivo HID, senza porta COM nè comandi ELM327.
 
 ### 6.3 Aggiornare il profilo vettura
 
-A fine report firmware e script stampano il blocco da incollare al posto del "Profilo vettura" in testa a [`obd_live.h`](obd_live.h). Va rifatto dopo una centralina sostituita o un aggiornamento software. Quello in uso, costruito dai PID letti il 22/11/2026 e uguale al profilo suggerito dalla scansione del 30/11/2026, è:
+A fine report firmware e script stampano il blocco da incollare al posto del "Profilo vettura" in testa a [`obd_live.h`](obd_live.h). Va rifatto dopo una centralina sostituita o un aggiornamento software. Quello in uso, costruito dai PID letti il 22/11/2026 e uguale al profilo suggerito dalle scansioni del 30/11 e del 01/12/2026, è:
 
 ```cpp
 static const uint8_t OBD_ENGINE_PIDS[] PROGMEM = {0x70, 0x0C, 0x62, 0x8E, 0x05, 0x33, 0x63, 0x04, 0x0B, 0x0D, 0x0F, 0x23, 0x34, 0x44, 0x42, 0x46, 0x49, 0x4A, 0x4C, 0x01, 0x1F, 0x21, 0x30, 0x5E, 0x9D, 0xA4};
@@ -450,7 +453,7 @@ static const uint16_t OBD_PHYSICAL_ONLY_ECUS[] PROGMEM = {0x7EC, 0};
 | Potenza / coppia | **150 kW (204 CV)** a 4475-6000 rpm / **320 Nm** a 1450-4475 rpm; la coppia di riferimento SAE letta dalla centralina (`0x63`) è 370 Nm |
 | Cambio | **S-tronic 7 rapporti** DL382 `0CK`, doppia frizione in bagno d'olio a comando idraulico; meccatronica J217 `2.0T 150kW EU` |
 | Trazione | anteriore |
-| Ibridazione | **mild hybrid 12 V**: belt alternator starter (BAS) sull'albero motore, recupero fino a 5 kW, batteria agli ioni di litio 12 V 10 Ah nella zona posteriore, gestita dalla centralina MQ-BMS (UDS a 29 bit) |
+| Ibridazione | **mild hybrid 12 V**: belt alternator starter (BAS) sull'albero motore, recupero fino a 5 kW, batteria Li-ion del sistema mild hybrid (10 Ah, 12 V nominali come la AGM) nella zona posteriore, gestita dalla centralina MQ-BMS (UDS a 29 bit) |
 | Impianto elettrico | 12 V, potenza elettrica massima 3.1 kW; batteria di avviamento AGM 68 Ah con sensore J367 sul gateway |
 | Post-trattamento ed emissioni | catalizzatore vicino al motore con filtro antiparticolato benzina (GPF), sonda lambda a monte e a valle; **Euro 6d** (EU6 AP), con OBFCM |
 | Prestazioni | 210 km/h autolimitata, 0-100 km/h in 7.2 s |
@@ -489,13 +492,20 @@ I 210 km/h autolimitati corrispondono in 7ª a circa 3200 rpm. Il firmware non r
 
 Il BAS sostituisce alternatore e motorino nelle ripartenze e recupera energia in rilascio. Nei dati si vedono due logiche:
 
-- **veleggio a motore spento** fra 55 e 160 km/h rilasciando l'acceleratore: il cambio apre le frizioni, il motore si spegne e la batteria al litio alimenta l'impianto;
+- **veleggio a motore spento** fra 55 e 160 km/h rilasciando l'acceleratore: il cambio apre le frizioni, il motore si spegne e la batteria Li-ion alimenta l'impianto;
 - **start-stop esteso**, che con il cambio automatico interviene già sotto i 22 km/h.
 
 In entrambi i casi la centralina motore resta raggiungibile e riporta RPM e carico a zero, mentre il MAP si porta alla pressione barometrica.
 
 > [!NOTE]
-> BAS e batteria al litio non hanno PID standard. Alla centralina MQ-BMS (`17FC00AE`) il firmware chiede solo i DID di identificazione, perchè OBDb non pubblica DID di misura per il BMS a 12 V; `pid_scan.ps1` le chiede i DID dei BMS VAG a 48 V e plug-in (§6.2). Il 30/11/2026, in sessione 03, rispondono `028C` (carica: 30 % o 12 % secondo la famiglia), `1E3C` (somma delle celle: 13,171 V, coerente con il pacco a 12 V) e `2A0B` (temperatura: 12 o 16 °C): la famiglia giusta e la carica si confermano con `-Sampling`. I DID del gateway (`2A0x`, dal sensore J367) descrivono invece la batteria AGM da 68 Ah e il generatore.
+> BAS e batteria Li-ion non hanno PID standard e OBDb non pubblica DID di misura per il BMS del mild hybrid a 12 V. `pid_scan.ps1` chiede alla centralina MQ-BMS (`17FC00AE`) i DID dei BMS VAG che OBDb decodifica (§6.2), e il 01/12/2026, a motore freddo e in ricarica a 15 V, la famiglia del BMS `Audi-Q8` (48 V) risulta l'unica coerente:
+> - le 4 celle `1E40`-`1E43` (A/1000 V) valgono 3,752-3,767 V e sommano 15,033 V, contro `1E3C` 15,031 V e i 15,028 V del bus (`2A07`); il 30/11 `1E3C` valeva 13,171 V con il bus a 13,2-13,4 V;
+> - la carica `028C` (A %) vale 68 %, fra la minima `1E2D` (67 %) e la massima `1E2C` (68 %) delle celle;
+> - gli ultimi due byte di `1E33`/`1E34` (tensione massima e minima di cella) sono l'indice da 0 della cella: indicano proprio la cella 2 (3,767 V) e la cella 1 (3,752 V);
+> - `2A0B` (A − 100) dà 10 °C con 9 °C di temperatura esterna; i limiti `5170`-`5175` vanno da 13,8 a 15,8 V, cioè 3,45-3,95 V per cella, valori che escludono una chimica LFP;
+> - le famiglie `Audi-Q5`/`Audi-E-Tron` davano invece celle saturate a 4,5 V, carica delle celle al 174 % e limiti di 138/158 V, e nessuno dei loro DID propri risponde.
+>
+> `028C` risponde anche nella default session, e il firmware lo legge per la casella MHEV (§10). Nella scansione la carica passa dal 65 % al 68 % in circa 6 minuti di ricarica; nel campionamento resta al 68 %. **Punto aperto**: il 30/11 la carica era al 30 % alla fine della scansione, il 01/12 al 65 % all'avviamento, ma l'auto non si è mossa (`22B8` uguale al metro) e dall'OBFCM il motore del 30/11 ha girato solo circa 3 minuti dopo la scansione: o una ricarica molto forte in quei minuti, o un ricalcolo della carica a riposo da parte del BMS. Il riscontro esterno è la carica nei valori di misura VCDS dell'indirizzo 80 a motore acceso, che il 22/11 a motore spento dava "Cannot be reached". I DID del gateway (`2A0x`, dal sensore J367; per OBDb "Start/stop battery") descrivono invece la batteria AGM di avviamento da 68 Ah e il generatore.
 
 ### 7.4 Centraline OBD
 
@@ -511,19 +521,20 @@ Ogni PID dichiarato ha risposto e nessun PID non dichiarato ha risposto. Fra i P
 
 ### 7.5 Centraline UDS
 
-La scansione del 30/11/2026 trova 24 centraline UDS, tutte leggibili nella default session: 16 coppie VAG nello spazio `0x7xx`, motore, cambio ed ESP su `0x7E0`, `0x7E1` e `0x7E4`, e 5 centraline a 29 bit; la sessione estesa `10 03` di `pid_scan.ps1` la accettano tutte le 18 a cui la chiede. "Sigla" è il nome di sistema officina VW (`F1AA`); "VCDS" è l'indirizzo dell'autoscan del 22/11/2026, con i DTC che VCDS vi ha trovato (quelli letti dalla scansione sono in §8.9).
+La scansione del 01/12/2026, come quella del 30/11, trova 24 centraline UDS, tutte leggibili nella default session: 16 coppie VAG nello spazio `0x7xx`, motore, cambio ed ESP su `0x7E0`, `0x7E1` e `0x7E4`, e 5 centraline a 29 bit; la sessione estesa `10 03` di `pid_scan.ps1` la accettano tutte le 18 a cui la chiede. "Sigla" è il nome di sistema officina VW (`F1AA`); "VCDS" è l'indirizzo dell'autoscan del 22/11/2026, con i DTC che VCDS vi ha trovato (quelli letti dalla scansione sono in §8.9).
 
 | Centralina | Richiesta / risposta | Sigla | VCDS | Letture oltre l'identificazione |
 |---|---|---|---|---|
 | Elettronica piantone sterzo | `70C/776` | J527 | 16 | - |
 | Elettronica centrale (`BCM1 MLBevo`) | `70E/778` | J519 | 09 | prove DID in sessione 03: ventola del radiatore, temperatura interna, umidità relativa (§8.8) |
-| Gateway | `710/77A` | J533 | 19, 6 DTC | 19 DID: batteria AGM, generatore, bilancio energetico, autonomia residua |
+| Gateway | `710/77A` | J533 | 19, 6 DTC | 19 DID: batteria AGM di avviamento, generatore, bilancio energetico, autonomia residua |
 | Servosterzo | `712/77C` | J500 | 44 | - |
 | Freni ABS/ESP (`ESP9 Plus`) | `713/77D` | J104 | 03, 2 DTC non confermati | 9 PID `F4xx`, pressione freno, angolo volante |
-| Quadro strumenti | `714/77E` | J285 | 17, 6 DTC | 6 DID: temperatura esterna, contachilometri, usura termica dell'olio, un `2211` che ripete il byte della temperatura esterna |
+| Quadro strumenti | `714/77E` | J285 | 17, 6 DTC | 6 DID: temperatura esterna (`220C`, e `2211` con lo stesso byte), contachilometri, usura termica dell'olio |
 | Airbag | `715/77F` | J234 | 15 | - |
 | Portellone | `723/78D` | J605 | 6D | - |
-| Porta posteriore lato passeggero | `73F/7A9` | - | BC¹ | il 22/11 ha risposto alla ricerca ed è poi rimasta muta, il 30/11 non ha risposto |
+| Porta posteriore lato guida | `73E/7A8` | - | BB¹ | il 01/12 ha risposto a `22 F197` ("TSG…") dopo 0,4-0,5 s, oltre il timeout della ricerca, e a `3E 00` mai: ora la cerca la ricerca ripetuta con timeout lungo (§6.2) |
+| Porta posteriore lato passeggero | `73F/7A9` | - | BC¹ | il 22/11 ha risposto alla ricerca ed è poi rimasta muta, il 30/11 e il 01/12 non ha risposto |
 | Climatizzatore (`Klima Zone 3`) | `746/7B0` | E87 | 08 | 10 DID: refrigerante, ventola del radiatore, temperature di abitacolo e bocchette; 3 PID `F4xx` |
 | Porta lato guida | `74A/7B4` | J386 | 42, 1 DTC | - |
 | Porta lato passeggero | `74B/7B5` | J387 | 52 | - |
@@ -539,15 +550,15 @@ La scansione del 30/11/2026 trova 24 centraline UDS, tutte leggibili nella defau
 | Faro sinistro (`LMS_MLBevo`) | `17FC0096/17FE0096` | A31 | D6¹, interfaccia non compatibile | - |
 | Faro destro (`LMS_MLBevo`) | `17FC0097/17FE0097` | A27 | D7¹, non raggiunta | - |
 | Ricarica wireless (`WLC Front`) | `17FC00A5/17FE00A5` | J1146 | DE¹, interfaccia non compatibile | - |
-| Batteria 12 V al litio (`MQ-BMS`) | `17FC00AE/17FE00AE` | A1 | 80¹, non raggiunta | prova DID dei BMS VAG in sessione 03: `028C`, `1E3C`, `2A0B` (§6.2) |
+| Batteria Li-ion del mild hybrid (`MQ-BMS`) | `17FC00AE/17FE00AE` | A1 | 80¹, non raggiunta | prova DID del BMS Audi-Q8: 21 positivi su 35, fra cui carica, celle, limiti di corrente e tensione (§7.3); `028C` anche nella default session, per la casella MHEV |
 
-¹ Corrispondenza per nome: VCDS non legge la sigla di queste centraline. VCDS trova anche la porta posteriore lato guida (BB, J388), che la scansione non vede: le centraline delle porte posteriori probabilmente dormono finchè una porta non si apre, e `pid_scan.ps1` le cerca di nuovo a fine scansione.
+¹ Corrispondenza per nome: VCDS non legge la sigla di queste centraline. Le porte posteriori (BB e BC, J388 e J389, "TSG HFS") VCDS le legge, la scansione ancora no: rispondono lentamente, e `pid_scan.ps1` le cerca a fine scansione con un timeout di 1 s.
 
 ---
 
 ## 8. PID e DID disponibili sulla vettura
 
-Elenco completo di ciò che la vettura ha restituito nella scansione completa del 30/11/2026, separato per Mode: solo PID e DID che hanno risposto con un valore decodificabile, nessun identificatore teorico. I valori sono letti a motore caldo al minimo (803 rpm), liquido a 87 °C e auto ferma; dove serve si confrontano con quelli del 22/11/2026 (motore a 65 °C).
+Elenco completo di ciò che la vettura ha restituito nella scansione completa del 01/12/2026, separato per Mode: solo PID e DID che hanno risposto con un valore decodificabile, nessun identificatore teorico. I valori sono letti a motore freddo al minimo (806 rpm), liquido a 39 °C 86 s dopo l'avviamento, con 9 °C esterni e auto ferma; dove serve si confrontano con quelli del 30/11/2026, a motore caldo (87 °C, report in git), e del 22/11/2026 (65 °C).
 
 **Colonna Uso**: ✅ lettura live (OLED e dati principali) · 🩺 istantanea diagnostica (dashboard in debug e Serial) · 🔍 solo scansione completa. Le formule SAE J1979 sono riportate per i PID che il firmware legge.
 
@@ -559,59 +570,59 @@ Il motore `0x7E8` dichiara e legge 48 PID; cambio `0x7E9` ed ESP `0x7EC` ne espo
 |---|---|---|---|---|---|
 | `0x01` | Stato MIL, numero DTC, readiness dal clear | bit 7 di A = MIL, A & 0x7F = numero | MIL spenta, 0 DTC, monitor pronti | idem | ✅ DTC ogni 30 s da tutte (§5.4) |
 | `0x03` | Stato del sistema carburante | | anello chiuso | | 🔍 |
-| `0x04` | Carico calcolato | `A × 100 / 255` | 11.0 % | 10.2 % / 9.8 % | 🩺 |
-| `0x05` | Temperatura liquido | `A − 40` | 87 °C | 87 °C / 87 °C | ✅ TEMP |
-| `0x06` / `0x07` | Correzione carburante a breve / lungo termine, banco 1 | | 7.8 % / −5.5 % | | 🔍 |
-| `0x0B` | Pressione assoluta collettore (MAP) | `A` kPa | 21 kPa | | 🩺 |
-| `0x0C` | Regime motore | `(256 × A + B) / 4` | 803.5 rpm | 793.5 / 790.5 rpm | ✅ |
+| `0x04` | Carico calcolato | `A × 100 / 255` | 23.9 % | 23.9 % / 23.5 % | 🩺 |
+| `0x05` | Temperatura liquido | `A − 40` | 39 °C | 39 °C / 39 °C | ✅ TEMP |
+| `0x06` / `0x07` | Correzione carburante a breve / lungo termine, banco 1 | | 4.7 % / 2.3 % | | 🔍 |
+| `0x0B` | Pressione assoluta collettore (MAP) | `A` kPa | 33 kPa | | 🩺 |
+| `0x0C` | Regime motore | `(256 × A + B) / 4` | 806 rpm | 799 / 808.5 rpm | ✅ |
 | `0x0D` | Velocità | `A` km/h | 0 km/h | 0 / 0 km/h | 🩺 |
-| `0x0E` | Anticipo di accensione | | −7 ° | | 🔍 |
-| `0x0F` | Temperatura aria aspirata | `A − 40` | 31 °C | | 🩺 |
-| `0x11` | Posizione assoluta farfalla | | 11.8 % | | 🔍 |
+| `0x0E` | Anticipo di accensione | | −4 ° | | 🔍 |
+| `0x0F` | Temperatura aria aspirata | `A − 40` | 9 °C | | 🩺 |
+| `0x11` | Posizione assoluta farfalla | | 13.3 % | | 🔍 |
 | `0x13` | Sonde lambda presenti | | B1S1, B1S2 | | 🔍 |
-| `0x15` | Sonda B1S2, a valle del catalizzatore | | 0.32 V | | 🔍 |
+| `0x15` | Sonda B1S2, a valle del catalizzatore | | 0.645 V | | 🔍 |
 | `0x1C` | Standard OBD | | EOBD | | 🔍 |
-| `0x1F` | Tempo dall'avviamento | `256 × A + B` s | 289 s | | 🩺 |
+| `0x1F` | Tempo dall'avviamento | `256 × A + B` s | 86 s | | 🩺 |
 | `0x21` | Distanza con MIL accesa | `256 × A + B` km | 0 km | | 🩺 |
-| `0x23` | Pressione rail (iniezione diretta) | `10 × (256 × A + B)` kPa | 9870 kPa | | 🩺 |
-| `0x2E` | Spurgo evaporativo comandato | | 5.5 % | | 🔍 |
-| `0x2F` | Livello serbatoio | | 80.8 % | | 🔍 |
+| `0x23` | Pressione rail (iniezione diretta) | `10 × (256 × A + B)` kPa | 13380 kPa | | 🩺 |
+| `0x2E` | Spurgo evaporativo comandato | | 0 % | | 🔍 |
+| `0x2F` | Livello serbatoio | | 80 % | | 🔍 |
 | `0x30` | Riscaldamenti dal clear DTC | `A` | 145 | | 🩺 |
 | `0x31` | Distanza dal clear DTC | | 2467 km | | 🔍 |
 | `0x33` | Pressione barometrica | `A` kPa | 102 kPa | | ✅ |
-| `0x34` | Lambda e corrente della sonda B1S1 | `λ = (256 × A + B) / 32768`, `I = (256 × C + D) / 256 − 128` mA | 0.996, −0.023 mA | | 🩺 |
-| `0x3C` | Temperatura catalizzatore B1S1 | | 346.7 °C | | 🔍 |
+| `0x34` | Lambda e corrente della sonda B1S1 | `λ = (256 × A + B) / 32768`, `I = (256 × C + D) / 256 − 128` mA | 0.99948, −0.016 mA | | 🩺 |
+| `0x3C` | Temperatura catalizzatore B1S1 | | 417.7 °C | | 🔍 |
 | `0x41` | Monitor del ciclo di guida corrente | | completati componenti, carburante e mancate accensioni; non ancora catalizzatore, sonde, riscaldatori ed EGR/VVT | componenti completati | 🔍 |
-| `0x42` | Tensione modulo | `(256 × A + B) / 1000` V | 13.42 V | 13.5 / 13.94 V | 🩺, mai in BATT |
-| `0x43` | Carico assoluto | | 14.9 % | | 🔍 |
+| `0x42` | Tensione modulo | `(256 × A + B) / 1000` V | 14.64 V | 14.8 / 15.23 V | 🩺, mai nella casella MHEV |
+| `0x43` | Carico assoluto | | 29.4 % | | 🔍 |
 | `0x44` | Lambda comandata | `(256 × A + B) / 32768` | 1.000 | | 🩺 |
-| `0x45` | Posizione relativa farfalla | | 1.6 % | | 🔍 |
-| `0x46` | Temperatura esterna | `A − 40` | 17 °C | - / 17 °C | 🩺 |
-| `0x47` | Posizione assoluta farfalla B | | 11.4 % | | 🔍 |
+| `0x45` | Posizione relativa farfalla | | 3.1 % | | 🔍 |
+| `0x46` | Temperatura esterna | `A − 40` | 9 °C | - / 9 °C | 🩺 |
+| `0x47` | Posizione assoluta farfalla B | | 13.3 % | | 🔍 |
 | `0x49` / `0x4A` | Pedale acceleratore D / E | `A × 100 / 255` | 14.9 % / 14.9 % | D 14.9 % / 14.9 % | 🩺 |
-| `0x4C` | Farfalla comandata | `A × 100 / 255` | 2.0 % | | 🩺 |
+| `0x4C` | Farfalla comandata | `A × 100 / 255` | 4.3 % | | 🩺 |
 | `0x51` | Tipo di carburante | | benzina | | 🔍 |
 | `0x56` | Correzione a lungo termine della sonda secondaria | | 0 % | | 🔍 |
-| `0x5E` | Portata carburante | `(256 × A + B) / 20` L/h | 0.75 L/h | | 🩺 |
-| `0x62` | Coppia effettiva | `A − 125` % di `0x63` | 6 % | | ✅ COPPIA |
+| `0x5E` | Portata carburante | `(256 × A + B) / 20` L/h | 1.6 L/h | | 🩺 |
+| `0x62` | Coppia effettiva | `A − 125` % di `0x63` | 13 % | | ✅ COPPIA |
 | `0x63` | Coppia di riferimento | `256 × A + B` Nm | 370 Nm | | ✅ letta una volta |
-| `0x67` | Temperatura liquido, sensori 1 e 2 | | 88 / 13 °C | | 🔍 |
+| `0x67` | Temperatura liquido, sensori 1 e 2 | | 30 / 7 °C | | 🔍 |
 | `0x70` | Boost, sensore A | presente se il bit 1 di A è 1; `(256 × D + E) / 32` kPa assoluti | 102.5 kPa | | ✅ BOOST |
-| `0x8B` | Filtro antiparticolato: rigenerazione, soglia normalizzata, distanza media fra rigenerazioni | | no, 0.4 %, 0 km | | 🔍 |
-| `0x8E` | Coppia di attrito | `A − 125` % di `0x63` | 5 % | | ✅ COPPIA |
-| `0x9D` | Portata carburante | `(256 × A + B) / 50` g/s | 0.16 g/s | | 🩺 |
-| `0x9E` | Portata gas di scarico | | 9.2 kg/h | | 🔍 |
+| `0x8B` | Filtro antiparticolato: rigenerazione, soglia normalizzata, distanza media fra rigenerazioni | | no, 0.8 %, 0 km | | 🔍 |
+| `0x8E` | Coppia di attrito | `A − 125` % di `0x63` | 6 % | | ✅ COPPIA |
+| `0x9D` | Portata carburante | `(256 × A + B) / 50` g/s | 0.34 g/s | | 🩺 |
+| `0x9E` | Portata gas di scarico | | 16.8 kg/h | | 🔍 |
 | `0xA4` | Marcia attuale | nibble alto di B, se il bit 0 di A è 1 | 0 | | 🩺 |
 | `0xA6` | Contachilometri | | 127775 km | | 🔍 |
 
 Note sui PID del motore:
 - **COPPIA** è `(0x62 − 0x8E) / 100 × 0x63`: `0x62` comprende l'attrito `0x8E`, e i due PID si leggono nello stesso ciclo. **BOOST** è `0x70 − 0x33`; il valore comandato contenuto in `0x70` non si usa.
-- `0x23` al minimo vale circa 100 ± 20 bar a motore caldo (SSP 683; 98.7 bar sulla vettura) e arriva a 350 bar.
-- `0x34` resta intorno a λ = 1, con arricchimenti sotto 1 a pieno carico; confrontata con `0x44` mostra gli arricchimenti di protezione. `pid_scan.ps1` la stampa con le cifre della sua risoluzione (0.99646).
-- I PID di portata sono coerenti fra loro: `0x5E` 0.75 L/h corrisponde ai 0.16 g/s di `0x9D`, e `0x9E` 9.2 kg/h a carburante più aria stechiometrica (0.16 g/s × 15.7 ≈ 9 kg/h).
-- Fra i due report `0x31` e `0xA6` avanzano entrambi di 159 km.
-- `0x46` da fermo e a motore caldo legge 17 °C, come quadro `220C` e clima `2609`, mentre motore `1004` e quadro `1014` riportano circa 8 °C: un valore filtrato contro il sensore scaldato dal vano motore, da verificare in marcia.
-- `0x67`: il sensore 2 vale 13 °C in entrambi i report, a motore freddo e caldo.
+- `0x23` al minimo vale circa 100 ± 20 bar a motore caldo (SSP 683; 98.7 bar sulla vettura il 30/11) e arriva a 350 bar; a freddo 133.8 bar.
+- `0x34` resta intorno a λ = 1, con arricchimenti sotto 1 a pieno carico; confrontata con `0x44` mostra gli arricchimenti di protezione. `pid_scan.ps1` la stampa con le cifre della sua risoluzione (0.99948).
+- I PID di portata sono coerenti fra loro: a motore caldo (30/11) `0x5E` 0.75 L/h corrisponde ai 0.16 g/s di `0x9D`, e `0x9E` 9.2 kg/h a carburante più aria stechiometrica (0.16 g/s × 15.7 ≈ 9 kg/h); a freddo 1.6 L/h, 0.34 g/s e 16.8 kg/h.
+- Fra il 22/11 e il 30/11 `0x31` e `0xA6` avanzano entrambi di 159 km; il 01/12 sono invariati, come `22B8` al metro (127775.089 km): fra il 30/11 e il 01/12 l'auto non si è mossa.
+- `0x46`, quadro `220C`, clima `2609` e motore `14F8` sono il sensore esterno grezzo; motore `1004` e quadro `1014` un valore filtrato. A motore caldo e da fermo il sensore si scalda (17-19 °C il 30/11) mentre i filtrati restano a circa 8 °C; a freddo concordano tutti fra 7.4 e 10 °C.
+- `0x67`: il sensore 2 vale 13 °C il 22/11 e il 30/11 (65 e 87 °C di liquido) e 7 °C il 01/12 (39 °C), vicino alla temperatura esterna più che a quella del liquido.
 - `0x8B` è definito da SAE per il diesel e sulla vettura descrive il filtro antiparticolato benzina.
 - `0xA4` da fermo vale 0, mentre il cambio (`210F`) riporta la 1ª e il motore (`15AA`) la marcia selezionata 1: va verificato in marcia che riporti 1-7.
 - Senza `0x10` e `0x5C` non si calcolano efficienza volumetrica e temperatura dell'olio; anche i DID dell'olio `11BE`, `1632` e `179C` rispondono senza un valore (§8.8).
@@ -648,9 +659,9 @@ Solo il motore risponde; l'ESP rifiuta il servizio (NRC `11`). Uso: 🔍.
 | `35` | Fasatura variabile banco 1 | 4 / 0 | |
 | `3D` | Flusso di spurgo evaporativo | 1 / 0 | |
 | `41` / `42` | Riscaldatore sonda B1S1 / B1S2 | 2 / 0, 1 / 0 | |
-| `A2`-`A5` | Mancate accensioni cilindri 1-4 | 2 / 0 ciascuno | media degli ultimi 10 cicli 2, 2, 2, 2; nel ciclo corrente 2, 1, 0, 0 |
+| `A2`-`A5` | Mancate accensioni cilindri 1-4 | 2 / 0 ciascuno | media degli ultimi 10 cicli 2, 2, 2, 1; nel ciclo corrente 0, 0, 0, 0 |
 
-Il motore dichiara anche il MID `B2`, che non ha un nome nella tabella standard: il firmware non lo legge, `pid_scan.ps1` sì. I 16 test del costruttore hanno scala e unità UASID pubbliche e lo script li riporta: fasatura −21.31° con limiti −24/−13, temperatura del riscaldatore della sonda B1S1 720.6 °C (minimo 680.1), resistenza del riscaldatore della sonda B1S2 496 Ω, test `B2`/`80` 1.148 (minimo 0.5).
+Il motore dichiara anche il MID `B2`, che non ha un nome nella tabella standard: il firmware non lo legge, `pid_scan.ps1` sì. I 16 test del costruttore hanno scala e unità UASID pubbliche e lo script li riporta: fasatura −21.31° con limiti −24/−13, temperatura del riscaldatore della sonda B1S1 719.7 °C (minimo 680.1), resistenza del riscaldatore della sonda B1S2 668 Ω (496 Ω il 30/11 a caldo), test `B2`/`80` 1.148 (minimo 0.5).
 
 ### 8.5 Mode 09, informazioni sul veicolo
 
@@ -658,11 +669,11 @@ Il motore dichiara anche il MID `B2`, che non ha un nome nella tabella standard:
 |---|---|---|---|---|
 | `04` ID di calibrazione | `8W0115R 0004BEBJ` | `8W2155DE00011000` | `8W0379AR0872  00` | 🔍 |
 | `06` CVN (solo `pid_scan.ps1`) | `7F90A5B6` | `F0C0F06A` | `B6FF353B` | 🔍 |
-| `08` contatori IPT | condizioni OBD 1775, accensioni 11317, catalizzatore 4573, sonda a monte 3558, EGR/VVT 8412, sonda a valle 4239 (gli altri 0) | | | 🔍 |
+| `08` contatori IPT | condizioni OBD 1775, accensioni 11318, catalizzatore 4573, sonda a monte 3558, EGR/VVT 8412, sonda a valle 4239 (gli altri 0) | | | 🔍 |
 | `0A` nome della centralina | `ECM-EngineControl` | `TCM-TransmisCtrl` | `BSCM-BrakeSystem` | 🔍 |
-| `17` OBFCM | 127773 km, 10557.35 L, 8.26 L/100 km di vita (§12.8) | | | 🔍 |
+| `17` OBFCM | 127773 km, 10557.51 L, 8.26 L/100 km di vita (§12.8) | | | 🔍 |
 
-I CVN letti dallo script coincidono con quelli di VCDS. Sul motore sono dichiarati anche `02` (VIN), che non si legge mai, e `16`, la cui definizione è nell'annesso SAE J1979-DA a pagamento: `pid_scan.ps1` lo legge in byte grezzi. Fra i due report i contatori IPT avanzano di 25 accensioni, come il contatore degli avviamenti `2998` (+26).
+I CVN letti dallo script coincidono con quelli di VCDS. Sul motore sono dichiarati anche `02` (VIN), che non si legge mai, e `16`, la cui definizione è nell'annesso SAE J1979-DA a pagamento: `pid_scan.ps1` lo legge in byte grezzi (`01`, 16 byte `FF`, poi quattro interi a 32 bit, con la stessa struttura dell'OBFCM `17`). Fra il 22/11 e il 30/11 i contatori IPT avanzano di 25 accensioni, come il contatore degli avviamenti `2998` (+26); fra il 30/11 e il 01/12 entrambi di 1. Fra il 30/11 e il 01/12 l'OBFCM sale di 0.16 L: tolti i circa 0.05 L consumati il 01/12 prima della lettura, il motore del 30/11 ha girato ancora circa 8 minuti al minimo dopo la sua lettura (§7.3).
 
 ### 8.6 UDS `22`, identificazione
 
@@ -683,7 +694,7 @@ Rispondono tutte le 23 centraline UDS lette (l'ESP su `7E4/7EC` è la stessa di 
 | `F18A` / `F196` / `F19A` | Fornitore, omologazione emissioni, officina di calibrazione | 2 |
 | `F192` / `F194` / `F195` | Numero hardware, numero e versione software del fornitore | 1 (portellone) |
 
-Dalla versione successiva al 30/11 `pid_scan.ps1` chiede anche `F17C` (FAZIT), `F17E`, `F1A1` (versione del set dati, "0042" sul gateway in VCDS), `F1AB`, `F1AD` (sigla motore) e `F1F4` (bootloader).
+`pid_scan.ps1` chiede anche i DID di identificazione VW, che il firmware non legge: `F17C` (FAZIT) risponde su 23 centraline, `F1AB` (versioni dei blocchi software) su 22, `F1A1` (versione del set dati) su 20, `F17E` (indice di modifica di produzione) su 4, `F1AD` (sigla motore: `DMSA` sul motore, `----` sul gateway) e `F1F4` (bootloader: `MDG1 CB.06.066.1` sul motore, `DL382 CB.07061738` sul cambio) su 2. `F1A1` coincide con le quattro cifre dopo il "Dataset Number" di VCDS su tutte le 14 centraline confrontabili.
 
 ### 8.7 UDS `22`, PID standard `F4xx`
 
@@ -694,74 +705,74 @@ Le centraline UDS che non sono anche OBD possono esporre i PID SAE come DID `F4x
 | Freni ABS/ESP `713` | `F401` | MIL, DTC, readiness | spenta, 0, pronti |
 | Freni ABS/ESP `713` | `F404` / `F405` / `F40C` / `F40D` | carico, liquido, regime, velocità | 13.3 %, 78 °C, 801 rpm, 0 km/h (22/11) |
 | Freni ABS/ESP `713` | `F441` / `F442` / `F446` / `F449` | monitor del ciclo, tensione, temperatura esterna, pedale D | completati, 13.65 V, 15 °C, 14.9 % (22/11) |
-| Climatizzatore `746` | `F405` / `F40C` / `F40D` | liquido, regime, velocità | ⚠️ −37 °C, ⚠️ 201.25 rpm, 0 km/h |
+| Climatizzatore `746` | `F405` / `F40C` / `F40D` | liquido, regime, velocità | ⚠️ −39 °C, ⚠️ 200 rpm, 0 km/h |
 
-Sull'ESP gli stessi 9 PID si leggono in Mode 01 da `7EC`: dal 30/11 `pid_scan.ps1` riconosce che `713` e `7E4` sono la stessa centralina e non rilegge i `F4xx`, mentre il firmware li legge ancora. Sul climatizzatore `F40C` vale un quarto del regime del motore in entrambi i report (201.25 × 4 = 805 rpm), e `F405` resta fisso a −37 °C. Freni e motore dichiarano anche il supporto del Mode 09 via UDS (`F800`), il motore anche del Mode 06 (`F600`).
+Sull'ESP gli stessi 9 PID si leggono in Mode 01 da `7EC`: dal 30/11 `pid_scan.ps1` riconosce che `713` e `7E4` sono la stessa centralina e non rilegge i `F4xx`, mentre il firmware li legge ancora. Sul climatizzatore `F40C` vale un quarto del regime del motore in tutti i report (200 × 4 = 800 rpm il 01/12, 201.25 × 4 = 805 rpm il 30/11), e `F405` vale −39 °C a freddo e −37 °C a caldo, mai la temperatura del liquido. Freni e motore dichiarano anche il supporto del Mode 09 via UDS (`F800`), il motore anche del Mode 06 (`F600`).
 
 ### 8.8 UDS `22`, DID VAG
 
 154 DID di sette centraline con decodifica OBDb selezionata per il 2022 (§12.4), tutti presenti anche nelle catture OBDb di A5 2022; i verificati rispondono uguali in sessione estesa e in default. I nomi dei segnali sono quelli di OBDb. Uso: 🔍.
 
 > [!WARNING]
-> I valori marcati ⚠️ contraddicono un'altra lettura dello stesso report, indicata accanto: sono valori di sostituzione o decodifiche OBDb che non valgono per questo software, e vanno verificati prima di usarli. Dove la vettura ha permesso di determinare la formula giusta, la selezione la corregge: `028D` con la variante OBDb in decimi di kelvin, `0304`/`0305` con la scala ×0.4 di `0303`, `2AB6` letta in km invece che in miglia. 87 DID hanno byte identici nei due report: per lo più contatori e adattamenti, ma anche i valori fissi segnati qui.
+> I valori marcati ⚠️ contraddicono un'altra lettura dello stesso report, indicata accanto: sono valori di sostituzione o decodifiche OBDb che non valgono per questo software, e vanno verificati prima di usarli. Dove la vettura ha permesso di determinare la formula giusta, la selezione la corregge: `028D` con la variante OBDb in decimi di kelvin, `0304`/`0305` con la scala ×0.4 di `0303`, `2AB6` letta in km invece che in miglia (670 km come il cockpit), `2211` decodificato come la temperatura esterna `220C`, di cui ripete il byte, e `2431` letto un byte più avanti. Fra il 30/11 a motore caldo e il 01/12 a freddo, 108 delle 166 letture di DID verificati hanno byte identici: per lo più contatori e adattamenti, ma anche i valori fissi segnati qui.
 
 <details>
 <summary><b>Motore</b> <code>7E0/7E8</code>, 55 DID</summary>
 
 | DID | Segnale OBDb | Al minimo |
 |---|---|---|
-| `028D` | Control module temperature | 40 °C (variante in kelvin; il report del 22/11 la stampava come 150 °C) |
-| `1002` | A/c compressor torque, requested | 0 Nm |
-| `1004` | Ambient temperature | ⚠️ 7.57 °C (`0x46` 17 °C; coerente con quadro `1014` 8 °C) |
-| `101A` | A/C compressor torque | 30 Nm |
+| `028D` | Control module temperature | 17.6 °C (variante in kelvin; il report del 22/11 la stampava come 150 °C) |
+| `1002` | A/c compressor torque, requested | 1.8 Nm |
+| `1004` | Ambient temperature | 7.352 °C (valore filtrato: 7.57 °C il 30/11 a motore caldo, quando `0x46` e `220C` davano 17-19 °C) |
+| `101A` | A/C compressor torque | ⚠️ 30 Nm (uguale a caldo e a freddo, con `1002` richiesta 0 e 1.8 Nm) |
 | `102A` | Accelerator pedal, sensor 1 voltage | 749.4 mV |
-| `1065` | Cylinder head temperature | 83.367 °C |
+| `1065` | Cylinder head temperature | 53.467 °C |
 | `10D3` | Injector 2 rail pressure calibration point 1 | −0.00035 ms (grezzo `FFF9`) |
-| `10D4` | Injector 2, rail pressure calibration point 1 | 0 ms |
-| `10D5` | Lambda, actual value | ⚠️ 0 (`0x34` 0.996) |
+| `10D4` | Injector 2, rail pressure calibration point 1 | 0.0001 ms |
+| `10D5` | Lambda, actual value | ⚠️ 0 (`0x34` 0.99948; 0 anche il 30/11) |
 | `10D6` | Injector 1 rail pressure calibration point 2 | 0.0052 ms |
 | `10E0` | Odometer, alternative | 127775 km |
-| `1116` | Coolant fan 1 duty cycle | ⚠️ 100 %, saturato: la formula dà 327.67 (grezzo `7FFF` in entrambi i report; clima `2606` 0 %) |
+| `1116` | Coolant fan 1 duty cycle | ⚠️ 100 %, saturato: la formula dà 327.67 (grezzo `7FFF` in tutti e tre i report; clima `2606` 0 %) |
 | `1125` | Camshaft adaptation, intake bank 1, phase position | 0 ° |
 | `1128` | Camshaft adaptation, exhaust bank 1, phase position | 0 ° |
-| `113F` | Fuel consumption | 0.87 L |
-| `1158` | Maximum discharge current | 0 A |
-| `1159` | Maximum charge current | 0 A |
+| `113F` | Fuel consumption | 1.09 L |
+| `1158` | Maximum discharge current | ⚠️ 0 A (anche il 30/11) |
+| `1159` | Maximum charge current | ⚠️ 0 A (anche il 30/11) |
 | `1160` | Odometer, high resolution | 127236.1 km: contatore della centralina, 538 km sotto `0xA6`, che avanza come il contachilometri (+158.4 km contro +159.3 km fra 22/11 e 30/11) |
 | `1189` | Intake camshaft signal edge position adapted edge 2 | 1268.25 ° |
 | `118A` | Intake camshaft signal edge position adapted edge 3 | 1247.938 ° |
 | `11B9` | Oil pressure valve switch, control | 1 |
-| `11BA` | Oil level | 9.462 cm |
-| `11BD` | Oil level warning threshold | 1.388 cm |
-| `11BE` | Engine oil temperature | nessun valore |
-| `11C8` | Low fuel pressure, actual | ⚠️ 0 kPa (`11CE` 583.5 kPa) |
-| `11CE` | Low fuel pressure, commanded | 583.5 kPa |
+| `11BA` | Oil level | 8.9332 cm |
+| `11BD` | Oil level warning threshold | 1.194 cm |
+| `11BE` | Engine oil temperature | nessun valore, a caldo e a freddo |
+| `11C8` | Low fuel pressure, actual | ⚠️ 0 kPa (`11CE` 500 kPa; 583.5 il 30/11) |
+| `11CE` | Low fuel pressure, commanded | 500 kPa |
 | `11DF` | Powertrain overall gear ratio | 20 |
-| `11F1` | Transmission input shaft speed | ⚠️ 1667 rpm (cambio `2102` 802 rpm: il doppio del regime, come il 22/11) |
+| `11F1` | Transmission input shaft speed | ⚠️ 1779 rpm (cambio `2102` 799 rpm: 2.22 volte il regime; il 30/11 1667 rpm, 2.08 volte. Sempre letto al minimo: la scala si determina con `-Sampling` a regimi diversi) |
 | `11F3` | Post-injection 2 start position | 0 ° |
-| `1221` | Accelerator pedal sensor 1 | ⚠️ 7.2 mV (`102A` 749.4 mV) |
+| `1221` | Accelerator pedal sensor 1 | ⚠️ 2.6 mV (`102A` 749.4 mV; 7.2 mV il 30/11) |
 | `1224` | Torque loss adaptation, gear engaged | 4.1 Nm |
 | `1225` | Torque loss adaptation at idle | 3.6 Nm |
-| `1340` | Torque increase request from ESP | ⚠️ −65536 Nm (grezzo `FFF60000` uguale nei due report) |
-| `1341` | Camshaft end position | 19.4 ° (il 22/11 −19.4 °) |
+| `1340` | Torque increase request from ESP | ⚠️ −65536 Nm (grezzo `FFF60000` uguale in tutti i report) |
+| `1341` | Camshaft end position | −51.6 ° (il 22/11 −19.4 °) |
 | `14CB` | Gear | 0 |
 | `14CE` | Post-injection 3 activation duration | 2.0124 ms |
 | `14D1` | Pre-injection 2 duration | 0 ms |
-| `14F8` | Ambient air temperature, v1 | 18.267 °C |
+| `14F8` | Ambient air temperature, v1 | 9.267 °C |
 | `14F9` | Main cat oxygen storage capacity age correction factor | 0.68751 |
 | `15AA` | Selected gear | 1 |
-| `15D4` | Lambda output value | 0.9946 |
-| `1632` | Engine oil temperature measured value | nessun valore |
-| `1644` | Lateral acceleration | −0.08 m/s² |
+| `15D4` | Lambda output value | 1.00485 |
+| `1632` | Engine oil temperature measured value | nessun valore, a caldo e a freddo |
+| `1644` | Lateral acceleration | −0.09 m/s² |
 | `167E` | Coolant circulation pump, control | 10 % |
-| `167F` | Heater circulation pump, nominal value | 10 % |
+| `167F` | Heater circulation pump, nominal value | 94.78 % |
 | `16F4` | Piston cooling nozzles, control | 0 |
 | `1722` | Early ignition counter, cylinder 1 | 13 |
 | `1723` | Early ignition counter, cylinder 3 | 5 |
 | `1724` | Early ignition counter, cylinder 4 | 15 |
 | `1725` | Early ignition counter, cylinder 2 | 4 |
-| `179C` | Engine oil temperature 2 | nessun valore |
-| `2998` | Manual engine starts counter | 11432 |
+| `179C` | Engine oil temperature 2 | nessun valore, a caldo e a freddo |
+| `2998` | Manual engine starts counter | 11433 |
 | `2999` | Automatic engine starts counter | 0 |
 | `2CD8` | Oil pressure valve for piston cooling nozzles, control switch button ratio | 100 % |
 | `58D1` | Engine oil level current value | 1.95 % |
@@ -773,7 +784,7 @@ Sull'ESP gli stessi 9 PID si leggono in Mode 01 da `7EC`: dal 30/11 `pid_scan.ps
 
 | DID | Segnale OBDb | Al minimo |
 |---|---|---|
-| `0301` | Control module temperature | 32 °C |
+| `0301` | Control module temperature | 10 °C |
 | `0302` | Total drive time | 1662.25 h |
 | `0303` | Driving time, eco | 91.2 % |
 | `0304` | Driving time, sport | 8.4 % (corretto ×0.4 come `0303`: con `0305` la somma fa 99.6 %, con la formula OBDb 112.2 %) |
@@ -785,12 +796,12 @@ Sull'ESP gli stessi 9 PID si leggono in Mode 01 da `7EC`: dal 30/11 `pid_scan.ps
 | `1004` | Rear left wheel speed | 0 km/h |
 | `1005` | Vehicle speed ESP | 0 km/h |
 | `1010` | Converter loss torque | 4.35 Nm (la risposta ha 198 byte: lo script scrive gli altri 196 come byte oltre la decodifica) |
-| `1022` | Transmission torque losses | ⚠️ 131 Nm (coppia del motore circa 4 Nm) |
-| `1024` | Current N215 pressure control valve 1 | 13.1 mA |
-| `102B` | Clutch 1 temperature | ⚠️ 0 °C (`120F` 31 °C) |
-| `102C` | Clutch 2 temperature | ⚠️ 0 °C (`120F` 31 °C) |
+| `1022` | Transmission torque losses | ⚠️ 149 Nm (coppia del motore `2002` 3 Nm; 131 Nm il 30/11 a caldo) |
+| `1024` | Current N215 pressure control valve 1 | 15 mA |
+| `102B` | Clutch 1 temperature | ⚠️ 0 °C a caldo e a freddo (`120F` 10 °C, 31 °C il 30/11) |
+| `102C` | Clutch 2 temperature | ⚠️ 0 °C a caldo e a freddo (`120F` 10 °C, 31 °C il 30/11) |
 | `102E` | M009, desired solenoid out 10-14 | tutti spenti |
-| `1033` | Time since shift | 7650 ms |
+| `1033` | Time since shift | ⚠️ 7650 ms (uguale a caldo e a freddo) |
 | `103B` | Time since reset | 0 ms |
 | `1057` | Clutch 1 adaptation basic characteristic point 0 position | 0 bar |
 | `105A` | Clutch 1 adaptation basic characteristic point 1 moment | 0 Nm |
@@ -813,53 +824,53 @@ Sull'ESP gli stessi 9 PID si leggono in Mode 01 da `7EC`: dal 30/11 `pid_scan.ps
 | `1121` | Clutch 2 lower adaptation point | 2.962 bar |
 | `1124` | Clutch 1 upper adaptation point | 12.712 bar |
 | `1125` | Clutch 2 upper adaptation point | 13.472 bar |
-| `120F` | Clutch 0 temperature calculated | 31 °C |
-| `132A` | Pressure sensor 1 temperature | 32 °C |
-| `132B` | Pressure sensor 2 temperature | 32 °C |
+| `120F` | Clutch 0 temperature calculated | 10 °C |
+| `132A` | Pressure sensor 1 temperature | 11 °C |
+| `132B` | Pressure sensor 2 temperature | 10 °C |
 | `13CC` | Clutch 1 absolute pressure | 1.1 bar |
 | `13CD` | Clutch 2 absolute pressure | 1.1 bar |
 | `1419` | Stiffness point pressure clutch 1 | 3.557 bar |
 | `141A` | Stiffness point pressure clutch 2 | 3.832 bar |
 | `1426` | Clutch 0 commanded pressure offset | 0 bar |
-| `18E3` | Clutch temperature calculated | 31 °C |
-| `2002` | Engine torque | ⚠️ 3276 Nm (coppia di riferimento `0x63` 370 Nm; il 22/11 0 Nm) |
-| `2102` | Transmission input speed | 802 rpm |
+| `18E3` | Clutch temperature calculated | 10 °C |
+| `2002` | Engine torque | 3 Nm (il 22/11 0 Nm; il 30/11 ⚠️ 3276 Nm, grezzo `0CCC`, oltre la coppia di riferimento `0x63` di 370 Nm) |
+| `2102` | Transmission input speed | 799 rpm |
 | `2103` | Transmission output speed | 0 rpm |
-| `2104` | Automatic transmission fluid temperature | 46 °C |
+| `2104` | Automatic transmission fluid temperature | 25 °C |
 | `2105` | Torque transmitting function, ratio | 0 |
 | `2106` | Vehicle speed, HR | 0 km/h |
 | `210F` | Current gear | 1ª |
-| `2142` | Specified torque clutch 1 - data | ⚠️ −500 Nm (grezzo `D8F0` uguale nei due report) |
-| `2143` | Specified torque clutch 2 - data | ⚠️ −500 Nm (grezzo `D8F0` uguale nei due report) |
+| `2142` | Specified torque clutch 1 - data | ⚠️ −500 Nm (grezzo `D8F0` uguale in tutti i report) |
+| `2143` | Specified torque clutch 2 - data | ⚠️ −500 Nm (grezzo `D8F0` uguale in tutti i report) |
 | `214C` | Clutch 1 pressure | 0 bar |
 | `214D` | Clutch 2 pressure | 0 bar |
-| `70D6` | Aux. hydraulic pump RPM | ⚠️ 64 rpm (la risposta è `02 5E` e OBDb legge solo il primo byte: a 16 bit sarebbero 606 rpm, 610 il 22/11) |
+| `70D6` | Aux. hydraulic pump RPM | ⚠️ 64 rpm (la risposta è `02 5D` e OBDb legge solo il primo byte: a 16 bit sarebbero 605 rpm, 606 il 30/11 e 610 il 22/11) |
 
 </details>
 
 <details>
-<summary><b>Gateway</b> <code>710/77A</code>, 19 DID: batteria AGM 68 Ah (sensore J367) e generatore</summary>
+<summary><b>Gateway</b> <code>710/77A</code>, 19 DID: batteria AGM di avviamento 68 Ah (sensore J367; i nomi OBDb "Start/stop battery" sono i suoi) e generatore</summary>
 
 | DID | Segnale OBDb | Al minimo |
 |---|---|---|
-| `123A` | Bze_q_lad / Bze_q_elad (carica totale e scaricata) | 8841.2 Ah / 8709 Ah |
-| `2A00` | Start/stop battery target voltage | 15.5 V |
+| `123A` | Bze_q_lad / Bze_q_elad (carica totale e scaricata) | 8841.5 Ah / 8709.6 Ah |
+| `2A00` | Start/stop battery target voltage | 15.3 V |
 | `2A06` | 12V battery capacity | 68 Ah |
-| `2A07` | Start/stop battery voltage | 13.225 V |
-| `2A09` | Start/stop battery current | 1.296 A |
-| `2A0A` | Start/stop battery temperature | 11 °C |
-| `2A0B` | Start/stop battery sensor temperature | 10 °C |
-| `2A0C` | Start/stop battery state of charge | 76 % |
-| `2A0E` | Start/stop battery resistance | 4.2 mΩ |
-| `2A0F` | Start/stop battery charge | 35 Ah |
-| `2A10` | Start/stop battery voltage, at rest | 12.5 V |
-| `2A15` | Energy balance of last driving cycle | 0.3 Ah |
-| `2A17` | Overall energy balance | 5257.35 Ah |
-| `2A18` | Entire energy throughput | 8709 Ah |
-| `2A1C` | Generator current | 13 A |
-| `2AB6` | Range remaining | 670 km (letta in km: OBDb la converte da miglia, 1078 km; con 43.6 L nel serbatoio fa 6.5 L/100 km). La risposta continua con `02 9E 07 FD 00` |
+| `2A07` | Start/stop battery voltage | 15.082 V |
+| `2A09` | Start/stop battery current | 1.741 A |
+| `2A0A` | Start/stop battery temperature | 9 °C |
+| `2A0B` | Start/stop battery sensor temperature | 8 °C |
+| `2A0C` | Start/stop battery state of charge | 68 % |
+| `2A0E` | Start/stop battery resistance | 4.4 mΩ |
+| `2A0F` | Start/stop battery charge | 28 Ah |
+| `2A10` | Start/stop battery voltage, at rest | 12.4 V |
+| `2A15` | Energy balance of last driving cycle | 0.2 Ah |
+| `2A17` | Overall energy balance | 5254.2 Ah |
+| `2A18` | Entire energy throughput | 8709.6 Ah |
+| `2A1C` | Generator current | 53 A |
+| `2AB6` | Range remaining | 670 km, come il cockpit (letta in km: OBDb la converte da miglia, 1078 km; con 43.6 L nel serbatoio fa 6.5 L/100 km). La risposta continua con `02 9E 07 FD 00` |
 | `2AB7` | Average consumption, category 0-6 | 23 kWh (categorie 0-5), 0 kWh (categoria 6) |
-| `4F00` | Generator voltage, actual | ⚠️ 10.6 V (grezzo 0; `2A07` 13.225 V) |
+| `4F00` | Generator voltage, actual | ⚠️ 10.6 V (grezzo 0 in tutti i report; `2A07` 15.082 V) |
 | `5505` | Steering wheel temperature | nessun valore |
 
 </details>
@@ -869,45 +880,62 @@ Sull'ESP gli stessi 9 PID si leggono in Mode 01 da `7EC`: dal 30/11 `pid_scan.ps
 
 | Centralina | DID | Segnale OBDb | Al minimo |
 |---|---|---|---|
-| Climatizzatore | `2605` | Refrigerant pressure | 6.2 bar |
+| Climatizzatore | `2605` | Refrigerant pressure | 5.2 bar |
 | Climatizzatore | `2606` | Radiator fan actual duty | 0 % |
-| Climatizzatore | `2607` | Radiator fan commanded duty | 0 % |
-| Climatizzatore | `2609` | Outside temperature | 19 °C |
-| Climatizzatore | `260A` | Outside temperature, system calculated | 17.2 °C |
-| Climatizzatore | `260C` | Front left deflector temperature | 15.9 °C |
-| Climatizzatore | `260D` | Front right deflector temperature | 18.1 °C |
-| Climatizzatore | `2612` | Temperature after evaporator | 22.9 °C |
-| Climatizzatore | `2613` | Cabin temperature | ⚠️ 15.2 °C (byte `0098` uguale nei due report; centrale `70E` `2613` 27 °C) |
-| Climatizzatore | `263D` | Rear deflector temperature | 14 °C |
-| Quadro strumenti | `1014` | Ambient air temperature | ⚠️ 8 °C (`220C` 19 °C; coerente con motore `1004` 7.6 °C) |
+| Climatizzatore | `2607` | Radiator fan commanded duty | 0.4 % |
+| Climatizzatore | `2609` | Outside temperature | 9.5 °C |
+| Climatizzatore | `260A` | Outside temperature, system calculated | 9.1 °C |
+| Climatizzatore | `260C` | Front left deflector temperature | 30.8 °C |
+| Climatizzatore | `260D` | Front right deflector temperature | 18.3 °C |
+| Climatizzatore | `2612` | Temperature after evaporator | 5 °C |
+| Climatizzatore | `2613` | Cabin temperature | 13.9 °C (15.2 °C il 22/11 e il 30/11; la prova `2613` della centrale `70E` dà sempre 27 °C, byte `03 02` fissi) |
+| Climatizzatore | `263D` | Rear deflector temperature | 11 °C |
+| Quadro strumenti | `1014` | Ambient air temperature | 9.5 °C (valore filtrato: 8 °C il 30/11 a motore caldo, quando `220C` dava 19 °C) |
 | Quadro strumenti | `2203` | Odometer, dash | 127775 km |
-| Quadro strumenti | `220C` | Outside temperature | 19 °C |
-| Quadro strumenti | `2211` | Charge air pressure | ⚠️ 54.1 % (stesso byte di `220C` in entrambi i report: `8A` e il 22/11 `82`) |
+| Quadro strumenti | `220C` | Outside temperature | 10 °C |
+| Quadro strumenti | `2211` | Outside temperature (per OBDb Charge air pressure) | 10 °C (corretto: il byte è quello di `220C` in tre giorni, `82`, `8A` e `78`, e si decodifica come la temperatura esterna) |
 | Quadro strumenti | `224B` | Oil thermal wear | 37 km |
 | Quadro strumenti | `22B8` | Odometer, mileage, HR | 127775.089 km |
 | Freni ABS/ESP | `2B21` | Brake pressure | 0 bar |
-| Freni ABS/ESP | `2B29` | Steering wheel angle | −0.184 rad |
-| Telematica | `2431` | Satellites, visible / Satellites, tracked | ⚠️ 4 / 23 (visibili meno dei tracciati: probabile campo spostato, il terzo byte vale 19) |
+| Freni ABS/ESP | `2B29` | Steering wheel angle | −0.235 rad |
+| Telematica | `2431` | Satellites, visible / Satellites, tracked | 28 / 22 (corretto: letti dal secondo e terzo byte; OBDb legge dal primo, che vale 4 in entrambi i report e darebbe meno visibili che tracciati) |
 
 </details>
 
 <details>
-<summary><b>Prove DID</b> di <code>pid_scan.ps1</code> il 30/11/2026: decodifiche non verificate che hanno dato un valore</summary>
+<summary><b>Prove DID</b> di <code>pid_scan.ps1</code> il 01/12/2026: decodifiche non verificate che hanno dato un valore</summary>
 
-Delle 59 prove positive, 40 hanno risposto con meno byte di quelli che OBDb decodifica (per esempio `10E2` con 1 byte invece di 2): il DID esiste ma la decodifica pubblica non vale per questa vettura, e il report lo segnala. Le altre:
+Delle 1006 prove, 214 hanno risposto; 38 con meno byte di quelli che ogni decodifica legge (per esempio `10E2` con 1 byte invece di 2), quindi il DID esiste ma nessuna decodifica pubblica vale per questa vettura, e il report lo segnala. Delle 59 prove dell'A5 positive sia il 30/11 a caldo sia il 01/12 a freddo, 54 hanno gli stessi byte: portano valori fissi o non disponibili. Fra le prove degli altri signalset VAG molte sono coerenti con PID o DID verificati, e lo sono più varianti della stessa decodifica.
 
-| Centralina | DID | Segnale OBDb (fonte) | Valore |
-|---|---|---|---|
-| Elettronica centrale `70E`, sessione 03 | `2606` / `2607` | Coolant fan activation, actual / specified value | 0 % / 0 % |
-| Elettronica centrale `70E`, sessione 03 | `2613` | Inside temperature | 27 °C |
-| Elettronica centrale `70E`, sessione 03 | `42BB`-`42C8` | temperature dell'evaporatore e delle bocchette | nessun valore (`FFFF`) |
-| Elettronica centrale `70E`, sessione 03 | `5036` | Humidity sensor, relative humidity | 84.15 % |
-| Motore, sessione 03 | `105C` | Generator load | 0 % |
-| Motore, sessione 03 | `121A` / `121B` | Pre-injection 3 / Post-injection 2, activation duration | 0.254 / 1.708 ms |
-| Motore, sessione 03 | `105E`, `1177` | Battery voltage variant, temperature after the A/C heat exchanger | nessun valore |
-| Motore | `1135` | Coolant temperature at radiator outlet (variante fino al 2009) | 300 °C saturati: il grezzo `0E2F` in decimi di kelvin varrebbe 89.95 °C, ma OBDb pubblica la variante recente solo come valore grezzo |
-| Motore | `1798` | Charge air temp at the turbocharger outlet, calculated | nessun valore |
-| MQ-BMS, sessione 03 | `028C`, `1E3C`, `2A0B` | BMS VAG (§6.2) | 30 % o 12 %, 13.171 V, 12 o 16 °C |
+| Centralina | DID | Segnale OBDb (fonte) | Valore | Riscontro |
+|---|---|---|---|---|
+| Motore | `105A` | Battery voltage (Audi-A7 e altri) | 14.72 V | `0x42` 14.64 V |
+| Motore | `16F3` / `1124` | Engine RPM / Camshaft speed | 802 / 399.5 rpm | `0x0C` 806 rpm; l'albero a camme gira a metà |
+| Motore | `1161` | Idle, target RPM | 800 rpm | regime al minimo |
+| Motore | `11F0` | Boost pressure, actual | 102.555 kPa | `0x70` 102.531 kPa |
+| Motore | `149E` | Intake air temperature | 10.5 °C | `0x0F` 9 °C |
+| Motore | `1291` / `15CD` | Coolant temperature at engine start / at radiator outlet | 7.9 / 8.8 °C | 9 °C esterni, radiatore ancora freddo |
+| Motore | `15B7` | Oil sump temperature | 8.3-8.5 °C (due varianti) | motore avviato da 2 minuti |
+| Motore | `1715`-`1718` | Early ignition counter, total, cilindri 1, 3, 4, 2 | 13, 5, 15, 4 | uguali ai verificati `1722`-`1725` |
+| Motore | `14B4` | Fuel level input | 44 L | `0x2F` 80 % di un serbatoio da 54 L (`51D8`, variante Audi-Q8) |
+| Motore | `1373` / `1371` | Camshaft adjustment, intake / exhaust, specified value | 12.064 / −6.936 ° | i valori attuali `136E`/`136C` valgono 12.048 / −6.952 ° con la variante di Audi-Q2 e il doppio con quella di Audi-A7 |
+| Motore | `0804` / `0829` / `082D` | Gasoline particulate filter: oil ash load, soot load, EGT before the filter | 12.5 %, 0 %, 247.2 °C | |
+| Quadro strumenti | `22B0` | Fuel level (volume) | 43.7 L | come `14B4` |
+| Freni ABS/ESP | `2B1B`-`2B1E` | Wheel speeds | 0 km/h | auto ferma |
+| Elettronica centrale, sessione 03 | `5036` | Humidity sensor, relative humidity | 66.33 % (84.15 % il 30/11) | |
+| Motore, sessione 03 | `121A` / `121B` | Pre-injection 3 / Post-injection 2, activation duration | 0.3072 / 1.7176 ms | cambiano fra caldo e freddo |
+
+Discordanti o fisse, da non usare:
+
+| Centralina | DID | Segnale OBDb (fonte) | Valore | Perchè |
+|---|---|---|---|---|
+| Motore | `1135` | Coolant temperature at radiator outlet | 90 °C (VAG), 300 °C saturati (A5) | grezzo `0E2F` uguale a caldo e a freddo, mentre `15CD` dà 8.8 °C |
+| Motore | `1509` | Barometric pressure (Audi-A7) | 105.144 kPa | `0x33` 102 kPa |
+| Motore | `2027` / `293B` | Fuel high pressure, actual / specified | 593.9 / 534.8 bar | oltre i 350 bar dell'evo4; `293B` diviso 40 farebbe 133.7 bar, come `0x23` (133.8 bar), ma è una sola lettura |
+| Motore | `51D8` | Tank fill level diagnostic reference value | 1382.4 L (variante Audi-Q2) | 54 L con la variante Audi-Q8 |
+| Elettronica centrale, sessione 03 | `2613` | Inside temperature | 27 °C | byte `03 02` uguali a caldo e a freddo; clima `2613` 13.9 °C |
+| Elettronica centrale, sessione 03 | `42BB`-`42C8` | temperature dell'evaporatore e delle bocchette | nessun valore (`FFFF`) | |
+| Gateway | `2AB2`/`2AB4`/`2AB5`/`2AB8` | dati della batteria ad alta tensione delle ibride | 0 km, 2047 km, 65 kWh | la vettura non ha una batteria ad alta tensione |
 
 </details>
 
@@ -915,7 +943,7 @@ Delle 59 prove positive, 40 hanno risposto con meno byte di quelli che OBDb deco
 
 Con `19 02` e maschera `AF` lo script elenca ogni DTC con numero e stato; il confronto con l'autoscan VCDS del 22/11 (otto giorni prima) dà:
 
-| Centralina | VCDS 22/11 | `pid_scan.ps1` 30/11 |
+| Centralina | VCDS 22/11 | `pid_scan.ps1` 30/11 e 01/12 |
 |---|---|---|
 | Gateway `710` | 6: 131687, 131829, 131830, 8531970, 16711990, 16711991 | 4: 131687, 131829, 131830, 8531970, stato `0x08` (confermato) |
 | Quadro strumenti `714` | 6: 16777018, 16777020, 16777022, 16777026, 16777030, 16777058 | nessuno |
@@ -924,9 +952,9 @@ Con `19 02` e maschera `AF` lo script elenca ogni DTC con numero e stato; il con
 | Infotainment `773` | 2: 9463571, 1555 | 2: 9463571 (`0x08`), 1555 (`0x09`, fallito ora e confermato) |
 
 - I numeri in decimale coincidono con la prima colonna di VCDS e gli stati con la sua descrizione (`0x08` "Intermittent - Confirmed", `0x09` "Confirmed").
-- Mancano tutti e soli i DTC con numero da `0xFF0000` in su. Non è l'invecchiamento: in VCDS 16711990 e 131687 hanno la stessa data e lo stesso "Reset counter" (78), e solo il secondo compare il 30/11. Stanno probabilmente in un'altra memoria: dalla prossima scansione `pid_scan.ps1` chiede anche `19 0A` (DTC supportati) e `19 0F` (memoria mirror).
+- Mancano tutti e soli i DTC con numero da `0xFF0000` in su. Il 01/12 `19 0A` del gateway elenca 767 DTC supportati, 210 dei quali da `0xFF0000` in su: 16711990 e 16711991 (`0xFF0136`, `0xFF0137`) ci sono con stato `0x00`, cioè senza un guasto memorizzato, mentre gli altri 4 hanno `0x08`. Non sono quindi più in memoria, anche se in VCDS 16711990 aveva la stessa data e lo stesso "Reset counter" (78) di 131687, che è rimasto: la cancellazione per invecchiamento dipende dal DTC. Il quadro risponde NRC `12` a `19 0A`, e nessuna centralina supporta `19 0F` (memoria mirror): i 6 DTC del quadro si possono verificare solo con un nuovo autoscan VCDS.
 - Tutte le 23 centraline accettano `19 02`, quindi il firmware ne usa una sola con maschera `0D` e conta i DTC dai byte di stato. 21 centraline su 23 dichiarano la maschera di disponibilità `0x19` o `0x99`, senza il bit "in attesa" (`0x04`): il firmware ora le riporta come "in attesa non letti" invece di 0. Rigiocando le risposte reali nel codice del firmware i conteggi sono gateway 4, porta 1, infotainment 2 confermati e 1 fallito al momento, ESP 0 (i suoi DTC hanno il solo stato `0x20`).
-- `19 01` lo accetta solo l'infotainment, le altre rispondono NRC `12`.
+- `19 01` lo accetta solo l'infotainment, le altre rispondono NRC `12`. `19 0A` lo accetta solo il gateway (la telematica risponde NRC `13`, le altre `12`).
 - L'infotainment dichiara il formato ISO 14229-1 (`59 01 .. 01`): i 3 byte sono il numero del costruttore, non un codice SAE. Descrizione e codice SAE che VCDS mostra (per esempio U1054 sul quadro, U1421 e U1406 sul gateway, U0101 e U1121 sull'ESP) vengono da una tabella VW proprietaria, quindi il firmware ne riporta solo i conteggi.
 
 Uso: 🔍.
@@ -945,7 +973,8 @@ Grandezze ricavabili dai PID di §8.1 che il firmware non calcola ancora; quelle
 | Rampa di riscaldamento | `d(0x05)/dt` nei primi 5 minuti | una rampa sotto 2 °C/min indica il termostato bloccato aperto |
 | Errore di regolazione del boost | pressione comandata − reale, entrambe in `0x70` | wastegate che non regola o perdite nel circuito |
 | Veleggio e start-stop | `0x0C = 0` con `0x0D` fra 55 e 160 km/h, oppure sotto 22 km/h | durata e chilometri a motore spento per sessione |
-| Capacità reale della batteria AGM | `2A0F` / `2A0C` del gateway (carica in Ah diviso stato di carica) | 35 Ah / 76 % ≈ 46 Ah il 30/11 e 34 Ah / 71 % ≈ 48 Ah il 22/11, contro 68 Ah nominali: lo stato di salute della batteria di avviamento, da seguire nel tempo |
+| Capacità reale della batteria AGM | `2A0F` / `2A0C` del gateway (carica in Ah diviso stato di carica) | 28 Ah / 68 % ≈ 41 Ah il 01/12 a 9 °C, 35 Ah / 76 % ≈ 46 Ah il 30/11 e 34 Ah / 71 % ≈ 48 Ah il 22/11, contro 68 Ah nominali: lo stato di salute della batteria di avviamento, da seguire nel tempo |
+| Corrente di riposo | calo del bilancio energetico `2A17` fra due scansioni diviso le ore trascorse | −3.15 Ah in circa 21 ore fra il 30/11 e il 01/12, circa 150 mA medi con l'auto ferma: coerente con il DTC 8531970 "corrente di riposo troppo alta" del gateway, ancora memorizzato |
 
 ---
 
@@ -1007,13 +1036,17 @@ Dopo ogni ciclo `obdLiveRecalc()` aggiorna i valori mostrati:
 
 | Casella | Calcolo | Senza dati |
 |---|---|---|
-| **BOOST** | `(0x70 − 0x33) / 100` bar, misurato prima della farfalla e senza la saturazione del MAP | `N/D` senza uno dei due PID |
-| **COPPIA** | `(0x62 − 0x8E) / 100 × 0x63` Nm all'albero | solo `0x62` senza `0x8E`; `N/D` senza `0x62` o finchè `0x63` non è letto |
-| **TEMP** | liquido `0x05` | `N/D` |
-| **BATT** | carica della batteria al litio del mild hybrid, mai la tensione 12 V | `N/D` finchè non c'è un DID verificato (§6.2) |
+| **BOOST** | `(0x70 − 0x33) / 100` bar, misurato prima della farfalla e senza la saturazione del MAP | `--` senza uno dei due PID |
+| **COPPIA** | `(0x62 − 0x8E) / 100 × 0x63` Nm all'albero | solo `0x62` senza `0x8E`; `--` senza `0x62` o finchè `0x63` non è letto |
+| **TEMP** | liquido `0x05` | `--` |
+| **MHEV** | carica della batteria Li-ion del sistema mild hybrid, mai la tensione dell'impianto nè la batteria AGM: DID `028C` della MQ-BMS, A % (decodifica del BMS Audi-Q8 di OBDb, §7.3) | `--` a motore spento, quando la MQ-BMS non risponde |
+
+Sull'OLED un valore non disponibile è `--`, perchè il font `u8g2_font_7x14B_tr` ha solo caratteri ASCII; nella dashboard web è `—`. Il Serial scrive `N/D`.
+
+**MHEV** (`obdLiveHybLiIonStep()` in [`obd_live.h`](obd_live.h)) è l'unica lettura live fuori dal motore: ogni 5 s, dopo il ciclo del motore, `22 02 8C` alla MQ-BMS `17FC00AE` a 29 bit nella default session. Vale solo la risposta `62 02 8C A` con A fino a 100. Su WiFi ogni lettura cambia il protocollo dell'adattatore (`ATSP7`, filtri, `ATCP`/`ATSH`, poi di nuovo `ATSP6`): sono circa 12 comandi AT ogni 5 s. Un adattatore che rifiuta `ATSP7` lascia MHEV a `--` senza altri tentativi.
 
 **Valori scaduti e motore muto**:
-- dopo 3 letture fallite di fila dello stesso PID il valore torna non disponibile e display e dashboard mostrano `N/D`;
+- dopo 3 letture fallite di fila dello stesso PID (per MHEV, dello stesso DID) il valore torna non disponibile e display e dashboard mostrano `--` e `—`;
 - dopo `SILENT_CYCLES_BEFORE_RECOVERY` (10) cicli senza risposta dal motore, sul CAN il MCP2515 si reinizializza se l'`EFLG` segnala bus-off, altrimenti il display mostra "Motore non risponde" e la lettura riprende dopo 10 s;
 - su WiFi compare la stessa schermata, la connessione TCP si chiude e dopo 10 s riparte con una nuova inizializzazione dell'adattatore. In nessun caso si ripete una scansione.
 
@@ -1080,7 +1113,7 @@ flowchart LR
 | DTC OBD | `03`, `07` e `0A`; una risposta negativa vale "servizio non supportato", l'assenza di risposta "non letti", distinto da "nessuno" |
 | Centraline UDS | `0100` a 29 bit su `18DB33F1` per contare chi risponde; `3E 00` a `0x70A`-`0x773` e `0x7E0`-`0x7E7` (114 ID) e a `17FC0000`-`17FC00FF`; conferma delle coppie trovate |
 | Letture UDS | auto-test del flow control con `22 F187` al gateway; per ogni centralina identificazione, PID `F4xx`, `F600`/`F800`, DID VAG OBDb e conteggi DTC con una sola `19 02` |
-| Ricerca ripetuta (solo `pid_scan.ps1`) | `3E 00` agli ID ODIS rimasti muti e, per chi risponde, le stesse letture UDS |
+| Ricerca ripetuta (solo `pid_scan.ps1`) | `3E 00` e poi `22 F197` con un timeout di 1 s agli ID ODIS rimasti muti e, per chi risponde, le stesse letture UDS con lo stesso timeout |
 | Riepilogo | riepilogo per centralina, profilo suggerito, ripristino del trasporto |
 
 </details>
@@ -1122,8 +1155,8 @@ Il buffer da 72 byte del firmware non taglia dati decodificabili: la risposta pi
 Le decodifiche vengono dai signalset OBDb `SAEJ1979` e `Audi-A5` (§16) selezionati da `tools/obdb_select.ps1` per l'anno modello 2022: 683 segnali SAE (più 410 bit di supporto) su 205 PID, validi anche per freeze frame e `F4xx`, e 184 segnali VAG su 169 DID di sette centraline.
 
 - **Selezione**: entra un segnale con unità fisica, mappa di valori testuali o booleano, non grezzo e, per i DID VAG, verificato da OBDb per il 2022 e leggibile nella default session. L'elenco incluso/escluso con il motivo è in [`tools/obdb/selection.txt`](tools/obdb/selection.txt).
-- **Candidati**: i DID VAG che passano le stesse regole di interpretabilità ma non la verifica per il 2022 o la default session vanno solo alle prove DID di `pid_scan.ps1`, mai al firmware; il report li marca come non verificati e ne aggiunge la risposta grezza. Si aggiungono i DID interpretabili di altri 24 signalset VAG di OBDb (MLBevo, MQB, BMS a 48 V e plug-in), in `tools/obdb/candidates/` un file per signalset: varianti con la stessa decodifica si fondono e accumulano le fonti, e i BMS si riportano sulla MQ-BMS della vettura.
-- **Correzioni verificate**: dove la vettura contraddice la decodifica dell'anno, il generatore applica quella confermata. `028D` usa la variante OBDb in decimi di kelvin, confermata dai 24.8 °C letti invece di 297.9 °C saturati a 150; `0304` e `0305` usano la scala ×0.4 di `0303`, perchè le tre quote dello stesso tempo di guida devono sommare 100 % (99.6 % invece di 112.2 %); `2AB6` si legge in km invece che in miglia, perchè così l'autonomia corrisponde a 6.5-6.9 L/100 km nei due report.
+- **Candidati**: i DID VAG che passano le stesse regole di interpretabilità ma non la verifica per il 2022 o la default session vanno solo alle prove DID di `pid_scan.ps1`, mai al firmware; il report li marca come non verificati e ne aggiunge la risposta grezza. Si aggiungono i DID interpretabili di altri 24 signalset VAG di OBDb (MLBevo, MQB, ibride), in `tools/obdb/candidates/` un file per signalset: varianti con la stessa decodifica si fondono e accumulano le fonti, e il BMS a 48 V di `Audi-Q8`, l'unico coerente sulla vettura (§7.3), si riporta sulla MQ-BMS.
+- **Correzioni verificate**: dove la vettura contraddice la decodifica dell'anno, il generatore applica quella confermata. `028D` usa la variante OBDb in decimi di kelvin, confermata dai 24.8 °C letti invece di 297.9 °C saturati a 150; `0304` e `0305` usano la scala ×0.4 di `0303`, perchè le tre quote dello stesso tempo di guida devono sommare 100 % (99.6 % invece di 112.2 %); `2AB6` si legge in km invece che in miglia, perchè così l'autonomia corrisponde a 6.5-6.9 L/100 km nei report, e il cockpit mostra gli stessi 670 km; `2211` si decodifica come la temperatura esterna `220C`, perchè ne ripete il byte in tre giorni a temperature diverse; `2431` si legge un byte più avanti, perchè con OBDb i satelliti visibili (sempre 4) sarebbero meno dei tracciati.
 - **Valori saturati**: il decoder OBDb porta ai limiti della scala un valore fuori scala; `pid_scan.ps1` lo dice e riporta quanto darebbe la formula, perchè spesso è un valore di sostituzione (`1116`: grezzo `7FFF`, 100 % saturato da 327.67).
 - **In esecuzione**: un valore si mostra solo se il suo bit di supporto lo dichiara, e i PID scalati da `0x4F`/`0x50` si escludono se questi dichiarano massimi non predefiniti.
 - **Mode 06**: esito di ogni test e, per i TID `0x01`-`0x0C`, valore e limiti con la scala UASID; `pid_scan.ps1` aggiunge valore e limiti dei TID del costruttore e i monitor senza nome standard, perchè la scala UASID è pubblica anche quando il nome del test non lo è. **Mode 09**: ID di calibrazione, contatori IPT con il nome SAE, nome della centralina e OBFCM; lo script aggiunge il CVN.
@@ -1174,7 +1207,7 @@ Una centralina che non risponde viene saltata senza bloccare il resto.
 Le vetture Euro 6d-ISC-FCM ed Euro 6e registrano a bordo il consumo reale (regolamento UE 2018/1832), leggibile dalla presa OBD (Mode 09, InfoType `0x17`) secondo SAE J1979-DA con quattro contatori a 32 bit di distanza (0.1 km) e carburante (0.01 L), recenti e di vita (`FFFFFFFF` = non disponibile).
 
 - Il layout dei byte viene da un'implementazione open source, perchè il testo SAE è a pagamento: i contatori si mostrano solo se il consumo medio di vita cade fra 3 e 30 L/100 km, altrimenti il report scrive "layout non plausibile, non mostrato".
-- Sulla vettura il layout è confermato: la distanza OBFCM (127773 km il 30/11/2026) coincide con il contachilometri `0xA6` (127775 km), e i 10557 L danno **8.26 L/100 km** dall'immatricolazione.
+- Sulla vettura il layout è confermato: la distanza OBFCM (127773 km il 30/11 e il 01/12/2026) coincide con il contachilometri `0xA6` (127775 km), e i 10557 L danno **8.26 L/100 km** dall'immatricolazione.
 
 ### 12.9 Servizi diagnostici e NRC
 
@@ -1252,7 +1285,7 @@ Risposta in chunked encoding; i valori non disponibili valgono `null`. **Sempre 
 ```json
 {
   "debug": false, "busy": false, "scan": false, "mil": false, "dtcCount": 1,
-  "boost": 0.85, "coolant": 92, "torque": 211, "hybBatt": null,
+  "boost": 0.85, "coolant": 92, "torque": 211, "hybLiIonSoc": 68,
   "lightLevel": 740, "contrast": 180, "brightnessMode": "auto",
   "dtc": [{"code": "P0420", "ecu": "Motore", "desc": "Efficienza catalizz."}]
 }
@@ -1261,7 +1294,7 @@ Risposta in chunked encoding; i valori non disponibili valgono `null`. **Sempre 
 - `busy` è vero durante la scansione e, su WiFi, durante la connessione all'ELM327: la diagnostica non si legge e la tab Dashboard mostra "Connessione o scansione in corso: diagnostica sospesa".
 - `scan` è vero solo durante la scansione e fa seguire la scansione anche a una pagina aperta su un'altra tab.
 - `dtc[].ecu` è il nome della centralina OBD ("Motore", "Cambio", "Freni ABS/ESP" oppure "Centralina N").
-- `hybBatt` è la carica della batteria al litio, `null` finchè non c'è un DID verificato.
+- `hybLiIonSoc` è la carica della batteria Li-ion del mild hybrid (`028C` della MQ-BMS), `null` quando non è disponibile.
 - `lightLevel` vale `null` finchè la presenza dell'LDR non è provata (§14), e allora `brightnessMode` vale `fixed` finchè non si usa lo slider.
 
 **Con `debug=true`** si aggiunge l'oggetto `diag`, letto al momento della richiesta in gruppi multi-PID con i soli PID del profilo vettura: `engineStopped`, `load`, `coolant`, `map`, `boostKpa`, `rpm`, `speed`, `iat`, `railBar`, `lambda`, `lambdaCmd`, `o2ma`, `baro`, `volts`, `ambient`, `pedalD`, `pedalE`, `throttle`, `runtime`, `kmMil`, `starts`, `fuelLh`, `gear`, `boost`, `torque`, `powerKw`, `afr`, `fuelL100`, `bsfc`, `altitude`, `airDensity`, `intercoolerEff`, `pressureRatio`, `driftPedal`, `deltaThrottlePedal`, `accel`, `boostRate`, `dfco` (calcoli in §11).
@@ -1303,7 +1336,7 @@ Costanti principali in [`light_sensor.h`](light_sensor.h): `LDR_ENABLED` (1; gli
 |---|---|
 | **Motore rimappato** | boost e coppia si leggono dalla centralina con la coppia di riferimento `0x63`, quindi seguono una rimappatura senza modifiche al firmware; vanno aggiornati solo i riferimenti "[max: ...]" della diagnostica seriale |
 | **MAP saturato** | `0x0B` è di 1 byte (0-255 kPa) e satura sopra circa 2.5 bar assoluti; il boost si legge da `0x70`, che non ha questo limite |
-| **PID del profilo assente** | resta `N/D` e, se è nel gruppo veloce, rende anomala ogni risposta multi-PID; un motore che rifiuta le richieste multi-PID si riconosce solo a regime, dopo 3 anomalie (§10) |
+| **PID del profilo assente** | resta `--` (`—` nel web) e, se è nel gruppo veloce, rende anomala ogni risposta multi-PID; un motore che rifiuta le richieste multi-PID si riconosce solo a regime, dopo 3 anomalie (§10) |
 | **Centralina sostituita o aggiornata** | va ripetuta la scansione e incollato il profilo suggerito (§6.3) |
 | **ELM327 clone** | le versioni "v1.5" non sono prodotti Elm Electronics e possono rifiutare `ATH1`, `ATSH` o il flow control verso l'ID di richiesta: il firmware lo verifica e dichiara ogni limite nella tab "PID supportati" (§12.6) |
 | **Filo dell'LDR interrotto in marcia** | dopo la prova di presenza non si distingue dal buio totale e il display resta al contrasto minimo fino al riavvio (§14) |
@@ -1317,7 +1350,7 @@ Il progetto è distribuito sotto GNU GPL v3, vedi [`LICENSE`](LICENSE).
 
 Dati di terze parti usati dalla scansione completa e da `tools/pid_scan.ps1`:
 
-- **[OBDb](https://github.com/OBDb)**, licenza [CC-BY-SA-4.0](https://creativecommons.org/licenses/by-sa/4.0/): i signalset [`OBDb/SAEJ1979`](https://github.com/OBDb/SAEJ1979) e [`OBDb/Audi-A5`](https://github.com/OBDb/Audi-A5) e il supporto per anno delle catture reali di A5, ai commit fissati in [`tools/obdb_select.ps1`](tools/obdb_select.ps1) e riportati con l'attribuzione in [`tools/obdb/README.md`](tools/obdb/README.md). Come fonte dei soli candidati alle prove DID di `pid_scan.ps1` anche altri 24 signalset VAG di OBDb (Audi, Porsche, Seat, Cupra, Volkswagen; fra questi `Audi-Q8`, `Audi-Q5` e `Audi-E-Tron` per i BMS), copiati in `tools/obdb/vag/` agli stessi commit fissati. Le copie in `tools/obdb/` restano sotto CC-BY-SA-4.0; le tabelle derivate (`obdb_signals.h`, `tools/obdb/selection.json`, `tools/obdb/candidates/`) sono distribuite sotto la GPL v3 del progetto, che CC-BY-SA-4.0 ammette come licenza compatibile in un solo verso.
+- **[OBDb](https://github.com/OBDb)**, licenza [CC-BY-SA-4.0](https://creativecommons.org/licenses/by-sa/4.0/): i signalset [`OBDb/SAEJ1979`](https://github.com/OBDb/SAEJ1979) e [`OBDb/Audi-A5`](https://github.com/OBDb/Audi-A5) e il supporto per anno delle catture reali di A5, ai commit fissati in [`tools/obdb_select.ps1`](tools/obdb_select.ps1) e riportati con l'attribuzione in [`tools/obdb/README.md`](tools/obdb/README.md). Come fonte dei soli candidati alle prove DID di `pid_scan.ps1` anche altri 24 signalset VAG di OBDb (Audi, Porsche, Seat, Cupra, Volkswagen; fra questi `Audi-Q8` anche per il BMS, la cui decodifica di `028C` legge anche la casella MHEV del firmware), copiati in `tools/obdb/vag/` agli stessi commit fissati. Le copie in `tools/obdb/` restano sotto CC-BY-SA-4.0; le tabelle derivate (`obdb_signals.h`, `tools/obdb/selection.json`, `tools/obdb/candidates/`) sono distribuite sotto la GPL v3 del progetto, che CC-BY-SA-4.0 ammette come licenza compatibile in un solo verso.
 - **[python-OBD](https://github.com/brendan-w/python-OBD)**: tabelle UASID (scala dei risultati Mode 06, SAE J1979 Appendix E) trascritte in [`obd_proto.h`](obd_proto.h) e nomi dei monitor OBDMID, resi in italiano in [`obd_scan.h`](obd_scan.h).
 - **[bri3d/VW_Flash](https://github.com/bri3d/VW_Flash)**: significato dei DID di identificazione VW `F17C`, `F17E`, `F1AB`, `F1AD` e `F1F4` (`lib/constants.py`), letti da `pid_scan.ps1`; del progetto si usano solo i nomi dei DID, dati fattuali, resi in italiano.
 - **[ConnorHowell/vag-uds-ids](https://github.com/ConnorHowell/vag-uds-ids)**: coppie di ID UDS VAG estratte da ODIS, usate per i nomi e la ricerca delle centraline UDS. Il repository non dichiara una licenza, quindi il progetto ne usa solo le coppie di ID, dati fattuali; i nomi ODIS non sono incorporati e i nomi italiani in `obd_scan.h` sono scritti per questo progetto.

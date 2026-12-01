@@ -60,14 +60,15 @@ $VagSources = [ordered]@{
     'Volkswagen-Tiguan' = '70a4986af6efa9227bc0c42e02b9bf8731b8fc10'
     'Volkswagen-Touareg' = '1fc351ea9cfecf5a192579c8396ed58bba521330'
 }
-# BMS VAG che OBDb decodifica e che la scansione riporta sulla MQ-BMS della vettura (batteria Li-ion 12 V del mild
-# hybrid, 17FC00AE): le loro formule sono ipotesi da verificare sul 12 V, una variante per famiglia.
+# BMS VAG che OBDb decodifica e che la scansione riporta sulla MQ-BMS della vettura (batteria Li-ion del sistema mild
+# hybrid, 17FC00AE). Solo la famiglia Audi-Q8: nella scansione del 01/12/2026 le sue formule sono coerenti fra loro (somma
+# delle 4 celle 1E40-1E43 = 1E3C = tensione del bus, carica 028C fra la minima 1E2D e la massima 1E2C, indici di cella di
+# 1E33/1E34 sulle celle giuste), mentre quelle di Q5 ed e-tron (17FC007B) danno celle saturate a 4,5 V e 138/158 V, e
+# nessuno dei loro DID propri risponde.
 $MqBmsRequest = '17FC00AE'
 $MqBmsResponse = '17FE00AE'
 $BmsSources = @(
-    @{ Source = 'Audi-Q8'; Header = '7E5' },
-    @{ Source = 'Audi-Q5'; Header = '17FC007B' },
-    @{ Source = 'Audi-E-Tron'; Header = '17FC007B' }
+    @{ Source = 'Audi-Q8'; Header = '7E5' }
 )
 
 $ObdbDirectory = Join-Path $PSScriptRoot 'obdb'
@@ -101,11 +102,19 @@ $VehicleCorrections = @{ 'A5_ECU_TEMP' = 'A5_ECU_TEMP_KELVIN' }
 # 0304/0305 (tempi di guida sport e manuale): OBDb li legge ×1 e 0303 (eco) ×0,4, ma sono quote dello stesso tempo totale;
 # con ×0,4 per tutti e tre i byte E4 15 00, identici nei report del 22/11 e del 30/11/2026, danno 91,2 + 8,4 + 0 = 99,6 %
 # invece di 112,2 %. 2AB6 (autonomia): OBDb la legge in miglia; letta in km, 670 km con 43,6 L nel serbatoio e 210 km con
-# 14,4 L danno 6,5 e 6,9 L/100 km, mentre in miglia sarebbero 4,0 e 4,3 L/100 km contro gli 8,26 di vita (OBFCM).
+# 14,4 L danno 6,5 e 6,9 L/100 km, mentre in miglia sarebbero 4,0 e 4,3 L/100 km contro gli 8,26 di vita (OBFCM); il
+# 01/12/2026 il cockpit mostra 670 km con lo stesso grezzo 02 9E. 2211 (quadro, per OBDb "Charge air pressure" in %): il
+# suo byte è identico a quello di 220C (temperatura esterna) in tre giorni a temperature diverse, 82/8A/78 il 22/11, il
+# 30/11 e il 01/12/2026 (15, 19 e 10 °C), quindi si decodifica come 220C. 2431 (satelliti): il byte 0 vale 4 in entrambi
+# i report, i byte 1 e 2 valgono 23/19 e 28/22; con OBDb i visibili (4) sarebbero meno dei tracciati, letti un byte
+# dopo i visibili sono 23 e 28 e i tracciati 19 e 22.
 $FormulaCorrections = @{
     'A5_DRIVE_TIME_SPORT'  = @{ div = 2.5 }
     'A5_DRIVE_TIME_MANUAL' = @{ div = 2.5 }
     'A5_RANGE_V2'          = @{ unit = 'kilometers' }
+    'A5_PQ35_CHG_AIR_P'    = [ordered]@{ name = 'Outside temperature'; mul = 1; div = 2; add = -50; min = -50; max = 77.5; unit = 'celsius' }
+    'A5_GPS_SATS_VISIBLE'  = @{ bix = 8 }
+    'A5_GPS_SATS_TRACKED'  = @{ bix = 16 }
 }
 $AppliedCorrections = New-Object System.Collections.Generic.List[string]
 $ScalarStatePattern = '\b(status|mode|state)\b'
@@ -482,7 +491,7 @@ function Get-VagCandidates($A5) {
             foreach ($bms in $BmsSources) {
                 if ($bms.Source -eq $name -and $bms.Header -eq $address.Hdr) {
                     $address = @{ Hdr = $MqBmsRequest; Rax = $MqBmsResponse }
-                    $verification = "BMS $name riportato sulla MQ-BMS 12 V"
+                    $verification = "BMS $name riportato sulla MQ-BMS (Li-ion del mild hybrid)"
                 }
             }
             $key = '{0}/{1}/{2}' -f $address.Hdr, $address.Rax, $identifier.Id

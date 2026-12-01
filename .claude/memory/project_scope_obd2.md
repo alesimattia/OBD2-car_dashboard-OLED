@@ -1,6 +1,6 @@
 ---
 name: project_scope_obd2
-description: Ambito deciso dall'utente: boot senza scansione con profilo statico, scansione completa OBD2 + UDS in sola lettura solo dal web, servizi ammessi e vietati, lettura live solo sul motore; pid_scan.ps1 deve estrarre il massimo (sessione estesa, prove DID A5 + 24 signalset VAG, BMS, 19 0A/0F, ricerca ripetuta, -Sampling)
+description: Ambito deciso dall'utente: boot senza scansione con profilo statico, scansione completa OBD2 + UDS in sola lettura solo dal web, servizi ammessi e vietati, lettura live sul motore più la carica Li-ion dalla MQ-BMS; pid_scan.ps1 deve estrarre il massimo (sessione estesa, prove DID A5 + 24 signalset VAG, BMS Q8, 19 0A/0F, ricerca ripetuta lenta, -Sampling)
 metadata:
   type: project
 ---
@@ -12,10 +12,11 @@ Non rifare queste discussioni: l'utente ha già deciso.
 ## Boot e lettura live
 - Al boot nessuna scansione nè discovery, mai: il monitor parte dal blocco "Profilo vettura" di `obd_live.h`
   (`OBD_ENGINE_PIDS`, `OBD_ENGINE_MULTI_PID`), che l'utente codifica a mano dal profilo suggerito dalla scansione completa.
-- Lettura live solo sul motore `0x7E8`; dalle altre centraline solo i DTC (Mode 03 a chi risponde al `0101`, in fisico a
-  quelle di `OBD_PHYSICAL_ONLY_ECUS`) e il clear DTC (Mode 04 dal pulsante o da `/clear-dtc`, anche in fisico alle
-  solo-fisiche). Non estendere la lettura live ad altre centraline senza richiesta esplicita: la carica della batteria Li-ion
-  MHEV la porterà in BATT solo un DID verificato ([[project_scan_state]]).
+- Lettura live sul motore `0x7E8`; unica eccezione, chiesta dall'utente il 01/12/2026: carica Li-ion (casella MHEV) = `22 02 8C` alla MQ-BMS
+  `17FC00AE` (UDS 29 bit, default session) ogni 5 s (`obdLiveHybLiIonStep`). Dalle altre centraline solo i DTC (Mode 03 a chi
+  risponde al `0101`, in fisico a quelle di `OBD_PHYSICAL_ONLY_ECUS`) e il clear DTC (Mode 04 dal pulsante o da
+  `/clear-dtc`, anche in fisico alle solo-fisiche). Non estendere la lettura live ad altre centraline senza richiesta
+  esplicita ([[project_scan_state]]).
 
 ## Scansione completa (firmware dal web, e `tools/pid_scan.ps1` da PC)
 - Parte solo dal web (`/scan`), risultati su Serial più riepilogo per nome in `/scan`; si interrompe da web o con un click.
@@ -46,11 +47,12 @@ in sola lettura e con decodifiche pubbliche.
   varianti più lunghe della risposta = "non applicabile". Esclusi i `F4xx` già letti in Mode 01 o dalla catena `F4xx`.
   Budget prove 300 s per centralina (`$CandidateBudgetMs`), avviso oltre 360 s. Scartati dall'utente: DID VW
   `295A`/`295B`/`F15B`/`0600` su ogni centralina.
-- Prova MHEV sulla MQ-BMS `17FC00AE`: tutti i DID dei BMS VAG (Q8 da `7E5`, Q5/e-tron da `17FC007B`, remappati), una
-  variante per famiglia, con righe di coerenza; i DID di carica `028C F45B 1E2C 1E2D` anche in default (via
-  `Send-ScanRequest`, così un NRC 7F non mette `Skip22`).
-- `-Sampling <s>`: modalità separata, MQ-BMS in sessione 03 + motore `01 0C 0D 42` + gateway `2A07 2A09 2A0C 2A0B` ogni
-  ~2 s, tabella `;` con min/max, `10 01` finale anche dopo errori non fatali.
+- Prova MHEV sulla MQ-BMS `17FC00AE`: i 35 DID del BMS Audi-Q8 (da `7E5`, remappati; Q5/e-tron tolti il 01/12 perchè
+  incoerenti), con riga di coerenza; i DID di carica `028C F45B 1E2C 1E2D` anche in default (via `Send-ScanRequest`, così un
+  NRC 7F non mette `Skip22`).
+- `-Sampling <s>`: modalità separata, MQ-BMS in sessione 03 + motore `01 0C 0D 42` e `11F1` + gateway `2A07 2A09 2A0C 2A0B
+  2A1C` (`$SamplingVerifiedDids`), un giro ogni ≥2 s (~3,6 s reali), tabella `;` con intervallo medio e min/max, `10 01`
+  finale anche dopo errori non fatali.
 - Identificazione VW in più: `F17C F17E F1A1 F1AB F1AD F1F4` (nomi da VW_Flash). Mode 09 `16` in byte grezzi (definizione
   SAE J1979-DA non pubblica).
 - Byte oltre la decodifica OBDb dei DID verificati in esadecimale; valori saturati dal clamp OBDb segnalati con il valore
@@ -60,7 +62,10 @@ in sola lettura e con decodifiche pubbliche.
 - DTC UDS con una sola `19 02 AF` (bit `20` incluso per i DTC che VCDS mostra con il solo stato `0x20`, bit `10`/`40`
   esclusi), numero in decimale e esadecimale e stato per nome; `19 01` solo come ripiego. Poi `19 0A` (supportati: conteggio
   e guasti non elencati) e `19 0F` (mirror). Scartati dall'utente: `19 04`/`19 06` per DTC.
-- Ricerca ripetuta a fine scansione: `3E 00` agli ID ODIS muti, chi risponde riceve tutte le letture.
+- Ricerca ripetuta a fine scansione: a ogni ID ODIS muto `3E 00` (timing normale, risveglio) poi `22 F197` con
+  `ATAT0`+`ATSTFF` (`SlowRequestIds`, ~1 s); durante la sonda niente `STCFCPA` (RegisterStnPairs falso: ~70 coppie
+  rischierebbero il rifiuto che spegne le coppie STN), basta il first frame; chi risponde resta lento, `FoundLate`, budget
+  300 s, F197 della sonda in cache. Per le porte posteriori (risposta dopo 0,4-0,5 s).
 - Mode 06 anche con MID senza nome standard e TID del costruttore (valore, limiti, unità UASID); Mode 09 anche CVN `06`.
 - Nessun limite dei buffer del firmware: risposte fino a 4095 byte, tutti i DTC OBD e i test Mode 06, testi interi.
 - Anno modello per i filtri OBDb: 2022, parametro del solo generatore.
