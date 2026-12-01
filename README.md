@@ -554,7 +554,7 @@ La scansione del 01/12/2026, come quella del 30/11, trova 24 centraline UDS, tut
 | Ricarica wireless (`WLC Front`) | `17FC00A5/17FE00A5` | J1146 | DE¹, interfaccia non compatibile | - |
 | Batteria Li-ion del mild hybrid (`MQ-BMS`) | `17FC00AE/17FE00AE` | A1 | 80¹, non raggiunta | prova DID del BMS Audi-Q8: 21 positivi su 35, fra cui carica, celle, limiti di corrente e tensione (§7.3); `028C` anche nella default session, per la casella MHEV |
 
-¹ Corrispondenza per nome: VCDS non legge la sigla di queste centraline. Le porte posteriori (BB e BC, J388 e J389, "TSG HFS" e "TSG HBFS", codice ricambio 8W0959595N per entrambe, file ODX diversi) VCDS le legge, la scansione ancora no: rispondono lentamente, e `pid_scan.ps1` le cerca a fine scansione e le legge con un timeout di 1 s.
+¹ Corrispondenza per nome: VCDS non legge la sigla di queste centraline. Le porte posteriori (BB e BC, J388 e J389, "TSG HFS" e "TSG HBFS", codice ricambio 8W0959595N per entrambe, file ODX diversi) VCDS le legge, la scansione ancora no: rispondono lentamente, e `pid_scan.ps1` le cerca a fine scansione e le legge con un timeout di 1 s. Nel firmware le trova la raffica del CAN nativo (`CANbus_conn`), che le legge con la finestra UDS di 1 s; l'ELM327 di `WIFI_conn` non le trova.
 
 ---
 
@@ -712,7 +712,7 @@ Le centraline UDS che non sono anche OBD possono esporre i PID SAE come DID `F4x
 | Freni ABS/ESP `713` | `F441` / `F442` / `F446` / `F449` | monitor del ciclo, tensione, temperatura esterna, pedale D | completati, 13.65 V, 15 °C, 14.9 % (22/11) |
 | Climatizzatore `746` | `F405` / `F40C` / `F40D` | liquido, regime, velocità | ⚠️ −39 °C, ⚠️ 200 rpm, 0 km/h |
 
-Sull'ESP gli stessi 9 PID si leggono in Mode 01 da `7EC`: dal 30/11 `pid_scan.ps1` riconosce che `713` e `7E4` sono la stessa centralina e non rilegge i `F4xx`, mentre il firmware li legge ancora. Sul climatizzatore `F40C` vale un quarto del regime del motore in tutti i report (200 × 4 = 800 rpm il 01/12, 201.25 × 4 = 805 rpm il 30/11), e `F405` vale −39 °C a freddo e −37 °C a caldo, mai la temperatura del liquido. Freni e motore dichiarano anche il supporto del Mode 09 via UDS (`F800`), il motore anche del Mode 06 (`F600`).
+Sull'ESP gli stessi 9 PID si leggono in Mode 01 da `7EC`: dal 30/11 `pid_scan.ps1` riconosce che `713` e `7E4` sono la stessa centralina e non rilegge i `F4xx`, e lo stesso fa il firmware, che tratta `7E4` come alias di `713` (§12.2). Sul climatizzatore `F40C` vale un quarto del regime del motore in tutti i report (200 × 4 = 800 rpm il 01/12, 201.25 × 4 = 805 rpm il 30/11), e `F405` vale −39 °C a freddo e −37 °C a caldo, mai la temperatura del liquido. Freni e motore dichiarano anche il supporto del Mode 09 via UDS (`F800`), il motore anche del Mode 06 (`F600`).
 
 ### 8.8 UDS `22`, DID VAG
 
@@ -1130,18 +1130,18 @@ Gli ID `0x700`-`0x709` sono esclusi perchè non hanno coppie ODIS e le loro risp
 ### 12.2 Ricerca e nomi delle centraline UDS
 
 **Ricerca**:
-- sul **CAN nativo** una raffica, come fa il tool open source dtcsweep, invia `3E 00` a tutti i candidati ogni 10 ms e ascolta per 1 s, raccogliendo `7E 00`, `7F 3E` o un first frame. Ogni risposta si conferma con un secondo `3E 00` alla richiesta ricavata (risposta − 8 per `0x7E8`-`0x7EF`, − `0x6A` per le altre a 11 bit, `17FC00xx` a 29 bit); gli ID ODIS rimasti muti ricevono una volta `22 F197`. Con un invio fallito o un overflow del MCP2515 la ricerca prosegue in sequenza;
+- sul **CAN nativo** una raffica, come fa il tool open source dtcsweep, invia `3E 00` a tutti i candidati ogni 10 ms e ascolta per 1 s, raccogliendo `7E 00`, `7F 3E` o un first frame. Ogni risposta si conferma con un secondo `3E 00` alla richiesta ricavata (risposta − 8 per `0x7E8`-`0x7EF`, − `0x6A` per le altre a 11 bit, `17FC00xx` a 29 bit), atteso fino a 1 s, perchè le porte posteriori rispondono dopo circa 0,15 s; gli ID ODIS rimasti muti ricevono una volta `22 F197`. Con un invio fallito o un overflow del MCP2515 la ricerca prosegue in sequenza;
 - sull'**ELM327** la ricerca è sempre in sequenza, con le stesse conferme; valgono anche `7F 22` e `62 F1 97`.
 
 **Nomi**:
 - una centralina OBD `0x7E8+n` e la UDS `0x7E0+n` sono la stessa e compaiono una volta, con i dati UDS sotto la scheda OBD; per lo stesso motivo la lettura `F4xx` si salta sulle centraline OBD;
-- i nomi vengono dall'elenco delle coppie di ID UDS VAG estratto da ODIS (89 coppie in `obd_scan.h`: le 88 di ODIS più `0x7E4/0x7EC`, confermata dalla vettura come la centralina freni di `0x713/0x77D`), con nomi italiani scritti per questo progetto;
+- i nomi vengono dall'elenco delle coppie di ID UDS VAG estratto da ODIS (89 coppie in `obd_scan.h`: le 88 di ODIS più `0x7E4/0x7EC`, confermata dalla vettura come la centralina freni di `0x713/0x77D`), con nomi italiani scritti per questo progetto. Quando rispondono entrambe, `0x7E4` è un alias: `0x713` eredita il legame con la centralina OBD `0x7EC`, così non rilegge in `F4xx` i PID del Mode 01 e nel riepilogo e nella pagina `/scan` compare sotto di essa, mentre `0x7E4` non riceve richieste e il riepilogo lo rimanda a `713/77D`;
 - fuori elenco vale il nome di sistema `F197`, altrimenti "Centralina senza nome N"; display e dashboard chiamano "Centralina N" le centraline OBD fuori elenco.
 
 ### 12.3 Letture UDS per centralina
 
 Nell'ordine:
-1. **identificazione**: 30 DID ISO 14229 (`F180`-`F182`, `F186`, `F187`-`F18C`, `F18E`, `F191`-`F19F`) e VAG (`F1A0`, `F1A2`, `F1A3`, `F1AA`), come testo o data BCD; un contenuto binario si scarta e il VIN `F190` non si legge mai. `F197` si legge per primo, così il nome vale per tutto il blocco;
+1. **identificazione**: 30 DID ISO 14229 (`F180`-`F182`, `F186`, `F187`-`F18C`, `F18E`, `F191`-`F19F`) e VAG (`F1A0`, `F1A2`, `F1A3`, `F1AA`), come testo o data BCD; un contenuto binario o di soli trattini si scarta e il VIN `F190` non si legge mai. `F197` si legge per primo, così il nome vale per tutto il blocco. Il firmware salta `F180`, `F188`, `F18E`, `F19C`, `F19D` e `F19F`, che sulla vettura non rispondono su nessuna centralina (`OBD_IDENT_SKIPPED_DIDS`); `pid_scan.ps1` li chiede ancora;
 2. **PID standard via UDS** (`22 F4xx`) sulle centraline che non sono anche OBD: con `F400` positivo la catena delle bitmap, altrimenti `F405`, `F40C`, `F40D`, `F41B`, `F442` e `F446`;
 3. **`22 F600` e `22 F800`**, solo per segnalare se la centralina dichiara monitor o InfoType OBD via UDS;
 4. i **DID VAG** della selezione OBDb con la stessa coppia di ID;
@@ -1175,7 +1175,7 @@ Una centralina che non risponde viene saltata senza bloccare il resto.
 <details>
 <summary><b>Tempi, conferme, NRC ed errori di trasporto</b></summary>
 
-- **Durata massima**: sul CAN nativo 150 ms (100 ms nella ricerca UDS), estesi di 150 ms (N_Cr) a ogni consecutive frame; una risposta `7F xx 78` rinnova l'attesa di 5 s, mai oltre 10 s dall'invio (`OBD_RESPONSE_PENDING_CAP_MS`, che vale anche per la lettura live). Sull'ELM327 vale lo stesso tetto; se l'adattatore chiude dopo un `78` senza risposta definitiva, la richiesta UDS si ripete una volta con `ATSTFF`.
+- **Durata massima**: sul CAN nativo 1 s per le richieste UDS fisiche e la conferma della raffica (`OBD_SCAN_UDS_WINDOW_MS`: le porte posteriori rispondono ai `22` dopo 0,35-0,45 s, e sull'ELM motore e cambio arrivano fino a 160-183 ms; l'attesa si chiude alla risposta della centralina, quindi costa solo a chi non risponde), 150 ms per le altre richieste e 100 ms per la ricerca UDS in sequenza e la sonda `22 F197`, estesi di 150 ms (N_Cr) a ogni consecutive frame; una risposta `7F xx 78` rinnova l'attesa di 5 s, mai oltre 10 s dall'invio (`OBD_RESPONSE_PENDING_CAP_MS`, che vale anche per la lettura live). Sull'ELM327 vale lo stesso tetto; se l'adattatore chiude dopo un `78` senza risposta definitiva, la richiesta UDS si ripete una volta con `ATSTFF`.
 - **Conferma**: una risposta positiva vale solo se ripete l'identificatore chiesto (DID, sub-funzione, PID, MID o InfoType); una risposta in ritardo alla richiesta precedente vale silenzio.
 - **Centraline mute**: 3 richieste UDS di fila senza risposta marcano la centralina muta; NRC, multi-frame incompleto e risposta positiva azzerano il conteggio. Le fasi OBD non marcano centraline mute, perchè un PID non dichiarato tace per norma.
 - **NRC**: `11`, `12`, `7E` e `7F` a un servizio ne saltano il resto per la centralina (tranne il `12` su una sub-funzione del `19`, che fa ripiegare sull'altra); con `21` la richiesta si ripete una volta; gli altri NRC valgono per il singolo identificatore; 10 NRC uguali di fila chiudono la lettura `F4xx`. In `pid_scan.ps1` un `7F` ricevuto in sessione estesa chiude la sessione con `10 01` e la richiesta si ripete in default.

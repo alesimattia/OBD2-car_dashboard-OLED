@@ -36,6 +36,8 @@ di ogni centralina trovata; 11F1 fuori da `-Sampling`, resta ⚠️ senza esclus
 - Carica Li-ion 30 % (fine 30/11) → 65 % (avvio 01/12) senza movimento: confronto con valori di misura VCDS indirizzo 80 a
   motore acceso.
 - Prossima scansione: porte lette con il timeout lungo, `19 0A` del gateway completo, nessuna riga di trattini, ~12 min.
+- Prima `/scan` di `CANbus_conn` sulla vettura: porte trovate dalla raffica e lette (finestra UDS 1 s), nessuna delle 23
+  centraline muta, ESP una volta sola (alias 7E4), monitor senza `--` intermittenti (finestra live 100 ms da confermare).
 - `0xA4` in marcia; DTC del quadro ≥0xFF0000 solo con nuovo autoscan VCDS; AGM capacità 2A0F/2A0C ~41 Ah.
 - ⚠️ README §8.8: 1033, 101A, 1158/1159, 102B/C, 10EA/EB/ED, 2142/2143, 1340, 4F00, 10D5, 11C8, 1116, 70D6, 0805, 1022,
   1221, 11F1; prove fisse o discordanti 1135, 1509, 2027/293B, 51D8, 70E 2613.

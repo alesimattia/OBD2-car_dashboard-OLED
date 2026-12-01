@@ -69,6 +69,10 @@ inline uint8_t obdTransportLastStatus = OBD_TRANSPORT_OK;
 // P2CAN è 50 ms (ISO 15765-4): 150 ms coprono anche la latenza del gateway, 100 ms a regime
 static constexpr uint16_t OBD_SCAN_WINDOW_MS = 150;
 static constexpr uint16_t OBD_LIVE_WINDOW_MS = 100;
+// Richieste fisiche UDS sul CAN nativo e conferma della raffica: le porte posteriori rispondono ai 22 dopo 0,35-0,45 s e
+// sull'ELM motore e cambio arrivano fino a 160-183 ms (scansione del 01/12/2026). Il trasporto chiude alla risposta della
+// centralina attesa, quindi la finestra costa tempo solo a chi non risponde; l'ELM327 applica i suoi tempi e la ignora
+static constexpr uint16_t OBD_SCAN_UDS_WINDOW_MS = 1000;
 
 inline ObdCollector obdCollector;
 // Capacità del trasporto: sul clone ELM327 senza ATSH o senza ATH1 vengono messe a false dallo sketch
@@ -192,7 +196,8 @@ static const char ODIS_BRAKE_SENSORS[] PROGMEM = "Sensori impianto frenante";
 // Le centraline con due coppie (abbaglianti, trazione integrale) hanno due righe; gli ID condivisi da due
 // componenti ODIS (70A, 716, 732, 76B) hanno un nome che li comprende entrambi, distinto poi da F197.
 // L'ultima riga, 7E4/7EC, non viene da ODIS: la scansione del 22/11/2026 la conferma come la stessa centralina
-// freni di 713/77D (stessi codice ricambio e nome di sistema)
+// freni di 713/77D (stessi codice ricambio e nome di sistema). Quando rispondono entrambe, 7E4 diventa un alias di 713
+// e non si rilegge (obdUdsResolveAliases())
 static const ObdOdisEcu OBD_ODIS_ECUS[] PROGMEM = {
 	{0x70A, 0x774, ODIS_PARKING}, {0x730, 0x79A, ODIS_HIGH_BEAM}, {0x748, 0x7B2, ODIS_HIGH_BEAM},
 	{0x72B, 0x795, ODIS_SPECIAL_2}, {0x7E0, 0x7E8, ODIS_ENGINE}, {0x7E2, 0x7EA, ODIS_ENGINE_2},
@@ -224,6 +229,9 @@ static const ObdOdisEcu OBD_ODIS_ECUS[] PROGMEM = {
 	{0x73E, 0x7A8, ODIS_DOOR_REAR_DRIVER}, {0x72A, 0x794, ODIS_REDUCER}, {0x73F, 0x7A9, ODIS_DOOR_REAR_PASSENGER},
 	{0x762, 0x7CC, ODIS_BRAKE_SENSORS}, {0x7E4, 0x7EC, ODIS_BRAKES}};
 static constexpr uint8_t OBD_ODIS_COUNT = sizeof(OBD_ODIS_ECUS) / sizeof(OBD_ODIS_ECUS[0]);
+// Coppia della stessa centralina freni su due indirizzi: 713/77D (VAG, primaria) e 7E4/7EC (OBD, alias)
+static constexpr uint16_t OBD_ESP_PRIMARY_REQUEST_ID = 0x713;
+static constexpr uint16_t OBD_ESP_ALIAS_REQUEST_ID = 0x7E4;
 
 /**
  * Cerca la riga ODIS di un ID di richiesta a 11 bit; ritorna OBDB_NONE se fuori elenco.
@@ -280,6 +288,8 @@ static constexpr uint8_t UDS_FLAG_EXTENDED = 0x10;
 static constexpr uint8_t UDS_FLAG_SKIP_F4 = 0x20;
 // La lista 19 02 unica non sta nel buffer: i DTC si contano con una lista 19 02 per maschera, dalla lunghezza dichiarata
 static constexpr uint8_t UDS_FLAG_DTC_LIST = 0x40;
+// Stessa centralina di un'altra già trovata (ESP 7E4 = 713): non riceve richieste e il riepilogo la rimanda alla primaria
+static constexpr uint8_t UDS_FLAG_ALIAS = 0x80;
 
 /** Centralina UDS trovata dalla discovery, con lo stato delle sue letture e il riepilogo per la pagina /scan. */
 struct UdsEcuResult
@@ -557,10 +567,10 @@ inline ScanReply obdScanUdsRequest(uint8_t index, const uint8_t *request, uint8_
 		return skipped;
 	}
 	const uint8_t mode = (ecu.flags & UDS_FLAG_EXTENDED) ? OBD_RX_UDS29 : OBD_RX_UDS11;
-	ScanReply reply = obdScanRequest(ecu.requestId, ecu.responseId, mode, request, requestLen, OBD_SCAN_WINDOW_MS);
+	ScanReply reply = obdScanRequest(ecu.requestId, ecu.responseId, mode, request, requestLen, OBD_SCAN_UDS_WINDOW_MS);
 	// NRC 21 (centralina occupata): un solo nuovo tentativo, poi l'identificatore si salta
 	if (reply.result == SCAN_RESULT_NEGATIVE && reply.nrc == 0x21)
-		reply = obdScanRequest(ecu.requestId, ecu.responseId, mode, request, requestLen, OBD_SCAN_WINDOW_MS);
+		reply = obdScanRequest(ecu.requestId, ecu.responseId, mode, request, requestLen, OBD_SCAN_UDS_WINDOW_MS);
 	if (reply.result == SCAN_RESULT_SILENT)
 	{
 		if (++ecu.silence >= OBD_SCAN_SILENCE_LIMIT)
@@ -960,6 +970,20 @@ static const uint16_t OBD_IDENT_DIDS[] PROGMEM = {0xF197, 0xF180, 0xF181, 0xF182
 												  0xF195, 0xF196, 0xF198, 0xF199, 0xF19A, 0xF19B, 0xF19C, 0xF19D,
 												  0xF19E, 0xF19F, 0xF1A0, 0xF1A2, 0xF1A3, 0xF1AA};
 static constexpr uint8_t OBD_IDENT_DID_COUNT = sizeof(OBD_IDENT_DIDS) / sizeof(OBD_IDENT_DIDS[0]);
+// DID dell'elenco che sulla vettura non rispondono su nessuna centralina (NRC 31 da tutte le 23 nella scansione del
+// 01/12/2026): il firmware non li chiede, pid_scan.ps1 sì, perchè importa solo OBD_IDENT_DIDS
+static const uint16_t OBD_IDENT_SKIPPED_DIDS[] PROGMEM = {0xF180, 0xF188, 0xF18E, 0xF19C, 0xF19D, 0xF19F};
+
+/** Vero se il DID di identificazione è fra quelli che il firmware non chiede (OBD_IDENT_SKIPPED_DIDS). */
+inline bool obdIdentSkipped(uint16_t did)
+{
+	for (uint8_t i = 0; i < sizeof(OBD_IDENT_SKIPPED_DIDS) / sizeof(OBD_IDENT_SKIPPED_DIDS[0]); i++)
+	{
+		if (OBD_READ_WORD(&OBD_IDENT_SKIPPED_DIDS[i]) == did)
+			return true;
+	}
+	return false;
+}
 static const char OBD_IDENT_F180[] PROGMEM = "ID software di boot";
 static const char OBD_IDENT_F181[] PROGMEM = "ID software applicativo";
 static const char OBD_IDENT_F182[] PROGMEM = "ID dati applicativi";
@@ -1836,8 +1860,38 @@ inline void obdProbeStepUdsDiscovery()
 }
 
 /**
+ * Riconosce la centralina freni su due indirizzi (riga 7E4/7EC della tabella ODIS): se rispondono sia 713 sia 7E4,
+ * 713 eredita il legame con la centralina OBD 7EC, così non rilegge in F4xx i PID già letti in Mode 01 e nel
+ * riepilogo e nella pagina compare sotto di essa, mentre 7E4 diventa alias e non riceve altre richieste.
+ */
+inline void obdUdsResolveAliases()
+{
+	int8_t primary = -1;
+	int8_t alias = -1;
+	for (uint8_t i = 0; i < udsCount; i++)
+	{
+		if (udsResults[i].requestId == OBD_ESP_PRIMARY_REQUEST_ID)
+			primary = (int8_t)i;
+		else if (udsResults[i].requestId == OBD_ESP_ALIAS_REQUEST_ID)
+			alias = (int8_t)i;
+	}
+	if (primary < 0 || alias < 0)
+		return;
+	if (udsResults[primary].obdIndex < 0)
+		udsResults[primary].obdIndex = udsResults[alias].obdIndex;
+	udsResults[alias].flags |= UDS_FLAG_ALIAS;
+	obdPrintUdsTag((uint8_t)alias);
+	Serial.print(F("stessa centralina di "));
+	obdPrintCanId(udsResults[primary].requestId);
+	Serial.print('/');
+	obdPrintCanId(udsResults[primary].responseId);
+	Serial.println(F(": non si legge di nuovo"));
+}
+
+/**
  * Fase 13: conferma delle risposte della raffica e delle coppie fuori elenco ODIS con una seconda richiesta 3E 00
- * alla richiesta ricavata; poi, se la raffica è stata usata, 22 F197 agli ID ODIS non trovati.
+ * alla richiesta ricavata; poi, se la raffica è stata usata, 22 F197 agli ID ODIS non trovati. Alla fine riconosce la
+ * centralina freni su due indirizzi.
  */
 inline void obdProbeStepUdsConfirm()
 {
@@ -1847,7 +1901,7 @@ inline void obdProbeStepUdsConfirm()
 		const uint32_t requestId = obdUdsInferRequest(responseId);
 		const uint8_t mode = (responseId & OBD_ID_EXTENDED) ? OBD_RX_UDS29 : OBD_RX_UDS11;
 		const uint8_t testerPresent[2] = {0x3E, 0x00};
-		ScanReply reply = obdScanRequest(requestId, responseId, mode, testerPresent, 2, OBD_LIVE_WINDOW_MS);
+		ScanReply reply = obdScanRequest(requestId, responseId, mode, testerPresent, 2, OBD_SCAN_UDS_WINDOW_MS);
 		if (reply.result == SCAN_RESULT_POSITIVE || reply.result == SCAN_RESULT_NEGATIVE ||
 			reply.result == SCAN_RESULT_INCOMPLETE)
 			obdUdsFindOrAdd(requestId, responseId);
@@ -1858,6 +1912,7 @@ inline void obdProbeStepUdsConfirm()
 	{
 		Serial.print(F("Centraline UDS trovate: "));
 		Serial.println(udsCount);
+		obdUdsResolveAliases();
 		obdProbeEnter(SCAN_FLOW_CONTROL_TEST);
 		return;
 	}
@@ -2080,6 +2135,12 @@ inline void obdProbeStepUdsRead()
 		return;
 	}
 	UdsEcuResult &ecu = udsResults[obdProbe.ecu];
+	// Un alias è la stessa centralina di una già letta: nessuna richiesta
+	if (ecu.flags & UDS_FLAG_ALIAS)
+	{
+		obdProbe.ecu++;
+		return;
+	}
 	if (obdProbe.read == UDS_READ_IDENT && obdProbe.item == 0)
 		ecu.startedMs = millis();
 	bool more = false;
@@ -2090,7 +2151,7 @@ inline void obdProbeStepUdsRead()
 		{
 			const uint16_t did = OBD_READ_WORD(&OBD_IDENT_DIDS[obdProbe.item]);
 			// Con il flow control guasto resta solo la sessione attiva: gli altri DID sono testi su più frame
-			if (!obdUdsSingleFrameOnly() || did == 0xF186)
+			if ((!obdUdsSingleFrameOnly() || did == 0xF186) && !obdIdentSkipped(did))
 			{
 				const uint8_t request[3] = {0x22, (uint8_t)(did >> 8), (uint8_t)did};
 				ScanReply reply = obdScanUdsRequest(obdProbe.ecu, request, 3);
@@ -2193,6 +2254,21 @@ inline void obdProbeStepUdsRead()
 /** Stampa e chiude la riga UDS del riepilogo: decisioni failsafe, DTC (solo conteggi), PID standard e DID VAG letti. */
 inline void obdPrintUdsSummary(const UdsEcuResult &ecu)
 {
+	if (ecu.flags & UDS_FLAG_ALIAS)
+	{
+		for (uint8_t i = 0; i < udsCount; i++)
+		{
+			if (udsResults[i].requestId != OBD_ESP_PRIMARY_REQUEST_ID)
+				continue;
+			Serial.print(F("stessa centralina di "));
+			obdPrintCanId(udsResults[i].requestId);
+			Serial.print('/');
+			obdPrintCanId(udsResults[i].responseId);
+			break;
+		}
+		Serial.println(F(": non letta di nuovo"));
+		return;
+	}
 	if (ecu.flags & UDS_FLAG_MUTE)
 		Serial.print(F("muta dopo la discovery; "));
 	if (ecu.flags & UDS_FLAG_BUDGET)
@@ -2640,13 +2716,18 @@ inline void obdHandleScanData(ESP8266WebServer &server)
 		json.rawP(PSTR("]}"));
 	}
 	json.rawP(PSTR("],\"uds\":["));
+	bool firstUds = true;
 	for (uint8_t i = 0; i < udsCount; i++)
 	{
 		const UdsEcuResult &ecu = udsResults[i];
+		// L'alias è la stessa centralina della primaria, che la pagina mostra già
+		if (ecu.flags & UDS_FLAG_ALIAS)
+			continue;
 		char displayName[48];
 		obdUdsDisplayName(i, displayName, sizeof(displayName));
-		if (i > 0)
+		if (!firstUds)
 			json.put(',');
+		firstUds = false;
 		json.rawP(PSTR("{\"name\":"));
 		json.string(displayName, false);
 		json.rawP(PSTR(",\"system\":"));

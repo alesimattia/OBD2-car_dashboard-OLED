@@ -90,7 +90,7 @@ if ($mancanti.Count -gt 0) {
     Write-Host 'Se il nome esatto non venisse riconosciuto, cercalo prima con:'
     Write-Host "  & '$Cli' --config-file '$Config' lib search '$($mancanti[0])'"
     if ($mancanti -contains 'U8g2') {
-        Write-Host 'Sull''altra macchina U8g2 e'' la 2.35.30.'
+        Write-Host
     }
     exit 1
 }
