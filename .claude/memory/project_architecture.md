@@ -29,7 +29,13 @@ metadata:
 verificato; invio fallito → `canInit()` subito (TXREQ ritrasmetterebbe senza fine); flow control all'ID di
 `obdFlowControlId()` (risposta − 8 in OBD, ID di richiesta in UDS e solo verso `waitForEcuId`), BS 0, STmin 1 ms in OBD e
 5 ms in UDS; niente `yield()` mentre una slot è RECEIVING (2 buffer MCP2515, pause WiFi > 0,5 ms perdono frame); attese
-`7F xx 78` rinnovate fino a 10 s complessivi. ELM327 con `ATH1`, `ATSH`/`ATCP`, filtri
+`7F xx 78` rinnovate fino a 10 s complessivi. Finestre CAN (`obd_scan.h`): `OBD_SCAN_UDS_WINDOW_MS` 1 s per le richieste
+UDS fisiche e la conferma della raffica (porte posteriori ~0,4 s, motore/cambio fino a ~180 ms sull'ELM; costa solo
+senza risposta), `OBD_SCAN_WINDOW_MS` 150 ms per OBD e altre, `OBD_LIVE_WINDOW_MS` 100 ms per live, ricerca in sequenza
+e sonda `22 F197`; l'ELM ignora `windowMs`. Firmware: `7E4` alias statico di `713` (`UDS_FLAG_ALIAS` 0x80,
+`obdUdsResolveAliases()` a fine conferma: 713 eredita `obdIndex` di 7EC, 7E4 senza richieste, fuori dal JSON);
+`OBD_IDENT_SKIPPED_DIDS` (F180 F188 F18E F19C F19D F19F) saltati solo dal firmware, perchè lo script importa solo
+`OBD_IDENT_DIDS`. `CANbus_conn` mai provato sulla vettura. ELM327 con `ATH1`, `ATSH`/`ATCP`, filtri
 `ATCF`/`ATCM` nei modi UDS e `ATAR` per tornare all'automatico, ripiego `ATSTFF` per i cloni che non gestiscono i `78`.
 
 **Lettura live:** una richiesta multi-PID al motore per ciclo: veloci `70 0C 62 8E`, uno lento a rotazione fra `05 33 63`

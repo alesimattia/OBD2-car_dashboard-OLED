@@ -1,6 +1,6 @@
 ---
 name: project_vehicle
-description: Audi A5 F5 B9.5 40 TFSI DMSA Euro 6d mild hybrid 12 V, S-tronic 0CK FWD: dati motore e cambio con le fonti in DOCS, centraline OBD e UDS con indirizzi VCDS, PID reali (scansioni 22/11, 30/11 e 01/12/2026), MQ-BMS della Li-ion (famiglia Q8, casella MHEV da 028C), batteria AGM di avviamento, limiti del mild hybrid
+description: Audi A5 F5 B9.5 40 TFSI DMSA Euro 6d mild hybrid 12 V, S-tronic 0CK FWD, pneumatici montati 265/30 R20: dati motore e cambio con le fonti in DOCS, centraline OBD e UDS con indirizzi VCDS, PID reali (scansioni 22/11, 30/11 e 01/12/2026), MQ-BMS della Li-ion (famiglia Q8, casella MHEV da 028C), batteria AGM di avviamento, limiti del mild hybrid
 metadata:
   type: project
 ---
@@ -9,7 +9,9 @@ metadata:
 compressione 12.2, accensione 1-3-4-2, iniezione fino a 350 bar), 150 kW a 4475-6000 rpm, 320 Nm a 1450-4475 rpm, benzina
 95 EN 228, GPF, **Euro 6d (EU6 AP, da SSP 683)**: l'Euro 6e della scheda eTD 2024 vale per la produzione successiva. Cambio
 **S-tronic DL382 `0CK`**, trazione anteriore, rapporti 3.188 / 2.190 / 1.517 / 1.057 / 0.738 / 0.557 / 0.433, coppia finale
-4.234, pneumatico di serie 225/50 R17. Anno modello **2022** (10ª cifra del VIN `N`, produzione maggio 2022): è l'anno usato
+4.234. Pneumatici montati **265/30 R20**, rilevati sulla vettura (diametro 667 mm, circonferenza nominale 2.095 m,
+di rotolamento stimata 2.03 m): valgono per ogni calcolo di velocità dai giri; il 225/50 R17 è la misura di serie della
+scheda eTD e qui non vale. Anno modello **2022** (10ª cifra del VIN `N`, produzione maggio 2022): è l'anno usato
 per i filtri OBDb.
 
 **Mild hybrid 12 V:** BAS (slave LIN della centralina motore), recupero fino a 5 kW, batteria Li-ion del mild hybrid da 10 Ah (12 V nominali come la AGM). Veleggio a

@@ -1,6 +1,6 @@
 ---
 name: reference_build
-description: Build e test del firmware: sul Mac arduino-cli con librerie reali, pwsh e clang per i test; su pc-030 build.ps1 con toolchain portable e librerie stub, MSVC e PowerShell
+description: Build e test del firmware: sul Mac arduino-cli con librerie reali, pwsh e clang per i test; su pc-197 build.ps1 con toolchain portable e librerie stub, MSVC e PowerShell
 metadata:
   type: reference
 ---
@@ -34,7 +34,7 @@ scrive i double JSON come `1.0` (PS 5.1 `1`), differenza solo di forma.
   come nel README) ai valori del report precedente con quelli nuovi, decimali del nuovo valore se il README non arrotondava,
   sostituendo solo la cella (non ricostruire la riga, `| |` diventerebbe `|  |`); le righe non abbinate a mano.
 
-`A:\obd\build.ps1` (su `pc-030`, Windows) serve solo a verificare che il codice compili: non esporta binari e non carica
+`A:\obd\build.ps1` (su `pc-197`, Windows) serve solo a verificare che il codice compili: non esporta binari e non carica
 niente sulla board, come gli script analoghi di `A:\epd` e `A:\rd`.
 
 **Uso:** senza parametri compila `CANbus_conn`; `-Sketch WIFI_conn` l'altro sketch, `-Clean` da zero, `-Dettagli` output
@@ -63,7 +63,7 @@ scratchpad e `--library` verso due stub nello scratchpad (`mcp_can/src/mcp_can.h
 e flash. Lo stub di `mcp_can` deve dichiarare `sendMsgBuf` con 3 e 4 argomenti, `readMsgBuf`, `checkReceive` e `getError`
 con `INT32U` = unsigned long; per l'ESP-01 la board è `generic` con `eesz=1M` ([[project_hardware]]).
 
-**Test su PC:** su `pc-030` c'è MSVC di Visual Studio 2022 Community, senza `vswhere` nel PATH: per compilare ed eseguire
+**Test su PC:** su `pc-197` c'è MSVC di Visual Studio 2022 Community, senza `vswhere` nel PATH: per compilare ed eseguire
 C++ di verifica (per esempio prove di `obd_proto.h`, che compila senza Arduino) un `.bat` nello scratchpad chiama
 `C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat` e poi `cl /std:c++17 /utf-8 /W4
 /EHsc` (`/utf-8` serve per gli accenti dei sorgenti). Gli script PowerShell di verifica girano con `powershell -NoProfile
