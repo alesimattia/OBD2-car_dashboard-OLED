@@ -19,6 +19,8 @@ metadata:
   BoostModel.h, EngineConstants.h cancellati il 22/11/2026 ([[feedback_read_not_estimate]]).
 - Ogni sketch implementa il trasporto: `obdTransact()` con modo di ricezione (`OBD_RX_OBD11/UDS11/OBD29/UDS29`),
   `obdTransportDiscoveryBurst()` (raffica `3E 00` sul CAN nativo, non disponibile sull'ELM327) e `obdTransportRestore()`.
+  WIFI_conn e pid_scan.ps1: `ATCP` solo se la priorità cambia (stato azzerato a ogni ATSP/ATZ), nessun `ATFCSH` prima di
+  `3E 00` (il FC serve solo al First Frame).
 
 **Trasporto:** CAN nativo: `MCP_STDEXT` con maschere a zero (`MCP_ANY` carica anche frame interrotti da errori), `setMode`
 verificato; invio fallito → `canInit()` subito (TXREQ ritrasmetterebbe senza fine); flow control all'ID di
@@ -57,9 +59,10 @@ non scade e la pagina legge il log anche fuori dalla sua tab. `/clear-dtc` solo 
 una richiesta alla volta (`setTimeout` dopo la risposta, token contro le catene vecchie); `/serial-data` chiude il blocco
 da 1024 byte su un confine di carattere UTF-8.
 
-**Strumenti in `tools/`:** `obdb_select.ps1` (selezione OBDb, `obdb_signals.h`, `obdb/selection.json`, `obdb/selection.txt`)
-e `pid_scan.ps1` (scansione da PC); nel repository restano solo file usati dall'utente o dal firmware, i test di verifica
-stanno nello scratchpad ([[reference_build]]). Lo
+**Strumenti in `tools/`:** `obdb_select.ps1` (selezione OBDb, `obdb_signals.h`, `obdb/selection.json`, `obdb/selection.txt`,
+`obdb/candidates/*.json` dai signalset VAG in `obdb/vag/`) e `pid_scan.ps1` (scansione da PC, `-Sampling`, help con
+`Get-Help`); nel repository restano solo file usati dall'utente o dal firmware, i test di verifica stanno nello scratchpad
+([[reference_build]]). Lo
 script PC legge a runtime con regex le tabelle di `obd_scan.h`, `obd_proto.h` e `obd_live.h`: rinominare o riformattare
 `OBD_ODIS_ECUS`, `ODIS_*`, `OBD_IDENT_*`, `OBD_TID_*`, `OBD_IPT_*`, `OBD_UASID_TABLE`, `OBD_UAS_*`, `OBD_LIVE_SLOT_PID` o
 `OBD_DIAG_PIDS` lo rompe.

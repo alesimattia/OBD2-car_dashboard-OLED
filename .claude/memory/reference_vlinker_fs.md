@@ -20,8 +20,10 @@ blocco `{ $_.Chiave }`; `Get-ByteSlice` restituisce l'array come oggetto unico, 
 **Comandi ELM327/STN dello script:** `ATS1` e `ATH1` (riga a 29 bit in 4 token di ID), protocollo trovato con `ATSP0` e poi
 fissato, gemello a 29 bit (`ATSP7` per il 6, `ATSP9` per l'8) con `ATCP`; `ATAT0` per le richieste funzionali, `ATAT1` per
 le fisiche; in UDS `ATFCSH`, `ATFCSD300005`, `ATFCSM1` e, se `STI` risponde, la coppia registrata con `STCFCPA` o `STCAFCP`.
-Si ferma se le righe non portano l'header. Verificati sull'auto il 22/11/2026: `78` (18 attese, tutte risolte), `ATFCSM1`,
-`ATAT1`, `ATSP7`, `STCFCPA` accettato; scansione 337 s.
+`ATCP` solo se la priorità cambia e nessun `ATFCSH` prima di `3E 00` (datasheet ELM327: CP persiste fino a AT D/WS/Z; FC
+usato solo al First Frame). Buffer ELM 512 byte: con STmin 5 ms e 115200 baud le risposte lunghe non lo riempiono. Si ferma
+se le righe non portano l'header. Verificati sull'auto il 30/11/2026: 26 attese `78` risolte, `ATFCSM1`, `ATAT1`, `ATSP7`,
+`STCFCPA` accettato, ~0,17 s per richiesta di prova; scansione 361 s con la versione precedente, ~9 min con quella attuale.
 
 **Adattatore**
 - Bridge USB FTDI con driver VCP, spesso già presente in Windows: compare come porta COM.

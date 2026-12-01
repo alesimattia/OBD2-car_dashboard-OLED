@@ -1,5 +1,6 @@
 Selezione OBDb dei segnali interpretabili, anno modello 2022
 Fonti: OBDb/SAEJ1979@0669017, OBDb/Audi-A5@a821497; licenza CC-BY-SA-4.0
+Fonti dei soli candidati: OBDb/Audi-A3@2d21234, OBDb/Audi-A4@8a41fcc, OBDb/Audi-A6@a4eafb8, OBDb/Audi-A7@0b49ef6, OBDb/Audi-E-Tron@e72194c, OBDb/Audi-Q2@1e455d3, OBDb/Audi-Q3@eab3add, OBDb/Audi-Q5@28564e0, OBDb/Audi-Q7@ef498f0, OBDb/Audi-Q8@27f1e3f, OBDb/Audi-Q8-E-Tron@6a5caaa, OBDb/Audi-S4@bcf8b16, OBDb/Audi-S5@79dc037, OBDb/Audi-SQ5@b7b6e3e, OBDb/Audi-TT@50b2ea4, OBDb/Cupra-Formentor@f5eb862, OBDb/Porsche-Cayenne@70c6015, OBDb/Porsche-Macan@637fb27, OBDb/Seat-Leon@5b2ddc5, OBDb/Volkswagen-Arteon@dc8ea52, OBDb/Volkswagen-Golf@1048db4, OBDb/Volkswagen-Passat@42ca21f, OBDb/Volkswagen-Tiguan@70a4986, OBDb/Volkswagen-Touareg@1fc351e
 
 SAE J1979: 683 segnali inclusi (più 410 di supporto) su 205 comandi
     esclusi    2: stato senza mappa dei valori
@@ -33,6 +34,30 @@ Candidati alle prove DID di pid_scan.ps1 (decodifica interpretabile, non verific
     74F/7B9: 1 / 0 / 0 / 1 / 0
     7E0/7E8: 210 / 27 / 10 / 200 / 0
     7E1/7E9: 79 / 0 / 0 / 79 / 0
+
+Candidati dagli altri signalset VAG (in candidates\, decodifica di un'altra vettura): 1245 DID, 1508 varianti
+    per signalset: Audi-A3 335, Audi-A4 13, Audi-A6 1, Audi-A7 201, Audi-E-Tron 358, Audi-Q2 285, Audi-Q3 34, Audi-Q5 20, Audi-Q7 13, Audi-Q8 43, Audi-Q8-E-Tron 50, Audi-S4 10, Audi-S5 0, Audi-SQ5 4, Audi-TT 10, Cupra-Formentor 44, Porsche-Cayenne 4, Porsche-Macan 51, Seat-Leon 4, Volkswagen-Arteon 2, Volkswagen-Golf 6, Volkswagen-Passat 8, Volkswagen-Tiguan 12, Volkswagen-Touareg 0
+    per centralina (DID / in sessione 03):
+        17FC0076/17FE0076: 26 / 0
+        17FC007B/17FE007B: 126 / 0
+        17FC00AE/17FE00AE: 137 / 8
+        17FC00B9/17FE00B9: 2 / 0
+        70B/775: 4 / 0
+        70F/779: 14 / 0
+        710/77A: 11 / 0
+        712/77C: 3 / 0
+        713/77D: 18 / 0
+        714/77E: 9 / 1
+        71E/788: 1 / 1
+        742/7AC: 3 / 0
+        744/7AE: 34 / 17
+        746/7B0: 11 / 6
+        74F/7B9: 1 / 0
+        752/7BC: 1 / 0
+        767/7D1: 1 / 0
+        7E0/7E8: 443 / 32
+        7E1/7E9: 163 / 0
+        7E5/7ED: 237 / 64
 
 Casi di confine: adimensionali VAG risposti nelle catture
     INCLUSO  767 22 2431  Satellites, visible
@@ -89,7 +114,7 @@ Controllo: valori senza bit di supporto abbinato in PID che ne hanno (da verific
     PID C6  PM_INDUC_L2        Particulate level two inducement status
     PID C6  PM_INDUC_L1        Particulate level one inducement status
 Nomi corretti rispetto a OBDb: BP_A, BP_B
-Correzioni verificate sulla vettura: 7E0 22 028D: A5_ECU_TEMP sostituito da A5_ECU_TEMP_KELVIN
+Correzioni verificate sulla vettura: 710 22 2AB6: A5_RANGE_V2 con unit = kilometers; 7E0 22 028D: A5_ECU_TEMP sostituito da A5_ECU_TEMP_KELVIN; 7E1 22 0304: A5_DRIVE_TIME_SPORT con div = 2.5; 7E1 22 0305: A5_DRIVE_TIME_MANUAL con div = 2.5
 Inclusi per scelta dopo la revisione: A5_OIL_P_VLV_SWITCH, A5_PISTON_COOLING
 
 ==================== INCLUSI SAE ====================

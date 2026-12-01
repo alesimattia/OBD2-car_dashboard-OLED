@@ -25,8 +25,11 @@ decodifica OBDb pubblica.
   tabella VW. Sulla vettura `19 01` lo accetta solo l'infotainment `773`, le altre rispondono NRC `12`. Il firmware riporta
   solo i conteggi con una sola `19 02 0D`, contati dai byte di stato (`obdParseDtcStatusCounts`); ripieghi: lista oltre il
   buffer da 72 byte (più di 17 DTC) → una `19 02` per maschera contata dalla lunghezza dichiarata (`obdParseDtcListCount`),
-  `19 02` rifiutato (NRC 12/31) → `19 01` per maschera. `pid_scan.ps1` usa una sola `19 02 AF` con numeri e stati
-  ([[project_scope_obd2]]). I DTC OBD
+  `19 02` rifiutato (NRC 12/31) → `19 01` per maschera. Sulla vettura tutte le 23 centraline accettano `19 02`; 21 dichiarano
+  la maschera di disponibilità `0x19`/`0x99` (senza `0x04` "in attesa") → firmware "in attesa non letti". `pid_scan.ps1` usa
+  `19 02 AF` con numeri e stati, poi `19 0A` e `19 0F` ([[project_scope_obd2]]). DTC VCDS ≥ `0xFF0000` (gateway, quadro)
+  non compaiono in `19 02` (non per invecchiamento): forse altra memoria. I sottosistemi LIN che VCDS mostra (V544, V553,
+  E221, J367, J126, G935) non hanno DID pubblici. I DTC OBD
   (Mode 03/07) coprono solo le emissioni: quelli di rete e carrozzeria che VCDS trova stanno solo in UDS.
 
 **Mode 03 su CAN:** la risposta ha il byte di conteggio dopo `0x43` (ISO 15765-4).

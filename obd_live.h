@@ -27,7 +27,8 @@
 // Profilo vettura: sostituire con il profilo suggerito stampato a fine scansione completa
 // ============================================================
 
-// PID Mode 01 del motore 7E8 usati da lettura live e diagnostica, dalla scansione completa del 22/11/2026
+// PID Mode 01 del motore 7E8 usati da lettura live e diagnostica, dalla scansione completa del 22/11/2026, confermati
+// identici da quella del 30/11/2026
 static const uint8_t OBD_ENGINE_PIDS[] PROGMEM = {0x70, 0x0C, 0x62, 0x8E, 0x05, 0x33, 0x63, 0x04, 0x0B,
 												  0x0D, 0x0F, 0x23, 0x34, 0x44, 0x42, 0x46, 0x49, 0x4A,
 												  0x4C, 0x01, 0x1F, 0x21, 0x30, 0x5E, 0x9D, 0xA4};

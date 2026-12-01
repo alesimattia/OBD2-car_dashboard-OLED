@@ -414,6 +414,9 @@ inline void obdPrintNumber(double value)
 		if (end == dot)
 			*end = '\0';
 	}
+	// Un valore piccolo e negativo arrotondato a zero (10D3 = -0,00035 ms) si scrive 0, non -0
+	if (strcmp(text, "-0") == 0)
+		strcpy(text, "0");
 	Serial.print(text);
 }
 
@@ -2131,7 +2134,18 @@ inline void obdProbeStepUdsRead()
 			obdProbe.item = 4;
 			if (reply.result == SCAN_RESULT_POSITIVE &&
 				obdParseDtcStatusCounts(*reply.message, &ecu.dtcConfirmed, &ecu.dtcPending, &ecu.dtcFailed))
+			{
+				// Un bit che la centralina non dichiara nella maschera di disponibilità (59 02 xx) non è un conteggio
+				// a zero ma un dato non letto: sulla vettura 21 centraline su 23 non dichiarano "in attesa" (0x04)
+				const uint8_t available = reply.message->data[2];
+				if (!(available & 0x08))
+					ecu.dtcConfirmed = OBD_DTC_NOT_READ;
+				if (!(available & 0x04))
+					ecu.dtcPending = OBD_DTC_NOT_READ;
+				if (!(available & 0x01))
+					ecu.dtcFailed = OBD_DTC_NOT_READ;
 				break;
+			}
 			// Lista troncata dal buffer: una 19 02 per maschera, contata dalla lunghezza dichiarata; 19 02 rifiutato: 19 01
 			if (reply.result == SCAN_RESULT_POSITIVE && reply.message->truncated)
 				ecu.flags |= UDS_FLAG_DTC_LIST;

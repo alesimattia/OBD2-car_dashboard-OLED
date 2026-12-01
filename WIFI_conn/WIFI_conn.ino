@@ -132,6 +132,7 @@ uint8_t lastDrawnDtcScreen = 0xFF;
 
 // Stato dell'adattatore ELM327
 uint32_t elmCurrentHeader = 0x7DF;  // header CAN impostato con ATSH (0x7DF = funzionale, default), 0 = da reimpostare
+uint8_t elmCurrentPriority = 0xFF;  // priorità a 29 bit impostata con ATCP, 0xFF = da reimpostare
 bool elmCountSuffixOk = false;      // accetta il numero di risposte attese dopo la richiesta (v1.3+)
 uint32_t elmFlowControlHeader = 0;      // ID impostato con ATFCSH, 0 = nessuno
 bool elmFlowControlUserMode = false;    // ATFCSM1 attivo
@@ -392,15 +393,21 @@ bool elmCommandOk(const char* cmd) {
 
 /**
  * Imposta l'header CAN delle richieste solo se diverso da quello corrente: a 11 bit ATSH con 3 cifre, a 29 bit
- * ATCP con i 5 bit di priorità e ATSH con i 24 bit bassi (17FC007B = ATCP17 + ATSHFC007B).
+ * ATCP con i 5 bit di priorità e ATSH con i 24 bit bassi (17FC007B = ATCP17 + ATSHFC007B). ATCP si invia solo quando
+ * la priorità cambia: l'ELM327 la conserva finchè AT D, AT WS o AT Z non la riportano a 18 (datasheet, AT CP), e la
+ * ricerca a 29 bit risparmia così un comando per indirizzo.
  */
 bool elmSetHeader(uint32_t requestId) {
   if (requestId == elmCurrentHeader) return true;
   char cmd[16];
   if (requestId & OBD_ID_EXTENDED) {
     const uint32_t raw = requestId & 0x1FFFFFFFUL;
-    snprintf(cmd, sizeof(cmd), "ATCP%02X", (unsigned)((raw >> 24) & 0x1F));
-    if (!elmCommandOk(cmd)) return false;
+    const uint8_t priority = (uint8_t)((raw >> 24) & 0x1F);
+    if (priority != elmCurrentPriority) {
+      snprintf(cmd, sizeof(cmd), "ATCP%02X", (unsigned)priority);
+      if (!elmCommandOk(cmd)) return false;
+      elmCurrentPriority = priority;
+    }
     snprintf(cmd, sizeof(cmd), "ATSH%06lX", (unsigned long)(raw & 0xFFFFFFUL));
   } else {
     snprintf(cmd, sizeof(cmd), "ATSH%03X", (unsigned)requestId);
@@ -447,6 +454,7 @@ bool elmApplyReceiveMode(uint8_t receiveMode) {
     }
     elmExtendedProtocol = extended;
     elmCurrentHeader = 0;
+    elmCurrentPriority = 0xFF;
     elmFlowControlHeader = 0;
   }
   bool ok = true;
@@ -482,6 +490,7 @@ void elmInit() {
   Serial.println(elmCommand("ATI", ELM327_TIMEOUT));
 
   elmCurrentHeader = 0x7DF;
+  elmCurrentPriority = 0xFF;
   elmCountSuffixOk = false;
   elmReceiveMode = OBD_RX_OBD11;
   elmExtendedProtocol = false;
@@ -621,7 +630,9 @@ uint8_t obdTransact(uint32_t requestId, const uint8_t* request, uint8_t requestL
     obdTransportLastStatus = OBD_TRANSPORT_ERROR;
     return 0;
   }
-  if (uds) elmSetFlowControlHeader(requestId);
+  // Il flow control serve solo alle risposte su più frame (datasheet, AT FC SM 1: si usa al First Frame); 3E 00 riceve
+  // sempre un single frame, quindi la ricerca non spende un ATFCSH per indirizzo
+  if (uds && request[0] != 0x3E) elmSetFlowControlHeader(requestId);
 
   char cmd[18];
   size_t pos = 0;

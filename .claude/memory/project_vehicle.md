@@ -1,6 +1,6 @@
 ---
 name: project_vehicle
-description: Audi A5 F5 B9.5 40 TFSI DMSA Euro 6d mild hybrid 12 V, S-tronic 0CK FWD: dati motore e cambio con le fonti in DOCS, centraline OBD e UDS con indirizzi VCDS, PID reali dalla scansione del 22/11/2026, limiti del mild hybrid
+description: Audi A5 F5 B9.5 40 TFSI DMSA Euro 6d mild hybrid 12 V, S-tronic 0CK FWD: dati motore e cambio con le fonti in DOCS, centraline OBD e UDS con indirizzi VCDS, PID reali (scansioni 22/11 e 30/11/2026), MQ-BMS, limiti del mild hybrid
 metadata:
   type: project
 ---
@@ -14,32 +14,35 @@ per i filtri OBDb.
 
 **Mild hybrid 12 V:** BAS (slave LIN della centralina motore), recupero fino a 5 kW, batteria Li-ion 12 V 10 Ah. Veleggio a
 motore spento fra 55 e 160 km/h, start-stop sotto 22 km/h con cambio automatico: la centralina motore risponde con RPM e
-carico a zero. Potenza del BAS e carica della batteria Li-ion non sono esposte dall'OBD standard nè da DID pubblici: la
-MQ-BMS `17FC00AE` (A1, ODX `EV_BMS12VLiIonSDIAU49X`) risponde in default session ai DID di identificazione `F1xx` e
-rifiuta i PID standard `F4xx`/`F6xx`/`F800` (NRC 31), ma un DID di misura della carica si può leggere solo dopo averlo
-individuato con la prova DID ([[project_scan_state]]); i DID del gateway `710/77A` (`2A0x`, sensore J367 Hella, sottosistema
-del gateway) sono della batteria AGM da 68 Ah. Relè interno della batteria Li-ion chiuso dall'avviamento (SSP A6).
+carico a zero. Potenza del BAS e carica della batteria Li-ion non sono esposte dall'OBD standard nè da DID pubblici per il 12 V: la
+MQ-BMS `17FC00AE` (A1, ODX `EV_BMS12VLiIonSDIAU49X`) risponde ai DID di identificazione `F1xx`, rifiuta `F4xx`/`F6xx`/`F800`
+(NRC 31) e in sessione 03 risponde a DID dei BMS VAG: `028C`=`1E` (30 % formula Q8 / 12 % formula Q5-e-tron), `1E3C`=13,171 V
+(somma celle, formula Q8), `2A0B`=`70` (12 / 16 °C) ([[project_scan_state]]). I DID del gateway `710/77A` (`2A0x`, sensore
+J367 Hella) sono della batteria AGM da 68 Ah: capacità reale `2A0F`/`2A0C` ≈ 46-48 Ah. Relè interno della batteria Li-ion
+chiuso dall'avviamento (SSP A6).
 
 **Fonti in `DOCS/`:** scheda eTD Audi (dati, rapporti, masse, capacità, 3.1 kW elettrici; nessun dato MHEV), `DMSA_engine.pdf`
 = SSP 683 (ciclo B, 350 bar, minimo 100 ± 20 bar, EU6 AP; non tratta il mild hybrid), `references.lnk`
 con le fonti web, fra cui la cartella stampa Audi A5 2020 su audi.com (unica fonte di 5 kW, 10 Ah, 55-160 e 22 km/h: si
 cita col link, senza copiarne il testo nel repo pubblico), `vcds_autoscan_20261122.log` (autoscan VCDS
-della stessa sera dello scan) e il report `pid_scan_20261122_195218.log`
-([[project_scan_state]]).
+del 22/11) e il report `pid_scan_20261130_173316.log` ([[project_scan_state]]).
 
 **Centraline OBD** (CAN 11/500, nessuna risposta OBD a 29 bit):
-- `0x7E8` motore J623 `R4 2.0l TFSI`: 48 PID `01 03 04 05 06 07 0B 0C 0D 0E 0F 11 13 15 1C 1F 21 23 2E 2F 30 31 33 34 3C 41 42 43 44 45 46 47 49 4A 4C 51 56 5E 62 63 67 70 8B 8E 9D 9E A4 A6`; multi-PID a 6 ok.
+- `0x7E8` motore J623 `R4 2.0l TFSI` (F1AA " evo4" con spazio iniziale): 48 PID `01 03 04 05 06 07 0B 0C 0D 0E 0F 11 13 15 1C 1F 21 23 2E 2F 30 31 33 34 3C 41 42 43 44 45 46 47 49 4A 4C 51 56 5E 62 63 67 70 8B 8E 9D 9E A4 A6`; multi-PID a 6 ok. Valori a caldo (30/11): 87 °C, 803 rpm, rail 98,7 bar, λ 0,996, `0x46` 17 °C da fermo (motore `1004` e quadro `1014` ~8 °C).
 - Assenti: `10` MAF, `5C` olio, `61`, `24` (lambda solo `34`), `5B`, `9A`, `7A`-`7C`, `2C`/`2D`, `3E`, `4D`, `4E`, `4F`, `48`, `59`, `74`, `77`, `78`.
 - `63` = **370 Nm** (non 320); `A4` sul motore, vale 0 da fermo; `8B` = stato rigenerazione GPF; rail `23` 101 bar al minimo.
 - Mode 02 dichiarato su tutte ma nessun freeze frame; Mode 06 solo motore (MID 01 02 21 35 3D 41 42 A2-A5, più B2 senza nome
-  standard); Mode 09 motore `02 04 06 08 0A 16 17`, cambio ed ESP `04 06 0A`.
+  standard; 25 test, 16 del costruttore); Mode 09 motore `02 04 06 08 0A 16 17` (`16` senza definizione pubblica), cambio ed
+  ESP `04 06 0A`; CVN motore `7F90A5B6`, cambio `F0C0F06A`, ESP `B6FF353B` (= VCDS).
 - `0x7E9` cambio J217 `2.0T 150kW EU`: `01 04 05 0C 0D 41 42 49`.
 - `0x7EC` (richiesta `0x7E4`) = ESP J104 `ESP9 Plus` (`BSCM-BrakeSystem`), stessa centralina di UDS `713/77D`; solo fisico: `01 04 05 0C 0D 41 42 46 49`.
-- OBFCM plausibile: distanza di vita = odometro `A6` (~127600 km), 8.26 L/100 km.
+- OBFCM plausibile: distanza di vita = odometro `A6` (127775 km il 30/11), 8.26 L/100 km. `1160` motore = contatore con offset
+  fisso 538 km sotto `A6`.
 - `0x70` sensore A è pressione assoluta; l'indirizzamento fisico `7E0` funziona attraverso il gateway; SFD non blocca Mode 01/03/09.
 
-**Centraline UDS (25, tutte in default session):** 11 bit `70C 70E 710 712 713 714 715 723 73F(muta dopo discovery) 746 74A
-74B 74F 753 767 769 773` + `7E0 7E1 7E4`; 29 bit `17FC008B` BCM2, `0096`/`0097` fari LMS, `00A5` ricarica wireless, `00AE`
+**Centraline UDS (24 il 30/11, tutte in default session; 10 03 accettato dalle 18 non di sicurezza):** 11 bit `70C 70E 710
+712 713 714 715 723 746 74A 74B 74F 753 767 769 773` + `7E0 7E1 7E4` (`73F` porta post. il 22/11 rispondeva alla discovery e
+poi muta, il 30/11 muta del tutto); 29 bit `17FC008B` BCM2, `0096`/`0097` fari LMS, `00A5` ricarica wireless, `00AE`
 MQ-BMS batteria 12 V Li-ion. DID VAG letti: motore 55, cambio 61, gateway 19, clima 10, quadro 6, ESP 2, telematica 1.
 Indirizzi VCDS per sigla: 16 J527, 09 J519, 19 J533, 44 J500, 03 J104, 17 J285, 15 J234, 6D J605, 08 E87, 42 J386, 52 J387,
 A5 R242, 81 J587, 75 J949, 6C J772, 5F J794, 01 motore, 02 cambio; per nome le 29 bit (46 BCM2, D6/D7 fari, DE ricarica,

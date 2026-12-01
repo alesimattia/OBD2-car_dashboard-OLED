@@ -8,18 +8,24 @@ Lo script parte dai signalset [OBDb](https://github.com/OBDb), le definizioni pu
 (`OBDb/SAEJ1979`) e i DID UDS dell'Audi A5 (`OBDb/Audi-A5`). Tiene solo i segnali realmente interpretabili per l'anno
 modello scelto e scarta quelli opachi, in debug o non validi per quell'anno. I criteri sono nel README, §12.4.
 Quando OBDb ha più varianti dello stesso DID per anni diversi e la scansione della vettura conferma quella di un altro
-anno, la tabella `$VehicleCorrections` dello script la sostituisce: oggi `028D`, che la vettura riporta in kelvin.
+anno, la tabella `$VehicleCorrections` dello script la sostituisce: oggi `028D`, che la vettura riporta in kelvin. Quando
+nessuna variante OBDb è giusta ma la vettura permette di determinare la formula, la tabella `$FormulaCorrections` ne
+sostituisce i campi: oggi `0304` e `0305` (scala ×0,4 come `0303`) e `2AB6` (autonomia in km invece che in miglia).
 
 I DID dell'A5 esclusi solo perchè non verificati per l'anno (`dbg`, `dbgfilter`, filtro anni) o perchè chiedono la
-sessione 03 (`din`), ma con segnali interpretabili, diventano **candidati alle prove DID** di `pid_scan.ps1`. Non
-entrano nella tabella del firmware, e un DID già selezionato con la stessa coppia di ID non diventa candidato.
+sessione 03 (`din`), ma con segnali interpretabili, diventano **candidati alle prove DID** di `pid_scan.ps1`. Lo
+diventano anche i DID interpretabili di altri 24 signalset VAG (`$VagSources`, a commit fissati): una decodifica uguale
+a una già presente si fonde con quella e ne accumula la fonte, e i BMS di Audi Q8, Q5 ed e-tron si riportano sulla
+MQ-BMS della vettura (`17FC00AE`), una variante per famiglia. I candidati non entrano nella tabella del firmware, e un
+DID già selezionato con la stessa coppia di ID non diventa candidato.
 
-Produce tre file:
+Produce questi file:
 
 | File | Chi lo usa |
 |---|---|
 | `obdb_signals.h` (radice del progetto) | il firmware, compilato insieme agli sketch |
-| `tools/obdb/selection.json` | `pid_scan.ps1`, che lo legge all'avvio: `commands` per le letture verificate, `candidates` per le prove DID |
+| `tools/obdb/selection.json` | `pid_scan.ps1`, che lo legge all'avvio: `commands` per le letture verificate, `candidates` per le prove DID dell'A5 |
+| `tools/obdb/candidates/*.json` | `pid_scan.ps1`: candidati degli altri signalset VAG, un file per signalset perchè ognuno resti piccolo per Windows PowerShell 5.1 |
 | `tools/obdb/selection.txt` | tu: elenco dei segnali inclusi ed esclusi con il motivo, più i candidati con verifica, sessione e catture |
 
 I file sono già generati e presenti nel progetto. Non va lanciato prima di compilare il firmware nè prima di

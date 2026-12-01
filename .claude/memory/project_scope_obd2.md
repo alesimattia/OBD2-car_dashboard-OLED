@@ -1,6 +1,6 @@
 ---
 name: project_scope_obd2
-description: Ambito deciso dall'utente: boot senza scansione con profilo statico, scansione completa OBD2 + UDS in sola lettura solo dal web, servizi ammessi e vietati, lettura live solo sul motore, eccezioni di estrazione completa solo in pid_scan.ps1 (sessione estesa, prove DID, DTC con numeri)
+description: Ambito deciso dall'utente: boot senza scansione con profilo statico, scansione completa OBD2 + UDS in sola lettura solo dal web, servizi ammessi e vietati, lettura live solo sul motore; pid_scan.ps1 deve estrarre il massimo (sessione estesa, prove DID A5 + 24 signalset VAG, BMS, 19 0A/0F, ricerca ripetuta, -Sampling)
 metadata:
   type: project
 ---
@@ -21,8 +21,9 @@ Non rifare queste discussioni: l'utente ha già deciso.
 - Parte solo dal web (`/scan`), risultati su Serial più riepilogo per nome in `/scan`; si interrompe da web o con un click.
 - Servizi ammessi nel firmware: OBD `01 02 03 06 07 09 0A`, OBD a 29 bit solo per vedere se qualcuno risponde, UDS `3E 00`,
   `22`, `19 02` (una sola richiesta con maschera `0D`, conteggi dai byte di stato) e `19 01` solo come ripiego, nella sola
-  default session. Il buffer da 72 byte del firmware basta finchè nessun comando selezionato risponde con più di 72 byte
-  (il più lungo, PID `82`, ne usa 44): da ricontrollare se cambia la selezione OBDb.
+  default session. Il buffer da 72 byte del firmware basta finchè nessuna decodifica selezionata legge oltre il byte 72
+  (`1010` del cambio risponde con 201 byte ma ne decodifica 2; fra i PID il `82` ne usa 44): da ricontrollare se cambia la
+  selezione OBDb. Conteggi DTC: un bit non dichiarato nella maschera di disponibilità (`59 02 xx`) = `OBD_DTC_NOT_READ`.
   Mai Mode `04`/`08` dalla scansione, mai UDS `11 14 27 28 2E 2F 31 85` nè `10` (nemmeno `10 02`), mai il VIN (`0902`, `F190`).
 - Mode 06 solo per i MID con nome standard; Mode 09 solo `04 08 0A 0B 17`; DID UDS solo identificazione con significato
   pubblico e DID VAG con decodifica OBDb selezionata da `tools/obdb_select.ps1`; brute force dei DID escluso ovunque.
@@ -30,19 +31,36 @@ Non rifare queste discussioni: l'utente ha già deciso.
   l'identificatore chiesto (DID, sub-funzione, PID).
 
 ## Eccezioni solo in `tools/pid_scan.ps1` (estrazione completa per il reverse engineering, firmware invariato)
-- Ogni dato una volta sola: nessuna richiesta ripetuta fra sessioni, indirizzi o fasi; Mode 01 resta su tutti i 205 PID
+Direttiva dell'utente (01/12/2026): lo script deve recuperare il massimo delle informazioni disponibili dall'auto, sempre
+in sola lettura e con decodifiche pubbliche.
+- Ogni dato una volta sola: nessuna richiesta ripetuta fra sessioni, indirizzi o fasi (uniche eccezioni: DID di carica
+  MQ-BMS in default e in sessione 03; ricerca ripetuta a fine scansione; `-Sampling`); Mode 01 resta su tutti i 205 PID
   della selezione, anche non dichiarati (scelta dell'utente).
 - Sessione estesa `10 03` prima delle letture e `10 01` alla fine, mai su piantone `70C`, servosterzo `712`, ESP `713`/`7E4`,
   airbag `715`, leva del cambio `753` (`$DefaultSessionOnlyRequestIds`); `74F` inclusa. Rilettura in default solo dei DID
   rifiutati: sempre quelli verificati visti rispondere nelle catture OBDb, tutti se la sessione è sospetta (`F189` rifiutato,
   NRC 7F).
 - Prove DID: i DID `Audi-A5` interpretabili ma non verificati per il 2022 (`dbg`, `dbgfilter`, filtro anni) o solo in
-  sessione 03 (`din`), dall'array `candidates` di `selection.json`, con valori, verifica, catture e byte grezzi; nessun altro
-  signalset. Prova MHEV sulla MQ-BMS `17FC00AE` (028C F45B 7448 1E3D 1E3B 1E3C 2A0B), byte grezzi in sezione separata.
+  sessione 03 (`din`) (`selection.json`) più i DID interpretabili di 24 signalset VAG OBDb (`tools/obdb/candidates/`, un
+  file per signalset per il limite JSON di PS 5.1), con valori per variante e fonte, verifica, catture A5 e byte grezzi;
+  varianti più lunghe della risposta = "non applicabile". Esclusi i `F4xx` già letti in Mode 01 o dalla catena `F4xx`.
+  Budget prove 300 s per centralina (`$CandidateBudgetMs`), avviso oltre 360 s. Scartati dall'utente: DID VW
+  `295A`/`295B`/`F15B`/`0600` su ogni centralina.
+- Prova MHEV sulla MQ-BMS `17FC00AE`: tutti i DID dei BMS VAG (Q8 da `7E5`, Q5/e-tron da `17FC007B`, remappati), una
+  variante per famiglia, con righe di coerenza; i DID di carica `028C F45B 1E2C 1E2D` anche in default (via
+  `Send-ScanRequest`, così un NRC 7F non mette `Skip22`).
+- `-Sampling <s>`: modalità separata, MQ-BMS in sessione 03 + motore `01 0C 0D 42` + gateway `2A07 2A09 2A0C 2A0B` ogni
+  ~2 s, tabella `;` con min/max, `10 01` finale anche dopo errori non fatali.
+- Identificazione VW in più: `F17C F17E F1A1 F1AB F1AD F1F4` (nomi da VW_Flash). Mode 09 `16` in byte grezzi (definizione
+  SAE J1979-DA non pubblica).
+- Byte oltre la decodifica OBDb dei DID verificati in esadecimale; valori saturati dal clamp OBDb segnalati con il valore
+  della formula; decimali dalla risoluzione del segnale (3-6).
 - Stessa centralina su due indirizzi (firma `F187` + `F19E`, sulla vettura ESP `713` e `7E4`): letta una volta, la primaria
   VAG eredita il legame OBD e non rilegge i `F4xx`.
 - DTC UDS con una sola `19 02 AF` (bit `20` incluso per i DTC che VCDS mostra con il solo stato `0x20`, bit `10`/`40`
-  esclusi), numero in decimale e esadecimale e stato per nome; `19 01` solo come ripiego.
+  esclusi), numero in decimale e esadecimale e stato per nome; `19 01` solo come ripiego. Poi `19 0A` (supportati: conteggio
+  e guasti non elencati) e `19 0F` (mirror). Scartati dall'utente: `19 04`/`19 06` per DTC.
+- Ricerca ripetuta a fine scansione: `3E 00` agli ID ODIS muti, chi risponde riceve tutte le letture.
 - Mode 06 anche con MID senza nome standard e TID del costruttore (valore, limiti, unità UASID); Mode 09 anche CVN `06`.
 - Nessun limite dei buffer del firmware: risposte fino a 4095 byte, tutti i DTC OBD e i test Mode 06, testi interi.
 - Anno modello per i filtri OBDb: 2022, parametro del solo generatore.

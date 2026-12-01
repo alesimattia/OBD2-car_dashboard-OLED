@@ -12,7 +12,19 @@ metadata:
 (binario `WIFI_conn.ino.bin` ≤ 512.000 byte, [[project_hardware]]). Test C++ di `obd_proto.h` con `c++ -std=c++17 -Wall
 -Wextra -I<radice>`; le funzioni di `obd_live.h` si estraggono con una regex nel test perchè l'header richiede Arduino.
 PowerShell 7.7 (`pwsh`, formula Homebrew `powershell`) per `tools/obdb_select.ps1` e per i test di `tools/pid_scan.ps1`
-caricato in dot-source con stub. I file generati e i sorgenti sono LF: rigenerare sul Mac non cambia i fine riga.
+caricato in dot-source con stub. I file generati e i sorgenti sono LF: rigenerare sul Mac non cambia i fine riga; pwsh 7
+scrive i double JSON come `1.0` (PS 5.1 `1`), differenza solo di forma.
+**Replay dei report (verifica senza auto, nello scratchpad):**
+- script: copia di radice (`*.h`) + `tools/pid_scan.ps1` + `tools/obdb/selection.json` + `tools/obdb/candidates/`;
+  `pid_scan.ps1` in dot-source, `Invoke-ElmCommand` ridefinito che risponde dalla traccia del log (chiave = header corrente
+  da ATSH/ATCP + comando; DID 22 mai chiesti → `7F 22 31`, 19 nuovi → `7F 19 12`, AT → OK), poi `Initialize-ScanState`,
+  `Import-ScanTables`, `Initialize-ElmState`, `Initialize-ElmAdapter`, `Invoke-FullScan`; il log ha CRLF e, nella traccia,
+  le durate `  (N ms)` dopo il comando da togliere;
+- firmware: `obd_scan.h`+`obd_proto.h` compilati con `c++ -std=c++17` e stub (`Arduino.h` con Serial su std::string, `F()`,
+  `PSTR`, `snprintf_P` che converte `%S` in `%s`, `print(x, HEX)`; `ESP8266WebServer.h` vuoto; `pgmspace.h`),
+  `obdTransact` che reimmette le righe registrate con `obdElmParseHeaderLine` (idDigits 8 a 29 bit) e `obdAcceptsResponse`,
+  `obdLiveProfileCandidates` copiato da `obd_live.h`, `19 02 0D` ricavata dalla `19 02 AF`; ciclo `obdProbeStart`/`obdProbeStep`.
+- Test pwsh di `-Sampling` con un modello di motore/gateway/MQ-BMS in `Invoke-ElmCommand` e `$SamplingIntervalMs` ridotto.
 
 `A:\obd\build.ps1` (su `pc-030`, Windows) serve solo a verificare che il codice compili: non esporta binari e non carica
 niente sulla board, come gli script analoghi di `A:\epd` e `A:\rd`.

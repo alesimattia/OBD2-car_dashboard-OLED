@@ -1072,7 +1072,8 @@ static inline bool obdDecodeBcdDate(const uint8_t *data, uint16_t len, char *out
 
 /**
  * Copia in out un DID di identificazione se è testo: caratteri stampabili, con riempimento finale di zeri, spazi
- * o 0xFF ammesso e tolto. Ritorna false per un contenuto binario, che non si mostra.
+ * o 0xFF ammesso e tolto, e spazi iniziali tolti (F1AA del motore è " evo4"). Ritorna false per un contenuto binario,
+ * che non si mostra.
  */
 static inline bool obdCopyPrintableText(const uint8_t *data, uint16_t len, char *out, size_t size)
 {
@@ -1081,10 +1082,13 @@ static inline bool obdCopyPrintableText(const uint8_t *data, uint16_t len, char 
 	uint16_t end = len;
 	while (end > 0 && (data[end - 1] == 0x00 || data[end - 1] == 0x20 || data[end - 1] == 0xFF))
 		end--;
-	if (end == 0)
+	uint16_t start = 0;
+	while (start < end && data[start] == 0x20)
+		start++;
+	if (end == start)
 		return false;
 	size_t written = 0;
-	for (uint16_t i = 0; i < end; i++)
+	for (uint16_t i = start; i < end; i++)
 	{
 		if (data[i] < 0x20 || data[i] > 0x7E)
 			return false;

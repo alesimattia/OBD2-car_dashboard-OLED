@@ -5,6 +5,8 @@
     File prodotti in tools\obdb:
       selection.json   segnali selezionati, letto da pid_scan.ps1 e base della tabella del firmware, più i candidati
                        alle prove DID dello script (DID A5 interpretabili non verificati), che il firmware non usa
+      candidates\*.json candidati alle prove DID dagli altri signalset VAG (uno per signalset, così ogni file resta
+                       piccolo per ConvertFrom-Json di Windows PowerShell 5.1), più i BMS VAG riportati sulla MQ-BMS
       selection.txt    elenco incluso/escluso con il motivo e candidati, da rivedere prima di aggiornare il firmware
 
     Uso:
@@ -30,8 +32,47 @@ $SaeRepo = 'OBDb/SAEJ1979'
 $SaeCommit = '06690177d2d5e11dbf82566297128d673b5a03a7'
 $A5Repo = 'OBDb/Audi-A5'
 $A5Commit = 'a8214976f2bffda1b6374f4dca1fb6ce9535a1ce'
+# Altri signalset VAG, solo come fonte di candidati alle prove DID di pid_scan.ps1: stesse centraline (MLBevo e MQB) o
+# stesse famiglie di motori, cambi e BMS. Ultimo commit di signalsets/v3/default.json al 01/12/2026.
+$VagSources = [ordered]@{
+    'Audi-A3'           = '2d2123405b51eb2af7b00d87e42d4d68eb614216'
+    'Audi-A4'           = '8a41fcc89c19e415eb7b849baf3e28f271d6aebf'
+    'Audi-A6'           = 'a4eafb8c5c90adba74b04d1d01ccb1ecfb1422b2'
+    'Audi-A7'           = '0b49ef69996793c4db7529170364dfb13442f352'
+    'Audi-E-Tron'       = 'e72194c9711337612e974103f18c4a8eb86729b2'
+    'Audi-Q2'           = '1e455d37cc54abf1cc387c6722581c766fcf1926'
+    'Audi-Q3'           = 'eab3addd84b24cc1526e23df6b0d2efc3f48ee5f'
+    'Audi-Q5'           = '28564e03c7701235fdb67e9be72ec38f1cd6fdb1'
+    'Audi-Q7'           = 'ef498f0d71333d70d94e7e09249b9291da083947'
+    'Audi-Q8'           = '27f1e3fd4e7207b183bd56823fa10de744620236'
+    'Audi-Q8-E-Tron'    = '6a5caaab0154bae9c9bca711d21cb06115ae1d8f'
+    'Audi-S4'           = 'bcf8b164956b513198174bdffd19faf5759366bc'
+    'Audi-S5'           = '79dc03738d88054bbe7ba98ca2653dfef902d90c'
+    'Audi-SQ5'          = 'b7b6e3eef18b9498889a4043827890afec83cd14'
+    'Audi-TT'           = '50b2ea49e25ace3f47e54a4d021fcecfe07e4eb2'
+    'Cupra-Formentor'   = 'f5eb862158dc0365b6b26c8a761f02a6d6788cf5'
+    'Porsche-Cayenne'   = '70c601588e78a2f405e7f46639dca97bbc862878'
+    'Porsche-Macan'     = '637fb2722c4c89b188e5972994cf8cf2273e516a'
+    'Seat-Leon'         = '5b2ddc5766bdd79fe0a28c43c00cdb1a27b1de14'
+    'Volkswagen-Arteon' = 'dc8ea529728823cc869a14bc4734b2730c647be8'
+    'Volkswagen-Golf'   = '1048db450b4642889e2e78dc8abc2244fc3d0bf8'
+    'Volkswagen-Passat' = '42ca21f229c0b3a14b5ff2b45a8687990512130f'
+    'Volkswagen-Tiguan' = '70a4986af6efa9227bc0c42e02b9bf8731b8fc10'
+    'Volkswagen-Touareg' = '1fc351ea9cfecf5a192579c8396ed58bba521330'
+}
+# BMS VAG che OBDb decodifica e che la scansione riporta sulla MQ-BMS della vettura (batteria Li-ion 12 V del mild
+# hybrid, 17FC00AE): le loro formule sono ipotesi da verificare sul 12 V, una variante per famiglia.
+$MqBmsRequest = '17FC00AE'
+$MqBmsResponse = '17FE00AE'
+$BmsSources = @(
+    @{ Source = 'Audi-Q8'; Header = '7E5' },
+    @{ Source = 'Audi-Q5'; Header = '17FC007B' },
+    @{ Source = 'Audi-E-Tron'; Header = '17FC007B' }
+)
 
 $ObdbDirectory = Join-Path $PSScriptRoot 'obdb'
+$VagDirectory = Join-Path $ObdbDirectory 'vag'
+$CandidatesDirectory = Join-Path $ObdbDirectory 'candidates'
 $SaePath = Join-Path $ObdbDirectory 'SAEJ1979.json'
 $A5Path = Join-Path $ObdbDirectory 'Audi-A5.json'
 $SupportPath = Join-Path $ObdbDirectory ("Audi-A5-support-$ModelYear.yaml")
@@ -56,6 +97,16 @@ $NameCorrections = @{ 'BP_A' = 'Boost pressure A control status'; 'BP_B' = 'Boos
 # risponde in decimi di kelvin come la variante OBDb dal 2023, non in decimi di grado (0x0BA3 = 24.8 °C nella
 # scansione del 22/11/2026, invece di 297.9 °C saturati a 150). La variante corretta ignora filtro anni e dbgfilter.
 $VehicleCorrections = @{ 'A5_ECU_TEMP' = 'A5_ECU_TEMP_KELVIN' }
+# Correzioni di formula verificate sulla vettura, dove OBDb non ha una variante giusta: campi della definizione sostituiti.
+# 0304/0305 (tempi di guida sport e manuale): OBDb li legge ×1 e 0303 (eco) ×0,4, ma sono quote dello stesso tempo totale;
+# con ×0,4 per tutti e tre i byte E4 15 00, identici nei report del 22/11 e del 30/11/2026, danno 91,2 + 8,4 + 0 = 99,6 %
+# invece di 112,2 %. 2AB6 (autonomia): OBDb la legge in miglia; letta in km, 670 km con 43,6 L nel serbatoio e 210 km con
+# 14,4 L danno 6,5 e 6,9 L/100 km, mentre in miglia sarebbero 4,0 e 4,3 L/100 km contro gli 8,26 di vita (OBFCM).
+$FormulaCorrections = @{
+    'A5_DRIVE_TIME_SPORT'  = @{ div = 2.5 }
+    'A5_DRIVE_TIME_MANUAL' = @{ div = 2.5 }
+    'A5_RANGE_V2'          = @{ unit = 'kilometers' }
+}
 $AppliedCorrections = New-Object System.Collections.Generic.List[string]
 $ScalarStatePattern = '\b(status|mode|state)\b'
 # Monitor dei byte C/D di 01/41 definiti da OBDb solo per l'accensione comandata
@@ -93,6 +144,11 @@ function Save-ObdbSources {
     [IO.File]::WriteAllText($A5Path, (Get-RemoteText (Get-RawUrl $A5Repo $A5Commit 'signalsets/v3/default.json')), $Utf8NoBom)
     $supportText = Get-RemoteText (Get-RawUrl $A5Repo $A5Commit "tests/test_cases/$ModelYear/command_support.yaml")
     [IO.File]::WriteAllText($SupportPath, $supportText, $Utf8NoBom)
+    if (-not (Test-Path $VagDirectory)) { New-Item -ItemType Directory -Path $VagDirectory | Out-Null }
+    foreach ($name in $VagSources.Keys) {
+        $text = Get-RemoteText (Get-RawUrl "OBDb/$name" $VagSources[$name] 'signalsets/v3/default.json')
+        [IO.File]::WriteAllText((Join-Path $VagDirectory "$name.json"), $text, $Utf8NoBom)
+    }
 }
 
 # Applica un filtro anni OBDb con la stessa logica del decoder ufficiale (python/can/signals.py): from < to è un
@@ -206,7 +262,7 @@ function ConvertTo-SignalDefinition($Signal) {
     }
 }
 
-# Porta in unità metriche i pochi segnali OBDb in miglia o gradi Fahrenheit, cambiando scala e limiti: la
+# Porta in unità metriche i pochi segnali OBDb in miglia, gradi Fahrenheit, psi o kWh/100 miglia, cambiando scala e limiti: la
 # trasformazione è lineare, quindi clamp e limiti null restano equivalenti. Il min assente vale 0 nell'unità
 # originale e va convertito esplicitamente.
 function Convert-ImperialSignal($Definition) {
@@ -219,6 +275,16 @@ function Convert-ImperialSignal($Definition) {
         $factor = 1 / 1.8
         $offset = -32 / 1.8
         $Definition.unit = 'celsius'
+    }
+    elseif ($Definition.unit -eq 'psi') {
+        $factor = 6.894757
+        $offset = 0.0
+        $Definition.unit = 'kilopascal'
+    }
+    elseif ($Definition.unit -eq 'kilowattHoursPer100Miles') {
+        $factor = 1 / 1.609344
+        $offset = 0.0
+        $Definition.unit = 'kilowattHoursPer100Kilometers'
     }
     else {
         return
@@ -264,6 +330,11 @@ function ConvertTo-SelectedSignals($Command, $Identifier, [string] $Source, [str
         $definition.name = if ($Source -eq 'SAE' -and $NameCorrections.ContainsKey($signal.id)) { $NameCorrections[$signal.id] } else { $signal.name }
         $definition.kind = $verdict.Kind
         $definition.unit = $verdict.Unit
+        if ($Source -eq 'A5' -and $FormulaCorrections.ContainsKey([string]$signal.id)) {
+            $correction = $FormulaCorrections[[string]$signal.id]
+            foreach ($field in $correction.Keys) { $definition[$field] = $correction[$field] }
+            $AppliedCorrections.Add(('{0} 22 {1}: {2} con {3}' -f $Command.hdr, $Identifier.Id, $signal.id, (($correction.Keys | ForEach-Object { '{0} = {1}' -f $_, [string]$correction[$_] }) -join ', ')))
+        }
         $definition.gate = Find-GateSignal $Command $signal
         $definition.sparkOnly = ($Identifier.Service -eq '01' -and @('01', '41') -contains $Identifier.Id -and $SparkMonitorPrefixes -contains $prefix)
         $definition.scaleDependsOn = $null
@@ -355,11 +426,119 @@ function Get-Selection($SignalSet, [string] $Source, $CaptureSupport) {
     return @{ Commands = $commands; Candidates = $kept; Excluded = $excluded }
 }
 
+# Chiave di decodifica di una lista di segnali: i soli campi che cambiano il valore o il testo mostrato, così due
+# signalset con la stessa formula danno una variante sola anche se identificativi e nomi OBDb sono diversi.
+function Get-DecodingKey($Signals) {
+    $parts = foreach ($signal in $Signals) {
+        $map = if ($null -ne $signal.map) { (@($signal.map) | ForEach-Object { '{0}={1}/{2}' -f $_.raw, $_.value, $_.text }) -join ',' } else { '' }
+        (@($signal.bix, $signal.len, $signal.sign, $signal.blsb, $signal.mul, $signal.div, $signal.add, $signal.min, $signal.max,
+                $signal.nullMin, $signal.nullMax, $map, $signal.kind, $signal.unit) | ForEach-Object { [string]$_ }) -join '|'
+    }
+    return $parts -join ';'
+}
+
+# Indirizzi di un comando OBDb come li usano le scansioni. A 11 bit la risposta mancante si ricava come nel firmware
+# (+8 per 7E0-7E7, +6A per le altre coppie VAG); a 29 bit (hdr FC00) la richiesta è priorità + FC00 + destinatario e la
+# risposta priorità + rax, con il destinatario preso dall'ultimo byte di rax quando tst manca.
+function Get-CommandAddress($Command) {
+    $hdr = ([string]$Command.hdr).ToUpperInvariant()
+    $rax = ([string]$Command.rax).ToUpperInvariant()
+    if ($hdr.Length -eq 4) {
+        $priority = if ($Command.pri) { ([string]$Command.pri).ToUpperInvariant() } else { '18' }
+        $target = if ($Command.tst) { ([string]$Command.tst).ToUpperInvariant() } else { $rax.Substring($rax.Length - 2) }
+        return @{ Hdr = $priority + $hdr + $target; Rax = $priority + $rax }
+    }
+    if (-not $rax) {
+        $value = [Convert]::ToInt32($hdr, 16)
+        $rax = if ($value -ge 0x7E0 -and $value -le 0x7E7) { '{0:X3}' -f ($value + 8) } else { '{0:X3}' -f ($value + 0x6A) }
+    }
+    return @{ Hdr = $hdr; Rax = $rax }
+}
+
+# Candidati alle prove DID dagli altri signalset VAG: ogni DID con segnali interpretabili, qualunque sia la verifica OBDb,
+# perchè la decodifica vale per un'altra vettura; i BMS di $BmsSources si riportano sulla MQ-BMS. Restano fuori i DID già
+# selezionati per l'A5 e le varianti con la stessa decodifica di una già presente (A5 o VAG precedente), alla quale si
+# aggiunge solo la fonte. Ritorna i candidati per signalset, nell'ordine di $VagSources.
+function Get-VagCandidates($A5) {
+    $selected = @{}
+    foreach ($command in $A5.Commands) { $selected['{0}/{1}/{2}' -f $command.hdr, $command.rax, $command.id] = $true }
+    $known = @{}
+    foreach ($candidate in $A5.Candidates) {
+        $key = '{0}/{1}/{2}' -f $candidate.hdr, $candidate.rax, $candidate.id
+        if (-not $known.ContainsKey($key)) { $known[$key] = New-Object System.Collections.Generic.List[object] }
+        $known[$key].Add(@{ Decoding = (Get-DecodingKey $candidate.signals); Candidate = $null })
+    }
+    $bySource = [ordered]@{}
+    foreach ($name in $VagSources.Keys) {
+        $path = Join-Path $VagDirectory "$name.json"
+        if (-not (Test-Path $path)) { throw "Manca $($path): eseguire prima con -Download." }
+        $set = [IO.File]::ReadAllText($path) | ConvertFrom-Json
+        $list = New-Object System.Collections.Generic.List[object]
+        foreach ($command in $set.commands) {
+            $identifier = Get-CommandIdentifier $command
+            if ($identifier.Service -ne '22') { continue }
+            $address = Get-CommandAddress $command
+            $verification = "signalset $name"
+            foreach ($bms in $BmsSources) {
+                if ($bms.Source -eq $name -and $bms.Header -eq $address.Hdr) {
+                    $address = @{ Hdr = $MqBmsRequest; Rax = $MqBmsResponse }
+                    $verification = "BMS $name riportato sulla MQ-BMS 12 V"
+                }
+            }
+            $key = '{0}/{1}/{2}' -f $address.Hdr, $address.Rax, $identifier.Id
+            if ($selected.ContainsKey($key)) { continue }
+            $signals = ConvertTo-SelectedSignals $command $identifier 'VAG' $null $null
+            if (@($signals | Where-Object { $_.kind -ne 'gate' }).Count -eq 0) { continue }
+            $decoding = Get-DecodingKey $signals
+            if (-not $known.ContainsKey($key)) { $known[$key] = New-Object System.Collections.Generic.List[object] }
+            $same = $null
+            foreach ($entry in $known[$key]) { if ($entry.Decoding -eq $decoding) { $same = $entry; break } }
+            if ($null -ne $same) {
+                if ($null -ne $same.Candidate -and $same.Candidate.sources -notcontains $name) { $same.Candidate.sources = @($same.Candidate.sources) + $name }
+                continue
+            }
+            $session = if ($command.din) { [string]$command.din } else { $null }
+            $candidate = [ordered]@{
+                source       = $name
+                sources      = @($name)
+                service      = '22'
+                id           = $identifier.Id
+                hdr          = $address.Hdr
+                rax          = $address.Rax
+                fcm1         = [bool]$command.fcm1
+                capture      = $null
+                verification = $verification
+                session      = $session
+                signals      = $signals.ToArray()
+            }
+            $known[$key].Add(@{ Decoding = $decoding; Candidate = $candidate })
+            $list.Add($candidate)
+        }
+        $bySource[$name] = $list
+    }
+    return $bySource
+}
+
+# Scrive i candidati VAG in tools\obdb\candidates, un file per signalset con fonte e licenza, dopo aver tolto quelli di
+# una generazione precedente. Un file per signalset tiene ogni JSON sotto il limite di ConvertFrom-Json di Windows
+# PowerShell 5.1, che un file unico supererebbe.
+function Write-VagCandidates($BySource) {
+    if (-not (Test-Path $CandidatesDirectory)) { New-Item -ItemType Directory -Path $CandidatesDirectory | Out-Null }
+    Get-ChildItem -Path $CandidatesDirectory -Filter '*.json' | Remove-Item
+    foreach ($name in $BySource.Keys) {
+        $list = $BySource[$name]
+        if ($list.Count -eq 0) { continue }
+        $document = [ordered]@{ source = "OBDb/$name@$($VagSources[$name])"; license = 'CC-BY-SA-4.0'; modelYear = $ModelYear; candidates = $list.ToArray() }
+        [IO.File]::WriteAllText((Join-Path $CandidatesDirectory "$name.json"), ($document | ConvertTo-Json -Depth 10 -Compress), $Utf8NoBom)
+    }
+}
+
 # Scrive l'elenco leggibile: riepilogo, validazione sulle catture, casi di confine, inclusi ed esclusi.
-function Write-SelectionText($Sae, $A5) {
+function Write-SelectionText($Sae, $A5, $Vag) {
     $lines = New-Object System.Collections.Generic.List[string]
     $lines.Add("Selezione OBDb dei segnali interpretabili, anno modello $ModelYear")
     $lines.Add("Fonti: $SaeRepo@$($SaeCommit.Substring(0, 7)), $A5Repo@$($A5Commit.Substring(0, 7)); licenza CC-BY-SA-4.0")
+    $lines.Add('Fonti dei soli candidati: ' + (($VagSources.Keys | ForEach-Object { 'OBDb/{0}@{1}' -f $_, $VagSources[$_].Substring(0, 7) }) -join ', '))
     $lines.Add('')
     foreach ($entry in @(@('SAE J1979', $Sae), @('Audi A5', $A5))) {
         $selection = $entry[1]
@@ -381,6 +560,16 @@ function Write-SelectionText($Sae, $A5) {
     $A5.Candidates | Group-Object { '{0}/{1}' -f $_.hdr, $_.rax } | Sort-Object Name | ForEach-Object {
         $group = @($_.Group | Group-Object { $_.id } | ForEach-Object { $_.Group[0] })
         $lines.Add(('    {0}: {1} / {2} / {3} / {4} / {5}' -f $_.Name, $group.Count, @($group | Where-Object { $_.session }).Count, @($group | Where-Object { $_.capture -eq 'risposto' }).Count, @($group | Where-Object { $_.capture -eq 'rifiutato' }).Count, @($group | Where-Object { $_.capture -eq 'assente' }).Count))
+    }
+    $vagAll = @($Vag.Values | ForEach-Object { $_ })
+    $vagDistinct = @($vagAll | Group-Object { '{0}/{1}/{2}' -f $_.hdr, $_.rax, $_.id })
+    $lines.Add('')
+    $lines.Add("Candidati dagli altri signalset VAG (in candidates\, decodifica di un'altra vettura): $($vagDistinct.Count) DID, $($vagAll.Count) varianti")
+    $lines.Add('    per signalset: ' + (($Vag.Keys | ForEach-Object { '{0} {1}' -f $_, $Vag[$_].Count }) -join ', '))
+    $lines.Add('    per centralina (DID / in sessione 03):')
+    $vagAll | Group-Object { '{0}/{1}' -f $_.hdr, $_.rax } | Sort-Object Name | ForEach-Object {
+        $group = @($_.Group | Group-Object { $_.id } | ForEach-Object { $_.Group[0] })
+        $lines.Add(('        {0}: {1} / {2}' -f $_.Name, $group.Count, @($group | Where-Object { $_.session }).Count))
     }
     $lines.Add('')
     $lines.Add('Casi di confine: adimensionali VAG risposti nelle catture')
@@ -450,6 +639,7 @@ $UnitSymbols = @{
     'gramsPerLiter' = 'g/L'; 'minutes' = 'min'; 'millimeters' = 'mm'; 'litersPerHour' = 'L/h'; 'centimeters' = 'cm'
     'millivolts' = 'mV'; 'milligramsPerCubicMeter' = 'mg/m³'; 'liters' = 'L'; 'metersPerSecondSquared' = 'm/s²'
     'milliohms' = 'mΩ'; 'milligramsPerStroke' = 'mg/corsa'; 'radians' = 'rad'; 'meters' = 'm'
+    'watts' = 'W'; 'kiloohms' = 'kΩ'; 'kilowattHoursPer100Kilometers' = 'kWh/100 km'
 }
 # Testi dei booleani per il bit a 0 e a 1: la prima parola dell'unità OBDb è il valore del bit a 0
 $BooleanTexts = @{ 'noyes' = @('no', 'sì'); 'yesno' = @('sì', 'no'); 'offon' = @('spento', 'acceso'); 'onoff' = @('acceso', 'spento') }
@@ -643,13 +833,14 @@ $a5Set = [IO.File]::ReadAllText($A5Path) | ConvertFrom-Json
 $captureSupport = Read-CaptureSupport
 $saeSelection = Get-Selection $saeSet 'SAE' $captureSupport
 $a5Selection = Get-Selection $a5Set 'A5' $captureSupport
+$vagCandidates = Get-VagCandidates $a5Selection
 
 $unitSymbolsForJson = [ordered]@{}
 # La chiave vuota non è un nome di proprietà valido per ConvertFrom-Json di PowerShell 5.1
 foreach ($unitName in ($UnitSymbols.Keys | Where-Object { $_ } | Sort-Object)) { $unitSymbolsForJson[$unitName] = $UnitSymbols[$unitName] }
 $document = [ordered]@{
     modelYear = $ModelYear
-    sources   = [ordered]@{ sae = "$SaeRepo@$SaeCommit"; a5 = "$A5Repo@$A5Commit"; license = 'CC-BY-SA-4.0' }
+    sources   = [ordered]@{ sae = "$SaeRepo@$SaeCommit"; a5 = "$A5Repo@$A5Commit"; vag = @($VagSources.Keys | ForEach-Object { "OBDb/$_@$($VagSources[$_])" }); license = 'CC-BY-SA-4.0' }
     # Simboli delle unità e testi dei booleani del firmware, così pid_scan.ps1 stampa i valori allo stesso modo
     units     = $unitSymbolsForJson
     booleans  = $BooleanTexts
@@ -659,7 +850,8 @@ $document = [ordered]@{
     candidates = $a5Selection.Candidates.ToArray()
 }
 [IO.File]::WriteAllText($SelectionJsonPath, ($document | ConvertTo-Json -Depth 10 -Compress), $Utf8NoBom)
-Write-SelectionText $saeSelection $a5Selection
+Write-VagCandidates $vagCandidates
+Write-SelectionText $saeSelection $a5Selection $vagCandidates
 Write-FirmwareTables $document.commands
 Write-Host "Selezione: $SelectionJsonPath"
 Write-Host "Elenco da rivedere: $SelectionTextPath"

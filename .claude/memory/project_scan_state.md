@@ -1,43 +1,43 @@
 ---
 name: project_scan_state
-description: Report reale in DOCS con firmware allineato, cosa verificare sul prossimo report di pid_scan.ps1 (prova DID batteria Li-ion MHEV, DTC 19 02 contro VCDS, sessione estesa, prove DID, marcia 0xA4, porte posteriori, DID sospetti) e procedura per report futuri
+description: Report reale in DOCS (30/11/2026, motore caldo) con firmware e README allineati, esiti delle verifiche, cosa resta aperto (BATT via -Sampling, DTC ≥0xFF0000 via 19 0A/0F, 11F1, 0xA4 in marcia, porte posteriori) e procedura per report futuri
 metadata:
   type: project
 ---
 
 Fonti del report, con le stesse fasi: firmware (`/scan`, report su Serial) e `tools/pid_scan.ps1` con vLinker FS
-([[reference_vlinker_fs]]), che estrae in più quanto deciso in [[project_scope_obd2]]; report `pid_scan_<data>_<ora>.log`
-accanto allo script.
+([[reference_vlinker_fs]]), che estrae in più quanto in [[project_scope_obd2]]; report `pid_scan_<data>_<ora>.log`
+accanto allo script, da spostare in `DOCS/`.
 
-**Report reale:** `DOCS/pid_scan_20261122_195218.log` (pid_scan.ps1, motore al minimo da fermo, liquido 65 °C, 337 s, nessun
-errore di trasporto), prodotto da una versione dello script precedente al profilo attuale: stampa un profilo senza `0x63`,
-`0x9D`, `0xA4` e `OBD_PHYSICAL_ONLY_ECUS`, e `028D` come 150 °C. Confronto con `DOCS/vcds_autoscan_20261122.log`. Dati della
-vettura in [[project_vehicle]].
+**Report reale:** `DOCS/pid_scan_20261130_173316.log` (motore caldo 87 °C, minimo 803 rpm, da fermo, 361 s, 3482 comandi,
+0 errori di trasporto, 3 OBD + 24 UDS), prodotto dalla versione di pid_scan.ps1 PRECEDENTE alle estrazioni del 01/12/2026
+(VAG, BMS completo, 19 0A/0F, ricerca ripetuta, ident VW, byte extra). Il report del 22/11 è stato cancellato dall'utente;
+resta in git (commit bd0cec1) ed è utile per confronti di byte. Confronto VCDS: `DOCS/vcds_autoscan_20261122.log`.
 
-**Firmware allineato al report (decisioni dell'utente):** profilo di `obd_live.h` con `0x63`, `0x9D`, `0xA4` e
-`OBD_PHYSICAL_ONLY_ECUS = {0x7EC, 0}`, coppia di riferimento `0x63` letta live, nessun modello ([[feedback_read_not_estimate]]),
-`028D` corretto in Kelvin (24.8 °C), riga ODIS `7E4/7EC`, DTC UDS con una sola `19 02 0D`, eco obbligatoria, BATT `N/D`
-([[feedback_dashboard_content]]), F4xx del clima lasciati come sono (scelta dell'utente).
+**Verificato sul report 30/11:** profilo suggerito = `obd_live.h`; CVN = VCDS; 25 test Mode 06 (16 del costruttore);
+DID verificati tutti positivi tranne `11CD`; `1010` intero 201 byte; 19 02 accettato da tutte le 23; numeri DTC = prima
+colonna VCDS; sessione 03 accettata da 18, 5 escluse; `7E4` alias di `713`; 1160 = contatore ECU con offset fisso 538 km.
 
-**Da verificare sul prossimo report (pid_scan.ps1 a motore acceso):**
-- sezione PROVA DID BATTERIA AL LITIO MHEV: se un DID dà una carica plausibile e coerente, proporre all'utente come portarla
-  in BATT (UDS a 29 bit verso `17FC00AE`: sul CAN costa una richiesta, sull'ELM327 ~12 comandi AT, quindi bassa frequenza);
-  senza esito BATT resta `N/D`;
-- DTC UDS da `19 02 AF`: numeri e stati contro l'autoscan VCDS (17 DTC: gateway 6, quadro 6, ESP 2 con stato `0x20`, porta
-  lato guida 1, infotainment 2 con `0x08` e `0x09`); verificare che il decimale coincida con la prima colonna di VCDS
-  (es. 12648705 = `0xC10101`, 473088 = `0x073800`); sulla prossima scansione dal firmware, conteggi della `19 02 0D`
-  uguali a quelli VCDS per confermati, in attesa e falliti ora (l'ESP, con il solo stato `0x20`, deve dare 0);
-- sessione estesa: quali centraline accettano `10 03`, se ci sono riletture in default (sessione sospetta) e se i DID
-  verificati rispondono come in default;
-- prove DID: candidati positivi (attesi soprattutto i `din` di motore e `70E`), tempo delle prove e dei cambi di sessione;
-  `7E4` alias di `713`; CVN contro VCDS (motore `7F90A5B6`, cambio `F0C0F06A`, ESP `B6FF353B`); 24 test Mode 06 sul motore
-  più il MID `B2`; DID `1010` del cambio intero (201 byte);
-- `0xA4` in marcia (da fermo vale 0, mentre il cambio `210F` e il motore `15AA` riportano la 1ª);
-- porte posteriori: VCDS raggiunge BB (J388) e BC (J389), la scansione trova solo `73F/7A9`, che resta muta;
-- DID VAG con valori incoerenti al minimo, marcati ⚠️ in README §8.8 con la lettura che li contraddice (`1340`, `11C8`,
-  `11F1`, `1004`, `10D5`, `1116`, `1160`, `4F00`, `10EA`/`10EB`/`10ED`, `102B`/`102C`, `2142`/`2143`, clima `F405`/`F40C`):
-  l'utente non vuole esclusioni, solo correzioni determinabili ([[feedback_data_must_be_interpretable]]).
+**Corretto/deciso dall'utente (01/12/2026):** `0304`/`0305` ×0,4 e `2AB6` in km (`$FormulaCorrections`); `11F1` NON si
+corregge finchè non c'è una lettura a regime diverso (2× il regime in entrambi i report); BATT resta `N/D`.
 
-**How to apply per un report nuovo:** salvarlo in `DOCS/`, aggiornare README §7.4-7.5 (tabelle centraline OBD e UDS) e §8 (PID e
-DID per Mode con i valori letti, [[reference_obd2_docs]]), e sostituire insieme all'utente il blocco "Profilo vettura" di
-`obd_live.h` con il profilo suggerito.
+**MQ-BMS (12 V):** in sessione 03 `028C`=`1E` (30 % famiglia Q8, 12 % famiglia Q5/e-tron), `1E3C`=13,171 V (Q8,
+coerente), `2A0B`=`70` (12 o 16 °C); NRC 31 per F45B 7448 1E3D 1E3B. Default session non ancora provata sulla vettura.
+
+**Da fare sul prossimo report (nuova versione dello script):**
+- prova MHEV: esito in default dei DID di carica (fattibilità per il firmware), lunghezze delle risposte e righe di
+  coerenza (somma celle `1E40…` vs `1E3C`) per decidere la famiglia; poi `-Sampling` in 2-3 condizioni per vedere la
+  carica cambiare → solo allora proporre BATT;
+- DTC ≥ `0xFF0000` (gateway 16711990/1, quadro 16777018…058): assenti da 19 02 ma non per invecchiamento (stesso reset
+  counter 78 di 131687, presente) → guardare `19 0A`/`19 0F`;
+- prove DID VAG (~1000 richieste) e DID ident VW (F17C F17E F1A1 F1AB F1AD F1F4): valori plausibili da proporre;
+- porte posteriori (BB/BC): consiglio di aprire una porta prima; ricerca ripetuta a fine scansione;
+- `0xA4` in marcia; firmware: conteggi 19 02 0D "in attesa non letti" sulle 21 centraline con maschera senza 0x04.
+
+**⚠️ aperti in README §8.8:** 1004/1014 (~8 °C) vs 0x46/220C (17-19 °C, forse sensore scaldato da fermo), 10D5, 1116
+(`7FFF` saturato), 11C8, 11F1, 1221, 1340, 0805 (flag validità no), 1022, 102B/C, 10EA/EB/ED (`0280`), 2002 (3276 Nm),
+2142/2143, 70D6 (16 bit = 606 rpm?), 2211 (= byte di 220C), 2431 (campo spostato?), 2613 clima fisso, 4F00. L'utente non
+vuole esclusioni, solo correzioni determinabili ([[feedback_data_must_be_interpretable]]).
+
+**How to apply per un report nuovo:** salvarlo in `DOCS/`; aggiornare README §6.2 (esito), §7.4-7.5, §8 (valori, ⚠️, prove),
+§8.9 (DTC vs VCDS); proporre all'utente il profilo suggerito per `obd_live.h`; verificare con i replay ([[reference_build]]).

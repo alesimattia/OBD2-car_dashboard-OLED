@@ -17,8 +17,8 @@ Per "quali PID espone l'A5", "cosa fa un Mode", "come si decodifica o si calcola
    scansione in dettaglio (§12: fasi, ricerca UDS, letture, dati interpretabili §12.4, failsafe, ELM327/STN, report, OBFCM,
    servizi e NRC §12.9), endpoint e schemi JSON (§13), auto-brightness, limiti, licenze e fonti (§16).
 2. **`tools/obdb/`**: copie dei signalset `SAEJ1979.json` e `Audi-A5.json` e del supporto per anno delle catture A5 ai
-   commit fissati in `tools/obdb_select.ps1` (CC-BY-SA-4.0), `selection.txt` con ogni segnale incluso o escluso e il
-   motivo, `selection.json`. Le risposte reali con i valori attesi stanno nei casi di test di `OBDb/Audi-A5`
+   commit fissati in `tools/obdb_select.ps1` (CC-BY-SA-4.0), `vag/` con 24 signalset VAG (`$VagSources`), `selection.txt`
+   con ogni segnale incluso o escluso e il motivo, `selection.json`, `candidates/` (candidati VAG e BMS per signalset). Le risposte reali con i valori attesi stanno nei casi di test di `OBDb/Audi-A5`
    (`tests/test_cases/<anno>`), da scaricare nello scratchpad quando serve verificare un interprete.
 3. **`obd_proto.h`**: lunghezze SAE dei PID Mode 01 (`obdPidDataLen`), tabella UASID del Mode 06 (da python-OBD), decoder.
 4. **`obd_scan.h`**: elenco ODIS delle coppie UDS VAG con i nomi italiani, nomi dei monitor Mode 06, TID, contatori IPT e DID

@@ -1,37 +1,74 @@
 ﻿<#
-    Scansione completa OBD2 e UDS della vettura da PC, tramite un adattatore ELM327 su porta COM (Vgate vLinker FS USB:
-    bridge FTDI, 115200 baud di fabbrica). Esegue le fasi della scansione completa del firmware (obd_scan.h) con le
-    stesse regole failsafe: centraline OBD e UDS, PID e DID con decodifica OBDb, freeze frame, monitor Mode 06, info
-    veicolo, identificazione UDS, DTC e profilo motore suggerito. Non invia mai Mode 04/08 nè i servizi UDS che
-    scrivono, resettano o sbloccano, e non legge il VIN.
+.SYNOPSIS
+    Scansione completa OBD2 e UDS della vettura in sola lettura da PC, con un adattatore ELM327 o STN su porta COM
+    (Vgate vLinker FS USB: bridge FTDI, 115200 baud di fabbrica), oppure campionamento nel tempo della batteria Li-ion
+    del mild hybrid. Aiuto completo: Get-Help .\pid_scan.ps1 -Full
+
+.DESCRIPTION
+    Senza -Sampling esegue le fasi della scansione completa del firmware (obd_scan.h) con le stesse regole failsafe:
+    centraline OBD e UDS, PID e DID con decodifica OBDb, freeze frame, monitor Mode 06, info veicolo, identificazione
+    UDS, DTC e profilo motore suggerito. Non invia mai Mode 04/08 nè i servizi UDS che scrivono, resettano o sbloccano,
+    e non legge il VIN.
 
     Rispetto al firmware estrae di più, per il reverse engineering: risposte, DTC, test e testi senza i limiti dei
     buffer del microcontrollore; sessione estesa 10 03 (chiusa con 10 01) sulle centraline che non sono di sicurezza;
-    prove dei DID OBDb interpretabili ma non verificati, con i byte grezzi; DTC UDS con numero e stato; test Mode 06
-    del costruttore con valore e unità; CVN. La stessa centralina raggiunta da due indirizzi si legge una volta sola.
+    prove dei DID con decodifica OBDb dell'A5 non verificata e degli altri signalset VAG, con i byte grezzi; prova dei
+    DID dei BMS VAG sulla batteria Li-ion; DTC UDS con numero e stato, DTC supportati e memoria mirror; test Mode 06 del
+    costruttore; CVN; identificazione VW; ricerca ripetuta a fine scansione delle centraline rimaste mute. La stessa
+    centralina raggiunta da due indirizzi si legge una volta sola.
 
     Le tabelle si leggono all'avvio dal firmware, così restano allineate: elenco ODIS, DID di identificazione, nomi dei
     TID e contatori IPT da obd_scan.h, scale UASID e lunghezze dei PID da obd_proto.h, PID del profilo da obd_live.h,
-    segnali dalla selezione comune tools\obdb\selection.json, nomi italiani di PID e DTC da pid_descriptions.h e
-    dtc_descriptions.h se presenti.
+    segnali da tools\obdb\selection.json e candidati da tools\obdb\candidates, nomi italiani di PID e DTC da
+    pid_descriptions.h e dtc_descriptions.h se presenti.
 
-    Il report pid_scan_<data>_<ora>.log, con nomi, valori e unità, riepilogo per centralina, profilo suggerito e in
-    coda la traccia TX/RX, si scrive nella cartella dello script anche dopo un errore o un Ctrl+C.
+    Il report pid_scan_<data>_<ora>.log (con -Sampling pid_sampling_<data>_<ora>.log) si scrive nella cartella dello
+    script anche dopo un errore o un Ctrl+C, con in coda la traccia TX/RX e la durata di ogni scambio.
 
-    Uso a motore acceso (il relè della batteria Li-ion si chiude all'avviamento), auto ferma, FORScan e VCDS chiusi:
-      .\pid_scan.ps1 -Port COM5                     porta del vLinker in Gestione dispositivi
-      .\pid_scan.ps1                                se c'è una sola porta COM
-      .\pid_scan.ps1 -Port COM5 -BaudRate 115200    baud fisso invece della ricerca
-      .\pid_scan.ps1 -Port COM5 -Verbose            mostra a console anche il traffico TX/RX
-    Se la policy della macchina blocca gli script locali:
-      powershell -ExecutionPolicy Bypass -File .\pid_scan.ps1 -Port COM5
+    Uso a motore acceso (il relè della batteria Li-ion si chiude all'avviamento), auto ferma, FORScan e VCDS chiusi.
+    Aprire e chiudere una porta posteriore subito prima di lanciare la scansione può svegliare le centraline delle
+    porte, che altrimenti non rispondono.
 
+.PARAMETER Port
+    Porta COM dell'adattatore, per esempio COM5 (si legge in Gestione dispositivi). Senza, lo script usa l'unica porta
+    presente e si ferma se ce n'è più di una.
+
+.PARAMETER BaudRate
+    Baud fisso della porta. Senza, o con 0, prova 115200 (il valore di fabbrica del vLinker FS), poi 38400, 230400 e
+    500000.
+
+.PARAMETER Sampling
+    Secondi di campionamento della batteria. Con 0, il default, esegue la scansione completa (circa 9 minuti). Con un
+    valore positivo non fa la scansione: apre la sessione estesa sulla MQ-BMS (17FC00AE), ne prova una volta i DID BMS
+    e poi, ogni 2 s circa per la durata indicata, legge regime, velocità e tensione dal motore, tensione, corrente,
+    carica e temperatura della batteria AGM dal gateway e i DID BMS che hanno risposto, e scrive una tabella nel tempo.
+
+.EXAMPLE
+    .\pid_scan.ps1 -Port COM5
+    Scansione completa sulla porta COM5.
+
+.EXAMPLE
+    .\pid_scan.ps1 -Port COM5 -BaudRate 115200 -Verbose
+    Baud fisso invece della ricerca; -Verbose mostra a console anche il traffico TX/RX.
+
+.EXAMPLE
+    .\pid_scan.ps1 -Port COM5 -Sampling 120
+    Campionamento della batteria per 120 s: nel frattempo accendere e spegnere carichi (fari, lunotto termico,
+    ventilazione al massimo) o dare qualche colpo di acceleratore, per vedere carica e tensioni cambiare.
+
+.EXAMPLE
+    powershell -ExecutionPolicy Bypass -File .\pid_scan.ps1 -Port COM5
+    Se la policy della macchina blocca gli script locali.
+
+.NOTES
     @Mattia Alesi
 #>
 [CmdletBinding()]
 param(
     [string] $Port,
-    [int] $BaudRate = 0
+    [int] $BaudRate = 0,
+    [ValidateRange(0, 3600)]
+    [int] $Sampling = 0
 )
 
 # Baud provati in ordine quando -BaudRate non è indicato: 115200 è il valore di fabbrica
@@ -60,7 +97,31 @@ $DefaultSessionOnlyRequestIds = @('70C', '712', '713', '715', '753', '7E4')
 $SessionRetryNrcs = @(0x31, 0x7F, 0x22, 0x33)
 
 # Durata delle prove DID oltre cui il report segnala un aggravio di tempo alto
-$CandidateProbeWarningMs = 120000
+$CandidateProbeWarningMs = 360000
+
+# Budget delle prove DID per centralina, solo nello script: con i candidati di tutti i signalset VAG il motore ne ha
+# circa 560, circa 95 s a 0,17 s per richiesta, oltre i 60 s di OBD_SCAN_ECU_BUDGET_MS del firmware
+$CandidateBudgetMs = 300000
+
+# DID di identificazione VW che lo script legge in più del firmware, con il significato pubblico dei nomi di VW_Flash
+# (github.com/bri3d/VW_Flash, lib/constants.py); F1A1 è la versione del set dati che VCDS mostra accanto a F1A0
+$ScriptIdentDids = [ordered]@{
+    0xF17C = 'Identificativo FAZIT'
+    0xF17E = 'Indice di modifica di produzione'
+    0xF1A1 = 'Versione set dati VW'
+    0xF1AB = 'Versioni dei blocchi software VW'
+    0xF1AD = 'Sigla motore'
+    0xF1F4 = 'Identificativo del bootloader'
+}
+
+# Batteria Li-ion 12 V del mild hybrid: centralina MQ-BMS a 29 bit, DID di carica dei BMS VAG chiesti anche nella
+# default session, dove il firmware potrebbe leggerli senza aprire la sessione 03
+$MqBmsRequestId = '17FC00AE'
+$MqBmsResponseId = '17FE00AE'
+$MqBmsChargeDids = @(0x028C, 0xF45B, 0x1E2C, 0x1E2D)
+
+# Intervallo fra due campioni di -Sampling: con il cambio fra 11 e 29 bit un giro di letture dura circa 2 s
+$SamplingIntervalMs = 2000
 
 # Invia un comando all'ELM327 e ne raccoglie le righe fino al prompt '>'; ogni riga 7F xx 78 sposta la scadenza di 5 s
 # entro il tetto del firmware. Senza prompt scarta per 1 s e interrompe l'ELM con uno spazio, che a riposo ignora, così
@@ -103,7 +164,8 @@ function Invoke-ElmCommand($SerialPort, [string] $Command, [int] $TimeoutMs = 30
     }
     $lines = @(ConvertTo-ElmLines $received.ToString())
 
-    $script:TraceLines.Add("TX $Command")
+    # La durata dello scambio resta nella traccia, per vedere dove va il tempo della scansione
+    $script:TraceLines.Add(('TX {0}  ({1} ms)' -f $Command, $stopwatch.ElapsedMilliseconds))
     Write-Verbose "TX $Command"
     foreach ($line in $lines) {
         $script:TraceLines.Add("RX $line")
@@ -271,7 +333,8 @@ function Get-ObdbRawBits([byte[]] $Data, [int] $BitOffset, [int] $BitLength, [bo
 
 # Decodifica un segnale della selezione OBDb da un payload. Valore in double con la formula del decoder ufficiale
 # raw × mul / div + add, clamp fra min (0 se assente) e max quando max > min, poi i limiti null con l'epsilon di
-# Python; per le enumerazioni il testo e il codice della mappa. Ritorna $null se il dato manca o è nullo.
+# Python; per le enumerazioni il testo e il codice della mappa. Unclamped è il valore prima del clamp, che il report
+# mostra quando il clamp lo ha cambiato. Ritorna $null se il dato manca o è nullo.
 function ConvertFrom-ObdbSignal($Signal, [byte[]] $Data) {
     $isEnum = $null -ne $Signal.map
     $raw = Get-ObdbRawBits $Data ([int]$Signal.bix) ([int]$Signal.len) ([bool]$Signal.blsb) $isEnum
@@ -284,6 +347,7 @@ function ConvertFrom-ObdbSignal($Signal, [byte[]] $Data) {
     [double]$number = $raw
     if ($Signal.sign -and ($raw -band ([uint64]1 -shl ([int]$Signal.len - 1)))) { $number -= [math]::Pow(2, [int]$Signal.len) }
     $value = $number * [double]$Signal.mul / [double]$Signal.div + [double]$Signal.add
+    $unclamped = $value
     $min = if ($null -ne $Signal.min) { [double]$Signal.min } else { 0.0 }
     if ($null -ne $Signal.max -and [double]$Signal.max -gt $min) {
         $value = [math]::Max($min, [math]::Min($value, [double]$Signal.max))
@@ -292,7 +356,7 @@ function ConvertFrom-ObdbSignal($Signal, [byte[]] $Data) {
     $pythonEpsilon = 2.220446049250313E-16
     if ($null -ne $Signal.nullMin -and $value -le [double]$Signal.nullMin + $pythonEpsilon) { return $null }
     if ($null -ne $Signal.nullMax -and $value -ge [double]$Signal.nullMax - $pythonEpsilon) { return $null }
-    return @{ Raw = $raw; Value = $value; Text = $null; Code = $null }
+    return @{ Raw = $raw; Value = $value; Unclamped = $unclamped; Text = $null; Code = $null }
 }
 
 # ============================================================
@@ -545,16 +609,28 @@ function Import-ScanTables {
         }
     }
     # Candidati alle prove DID raggruppati per coppia di ID e DID: una richiesta sola, decodificata con ogni variante.
-    # Il gruppo richiede la sessione estesa solo se tutte le varianti la richiedono.
+    # Vengono dall'A5 (selection.json) e dagli altri signalset VAG (candidates\, un file per signalset). Il gruppo
+    # richiede la sessione estesa solo se tutte le varianti la richiedono; quelli della MQ-BMS sono la prova MHEV.
     $candidateGroups = New-Object System.Collections.Generic.List[object]
     $groupByKey = @{}
-    if ($null -ne $selection.PSObject.Properties['candidates']) {
-        foreach ($candidate in $selection.candidates) {
+    $candidateLists = New-Object System.Collections.Generic.List[object]
+    if ($null -ne $selection.PSObject.Properties['candidates']) { $candidateLists.Add(@($selection.candidates)) }
+    $candidatesDirectory = Join-Path $script:PidScanToolsDirectory 'obdb\candidates'
+    if (Test-Path -LiteralPath $candidatesDirectory) {
+        foreach ($file in (Get-ChildItem -LiteralPath $candidatesDirectory -Filter '*.json' | Sort-Object Name)) {
+            $document = [IO.File]::ReadAllText($file.FullName, [Text.Encoding]::UTF8) | ConvertFrom-Json
+            $candidateLists.Add(@($document.candidates))
+        }
+    }
+    foreach ($list in $candidateLists) {
+        foreach ($candidate in $list) {
             $entry = ConvertTo-ScanCommand $candidate
             $entry.IsCandidate = $true
             $entry.Verification = [string]$candidate.verification
             $entry.Session = if ($candidate.session) { [string]$candidate.session } else { $null }
             $entry.Capture = [string]$candidate.capture
+            $entry.Source = [string]$candidate.source
+            $entry.Sources = if ($null -ne $candidate.PSObject.Properties['sources']) { @($candidate.sources | ForEach-Object { [string]$_ }) } else { @('Audi-A5') }
             $key = '{0}/{1}/{2:X4}' -f $entry.Header, $entry.Response, $entry.IdValue
             if (-not $groupByKey.ContainsKey($key)) {
                 $group = @{ Header = $entry.Header; Response = $entry.Response; IdValue = $entry.IdValue; Session = $entry.Session; PayloadBytes = 0; Variants = (New-Object System.Collections.Generic.List[object]) }
@@ -565,6 +641,13 @@ function Import-ScanTables {
             $group.Variants.Add($entry)
             if (-not $entry.Session) { $group.Session = $null }
             $group.PayloadBytes = [math]::Max($group.PayloadBytes, $entry.PayloadBytes)
+        }
+    }
+    # DID di identificazione: quelli del firmware più quelli VW che legge solo lo script
+    foreach ($did in $script:ScriptIdentDids.Keys) {
+        if (-not $identDids.Contains($did)) {
+            $identDids.Add($did)
+            $identNames.Add($script:ScriptIdentDids[$did])
         }
     }
 
@@ -631,6 +714,7 @@ function Initialize-ElmState($SerialPort) {
         ExtendedProtocol     = $false
         ReceiveMode          = 'OBD11'
         CurrentHeader        = $null
+        CurrentPriority      = $null
         Timing               = 'ATAT0'
         TimingAvailable      = $true
         FlowControlHeader    = $null
@@ -660,13 +744,24 @@ function Get-ScanMilliseconds {
     return $script:ScanState.Clock.ElapsedMilliseconds
 }
 
-# Formatta un numero come obdPrintNumber(): al più 3 decimali senza zeri finali, interi sopra il miliardo, sempre con
-# il punto decimale qualunque sia la lingua di Windows.
-function Format-ScanNumber([double] $Value) {
+# Formatta un numero come obdPrintNumber(): al più 3 decimali (o quelli indicati) senza zeri finali, interi sopra il
+# miliardo, sempre con il punto decimale qualunque sia la lingua di Windows. Un valore che arrotondato vale zero si
+# scrive 0, senza il segno meno che PowerShell 7 mostrerebbe per lo zero negativo.
+function Format-ScanNumber([double] $Value, [int] $Decimals = 3) {
     $culture = [Globalization.CultureInfo]::InvariantCulture
     if ([math]::Abs($Value) -ge 1e9) { return [math]::Round($Value, [MidpointRounding]::AwayFromZero).ToString('0', $culture) }
-    $text = [math]::Round($Value, 3, [MidpointRounding]::AwayFromZero).ToString('0.000', $culture).TrimEnd('0')
+    $rounded = [math]::Round($Value, $Decimals, [MidpointRounding]::AwayFromZero)
+    if ($rounded -eq 0) { return '0' }
+    $text = $rounded.ToString('0.' + ('0' * $Decimals), $culture).TrimEnd('0')
     return $text.TrimEnd('.')
+}
+
+# Decimali con cui mostrare un segnale OBDb: quelli della sua risoluzione mul/div, almeno 3 come il firmware e al più 6,
+# così lambda, sonde e tempi di iniezione non perdono le cifre che la centralina trasmette.
+function Get-SignalDecimals($Signal) {
+    $resolution = [math]::Abs([double]$Signal.mul / [double]$Signal.div)
+    if ($resolution -le 0) { return 3 }
+    return [int][math]::Min(6, [math]::Max(3, [math]::Ceiling(-[math]::Log10($resolution))))
 }
 
 # Scrive un DTC SAE nella forma P0301 come decodeDTC() di dtc_descriptions.h.
@@ -813,11 +908,11 @@ function Get-UdsDtcCount([byte[]] $Message) {
     return ([int]$Message[4] -shl 8) -bor $Message[5]
 }
 
-# Separa una risposta positiva 59 02 [59 02 maschera disponibile, n × (DTC a 3 byte, stato)] nei suoi DTC. Il numero
-# a 3 byte è quello del costruttore (formato ISO 14229-1), lo stesso che VCDS mostra in decimale; $null se non è una
-# lista ben formata.
-function Get-UdsDtcList([byte[]] $Message) {
-    if ($Message.Length -lt 3 -or $Message[0] -ne 0x59 -or $Message[1] -ne 0x02 -or ($Message.Length - 3) % 4 -ne 0) { return $null }
+# Separa una risposta positiva 59 02 [59 02 maschera disponibile, n × (DTC a 3 byte, stato)] nei suoi DTC; le risposte
+# 59 0A (DTC supportati) e 59 0F (memoria mirror) hanno lo stesso formato. Il numero a 3 byte è quello del costruttore
+# (formato ISO 14229-1), lo stesso che VCDS mostra in decimale; $null se non è una lista ben formata.
+function Get-UdsDtcList([byte[]] $Message, [int] $SubFunction = 0x02) {
+    if ($Message.Length -lt 3 -or $Message[0] -ne 0x59 -or $Message[1] -ne $SubFunction -or ($Message.Length - 3) % 4 -ne 0) { return $null }
     $entries = New-Object System.Collections.Generic.List[object]
     for ($position = 3; $position + 4 -le $Message.Length; $position += 4) {
         $code = ([int]$Message[$position] -shl 16) -bor ([int]$Message[$position + 1] -shl 8) -bor $Message[$position + 2]
@@ -838,14 +933,17 @@ function Format-UdsDtcStatus([int] $Status) {
     return $set -join ', '
 }
 
-# Copia un contenuto come testo se è stampabile, con il riempimento finale di zeri, spazi o FF tolto, come
-# obdCopyPrintableText(); un contenuto binario ritorna $null e non si mostra. MaxChars è la capienza del buffer del firmware.
+# Copia un contenuto come testo se è stampabile, con il riempimento finale di zeri, spazi o FF e gli spazi iniziali tolti
+# (F1AA del motore è " evo4"), come obdCopyPrintableText(); un contenuto binario ritorna $null e non si mostra. MaxChars
+# è la capienza del buffer del firmware.
 function ConvertFrom-PrintableText([byte[]] $Data, [int] $MaxChars) {
     $end = $Data.Length
     while ($end -gt 0 -and ($Data[$end - 1] -eq 0x00 -or $Data[$end - 1] -eq 0x20 -or $Data[$end - 1] -eq 0xFF)) { $end-- }
-    if ($end -eq 0) { return $null }
+    $start = 0
+    while ($start -lt $end -and $Data[$start] -eq 0x20) { $start++ }
+    if ($end -eq $start) { return $null }
     $builder = New-Object System.Text.StringBuilder
-    for ($i = 0; $i -lt $end; $i++) {
+    for ($i = $start; $i -lt $end; $i++) {
         if ($Data[$i] -lt 0x20 -or $Data[$i] -gt 0x7E) { return $null }
         if ($builder.Length -lt $MaxChars) { [void]$builder.Append([char]$Data[$i]) }
     }
@@ -1092,6 +1190,7 @@ function Set-ElmReceiveMode([string] $Mode) {
         }
         $elm.ExtendedProtocol = $extended
         $elm.CurrentHeader = $null
+        $elm.CurrentPriority = $null
         $elm.FlowControlHeader = $null
     }
     $uds = $Mode -eq 'UDS11' -or $Mode -eq 'UDS29'
@@ -1112,13 +1211,18 @@ function Set-ElmReceiveMode([string] $Mode) {
 }
 
 # Imposta l'header delle richieste solo se diverso dal corrente, come elmSetHeader(): a 11 bit ATSH con 3 cifre, a 29
-# bit ATCP con i 5 bit di priorità e ATSH con i 24 bit bassi (17FC007B diventa ATCP17 e ATSHFC007B).
+# bit ATCP con i 5 bit di priorità e ATSH con i 24 bit bassi (17FC007B diventa ATCP17 e ATSHFC007B). ATCP si invia
+# solo quando la priorità cambia: l'ELM327 la conserva finchè AT D, AT WS o AT Z non la riportano a 18 (datasheet
+# ELM327, AT CP), e lo stato si azzera a ogni cambio di protocollo per prudenza.
 function Set-ElmHeader([string] $RequestId) {
     $elm = $script:ElmState
     if ($RequestId -eq $elm.CurrentHeader) { return $true }
     if ($RequestId.Length -eq 8) {
         $priority = [Convert]::ToInt32($RequestId.Substring(0, 2), 16) -band 0x1F
-        if (-not (Invoke-ElmCommandOk ('ATCP{0:X2}' -f $priority))) { return $false }
+        if ($priority -ne $elm.CurrentPriority) {
+            if (-not (Invoke-ElmCommandOk ('ATCP{0:X2}' -f $priority))) { return $false }
+            $elm.CurrentPriority = $priority
+        }
         $command = 'ATSH' + $RequestId.Substring(2)
     }
     else {
@@ -1172,14 +1276,14 @@ function Register-StnFlowControlPair([string] $RequestId, [string] $ResponseId) 
 }
 
 # Ultima difesa contro i servizi vietati: passano solo le richieste di lettura della scansione (OBD 01 02 03 06 07 09 0A,
-# UDS 22, 19 01, 19 02 e 3E 00), il cambio fra sessione predefinita ed estesa (10 01 e 10 03, mai la 02 di
-# programmazione nè altre) e mai il VIN (09 02 e 22 F190), qualunque sia il chiamante.
+# UDS 22, 19 01, 19 02, 19 0A, 19 0F e 3E 00), il cambio fra sessione predefinita ed estesa (10 01 e 10 03, mai la 02
+# di programmazione nè altre) e mai il VIN (09 02 e 22 F190), qualunque sia il chiamante.
 function Assert-ReadOnlyRequest([byte[]] $Request) {
     $service = [int]$Request[0]
     $allowed = @(0x01, 0x02, 0x03, 0x06, 0x07, 0x09, 0x0A, 0x10, 0x19, 0x22, 0x3E)
     $blocked = $allowed -notcontains $service
     if ($service -eq 0x10 -and ($Request.Length -ne 2 -or @(0x01, 0x03) -notcontains $Request[1])) { $blocked = $true }
-    if ($service -eq 0x19 -and ($Request.Length -lt 2 -or @(0x01, 0x02) -notcontains $Request[1])) { $blocked = $true }
+    if ($service -eq 0x19 -and ($Request.Length -lt 2 -or @(0x01, 0x02, 0x0A, 0x0F) -notcontains $Request[1])) { $blocked = $true }
     if ($service -eq 0x3E -and ($Request.Length -lt 2 -or $Request[1] -ne 0x00)) { $blocked = $true }
     if ($service -eq 0x09 -and $Request.Length -ge 2 -and $Request[1] -eq 0x02) { $blocked = $true }
     for ($i = 1; $service -eq 0x22 -and $i + 1 -lt $Request.Length; $i += 2) {
@@ -1249,7 +1353,9 @@ function Invoke-ObdTransact([string] $RequestId, [byte[]] $Request, [string] $Wa
         return 0
     }
     Set-ElmTiming $functional
-    if ($uds) { $null = Set-ElmFlowControl $RequestId $WaitForId }
+    # L'header del flow control serve solo alle risposte su più frame (datasheet ELM327, AT FC SM 1: si usa al First
+    # Frame); 3E 00 riceve sempre un single frame, quindi nella ricerca non costa un ATFCSH per indirizzo
+    if ($uds -and $Request[0] -ne 0x3E) { $null = Set-ElmFlowControl $RequestId $WaitForId }
 
     $command = -join ($Request | ForEach-Object { '{0:X2}' -f $_ })
     $pendingWithoutAnswer = Invoke-ElmExchange $command $RequestId $Mode
@@ -1309,6 +1415,7 @@ function Initialize-ElmAdapter($SerialPort) {
     $elm.Protocol29 = if ($protocolNumber -eq '8') { '9' } else { '7' }
     if (-not (Invoke-ElmCommandOk ('ATSP' + $elm.Protocol11))) { throw "L'adattatore non accetta ATSP$($elm.Protocol11)." }
     $elm.CurrentHeader = $null
+    $elm.CurrentPriority = $null
     $elm.PhysicalAvailable = Invoke-ElmCommandOk 'ATSH7E0'
     if ($elm.PhysicalAvailable) { $elm.CurrentHeader = '7E0' }
     else { Add-ReportLine 'ELM327: ATSH non supportato, solo richieste funzionali' }
@@ -1417,9 +1524,11 @@ function Send-ScanUdsRequest($Ecu, [byte[]] $Request) {
     if ($Request[0] -eq 0x22) { $serviceFlag = 'Skip22' }
     elseif ($Request[0] -eq 0x19) { $serviceFlag = 'Skip19' }
     if ($Ecu.Mute -or $Ecu.Budget -or ($null -ne $serviceFlag -and $Ecu[$serviceFlag])) { return $skipped }
-    if ((Get-ScanMilliseconds) - $Ecu.StartedMs -gt $tables.Constants['OBD_SCAN_ECU_BUDGET_MS']) {
+    # Il budget è quello del firmware, salvo durante le prove DID, che hanno il proprio ($CandidateBudgetMs)
+    $budgetMs = if ($Ecu.BudgetMs -gt 0) { $Ecu.BudgetMs } else { $tables.Constants['OBD_SCAN_ECU_BUDGET_MS'] }
+    if ((Get-ScanMilliseconds) - $Ecu.StartedMs -gt $budgetMs) {
         $Ecu.Budget = $true
-        Add-ReportLine ((Get-UdsTag $Ecu) + ('budget di {0} s esaurito, letture restanti saltate' -f ($tables.Constants['OBD_SCAN_ECU_BUDGET_MS'] / 1000)))
+        Add-ReportLine ((Get-UdsTag $Ecu) + ('budget di {0} s esaurito, letture restanti saltate' -f ($budgetMs / 1000)))
         return $skipped
     }
     $mode = if ($Ecu.Extended) { 'UDS29' } else { 'UDS11' }
@@ -1505,9 +1614,13 @@ function Write-CommandSignals($Command, [byte[]] $Payload, [string] $Prefix) {
                 $text = 'nessun valore'
             }
             else {
-                $text = Format-ScanNumber $result.Value
+                $decimals = Get-SignalDecimals $signal
+                $text = Format-ScanNumber $result.Value $decimals
                 $symbol = $tables.Units[[string]$signal.unit]
                 if ($symbol) { $text += ' ' + $symbol }
+                # Il clamp del decoder OBDb porta ai limiti della scala i valori fuori scala, che spesso sono valori di
+                # sostituzione (7FFF, FFFF): il report dice che il valore è saturato e quanto darebbe la formula
+                if ($result.Unclamped -ne $result.Value) { $text += ' (saturato al limite OBDb: la formula dà ' + (Format-ScanNumber $result.Unclamped $decimals) + ')' }
                 # Il PID SAE 63 è la coppia di riferimento del motore, che il profilo suggerito confronta con quella di targa
                 if ($Command.IsSae -and $Command.IdValue -eq 0x63) { $script:ScanState.ReferenceTorqueNm = $result.Value }
             }
@@ -1564,7 +1677,8 @@ function Write-Mode06Tests([byte[]] $Message, [string] $Prefix) {
 }
 
 # Scrive una InfoType Mode 09 interpretabile come obdPrintInfoType(): ID calibrazione come testo, CVN in esadecimale
-# (solo nello script), contatori IPT con il nome SAE, OBFCM solo se plausibile. Data è la risposta dopo 49 e InfoType.
+# (solo nello script), contatori IPT con il nome SAE, OBFCM solo se plausibile; la 16, solo nello script, in byte
+# grezzi. Data è la risposta dopo 49 e InfoType.
 function Write-InfoType([int] $InfoType, [byte[]] $Data, [string] $Prefix) {
     $tables = $script:ScanTables
     if ($InfoType -eq 0x04 -and $Data.Length -ge 1) {
@@ -1591,6 +1705,9 @@ function Write-InfoType([int] $InfoType, [byte[]] $Data, [string] $Prefix) {
             $nameIndex++
         }
         Add-ReportLine $line
+    }
+    elseif ($InfoType -eq 0x16) {
+        Add-ReportLine ($Prefix + 'InfoType 16 (definizione non pubblica, SAE J1979-DA), byte: ' + (($Data | ForEach-Object { '{0:X2}' -f $_ }) -join ' '))
     }
     elseif ($InfoType -eq 0x17) {
         [byte[]]$message = @(0x49, 0x17) + $Data
@@ -1670,6 +1787,7 @@ function Write-IncompleteReply($Ecu, [int] $Did) {
 function Invoke-ScanPhase([string] $Name, [scriptblock] $Body) {
     $script:ScanState.TransportErrors = 0
     Write-Host "-- Fase: $Name" -ForegroundColor Cyan
+    $script:TraceLines.Add(('-- Fase: {0} a {1} s' -f $Name, (Format-ScanNumber ([math]::Round((Get-ScanMilliseconds) / 1000.0, 1)))))
     try {
         $null = & $Body
     }
@@ -1889,11 +2007,12 @@ function Invoke-PhaseMode06 {
     }
 }
 
-# Fase 8: InfoType Mode 09 interpretabili (04, 06 solo nello script, 08, 0A, 0B, 17) dichiarate da ogni centralina;
-# mai la 02 del VIN.
+# Fase 8: InfoType Mode 09 interpretabili (04, 06 solo nello script, 08, 0A, 0B, 17) dichiarate da ogni centralina, più
+# la 16, che il motore dichiara ma ha una definizione non pubblica (annesso SAE J1979-DA): solo nello script e in byte
+# grezzi. Mai la 02 del VIN.
 function Invoke-PhaseMode09 {
     foreach ($ecu in $script:ScanState.ObdEcus) {
-        foreach ($infoType in @(0x04, 0x06, 0x08, 0x0A, 0x0B, 0x17)) {
+        foreach ($infoType in @(0x04, 0x06, 0x08, 0x0A, 0x0B, 0x16, 0x17)) {
             if (-not (Test-BitmapId $ecu.Mode09 $infoType)) { continue }
             $reply = Send-ScanObdRequest $ecu ([byte[]]@(0x09, $infoType))
             if ($reply.Result -ne 'Positive' -or $reply.Message.Length -lt 3 -or $reply.Message[1] -ne $infoType) { continue }
@@ -1988,10 +2107,20 @@ function Add-UdsEcu([string] $RequestId, [string] $ResponseId) {
         RetryOutcome      = $null
         CandidateRequests = 0
         CandidatePositive = 0
+        CandidateShort    = 0
         CandidateNrc      = @{}
         CandidateOther    = 0
         CandidateSkipped  = 0
         CandidateMs       = 0
+        BudgetMs          = 0
+        F4Requested       = (New-Object 'System.Collections.Generic.HashSet[int]')
+        MhevDefault       = @{}
+        DtcListedCodes    = (New-Object 'System.Collections.Generic.HashSet[int]')
+        DtcSupported      = $null
+        DtcMirror         = $null
+        DtcExtraNrc       = @{}
+        Read              = $false
+        FoundLate         = $false
     }
     $scan.UdsEcus.Add($ecu)
     return $ecu
@@ -2294,6 +2423,8 @@ function Read-UdsStandardPids($Ecu) {
         $dataLength = $tables.PidDataLength[$parameterId]
         if ((Test-SingleFrameOnly) -and ($dataLength -eq 0 -or $dataLength -gt 4)) { continue }
         $reply = Send-ScanUdsRequest $Ecu ([byte[]]@(0x22, 0xF4, $parameterId))
+        # Le prove DID non richiedono di nuovo un F4xx già chiesto qui
+        $null = $Ecu.F4Requested.Add(0xF400 -bor $parameterId)
         Register-SessionRetry $Ecu $reply @{ Kind = 'StdPid'; Did = (0xF400 -bor $parameterId); Expected = $false }
         Write-UdsStdPidReply $Ecu $parameterId $reply
     }
@@ -2349,11 +2480,18 @@ function Read-UdsObdbDids($Ecu) {
     }
 }
 
-# Scrive la risposta a un DID VAG della selezione: i valori decodificati, oppure la nota di risposta incompleta.
+# Scrive la risposta a un DID VAG della selezione: i valori decodificati, oppure la nota di risposta incompleta. I byte
+# che la centralina manda oltre quelli della decodifica OBDb si scrivono in esadecimale: solo nello script, perchè
+# possono contenere dati che la decodifica pubblica non copre (70D6 risponde 02 5E e OBDb legge solo 02).
 function Write-UdsObdbReply($Ecu, $Command, $Reply) {
     if ($Reply.Result -eq 'Positive' -and $Reply.Message.Length -ge 3) {
         $prefix = '  [{0}] DID {1:X4} ' -f (Get-UdsDisplayName $Ecu), $Command.IdValue
-        if ((Write-CommandSignals $Command (Get-ByteSlice $Reply.Message 3) $prefix) -gt 0) { $Ecu.VagDids++ }
+        $payload = Get-ByteSlice $Reply.Message 3
+        if ((Write-CommandSignals $Command $payload $prefix) -gt 0) { $Ecu.VagDids++ }
+        if ($payload.Length -gt $Command.PayloadBytes) {
+            $extra = Get-ByteSlice $payload $Command.PayloadBytes
+            Add-ReportLine ($prefix + ('byte oltre la decodifica OBDb ({0} su {1}): {2}' -f $extra.Length, $payload.Length, (($extra | ForEach-Object { '{0:X2}' -f $_ }) -join ' ')))
+        }
     }
     elseif ($Reply.Result -eq 'Incomplete') {
         Write-IncompleteReply $Ecu $Command.IdValue
@@ -2377,6 +2515,7 @@ function Read-UdsDtcCounts($Ecu) {
                 $Ecu[$field[0]] = @($list.Entries | Where-Object { ($_.Status -band $field[1]) -ne 0 }).Count
             }
             foreach ($entry in $list.Entries) {
+                $null = $Ecu.DtcListedCodes.Add($entry.Code)
                 Add-ReportLine ((Get-UdsTag $Ecu) + ('DTC {0} (0x{0:X6}), stato 0x{1:X2}: {2}' -f $entry.Code, $entry.Status, (Format-UdsDtcStatus $entry.Status)))
             }
             return
@@ -2396,96 +2535,283 @@ function Read-UdsDtcCounts($Ecu) {
     }
 }
 
-# Prova dei DID candidati per la carica della batteria al litio del mild hybrid sulla centralina MQ-BMS
-# (17FC00AE/17FE00AE). Non esiste una decodifica pubblica, quindi si leggono alcuni DID delle batterie VAG a 48 V di
-# OBDb Audi-Q8: carica 028C e F45B, stato 7448, corrente 1E3D, tensioni di cella 1E3B e 1E3C, temperatura 2A0B, nella
-# sessione estesa se la centralina l'ha accettata. Se ne scrivono i byte grezzi in una sezione separata: è
-# un'eccezione alla regola "niente byte grezzi", approvata per trovare il DID. Va eseguita a motore acceso, perchè il
-# relè della batteria si chiude all'avviamento.
-function Read-MhevBatteryProbe($Ecu) {
-    $candidates = @(0x028C, 0xF45B, 0x7448, 0x1E3D, 0x1E3B, 0x1E3C, 0x2A0B)
-    Add-ReportLine '=== PROVA DID BATTERIA AL LITIO MHEV (decodifica non verificata, byte grezzi) ==='
-    foreach ($did in $candidates) {
-        $reply = Send-ScanUdsRequest $Ecu ([byte[]]@(0x22, ($did -shr 8), ($did -band 0xFF)))
-        $outcome = switch ($reply.Result) {
-            'Positive' { ($reply.Message | ForEach-Object { '{0:X2}' -f $_ }) -join ' ' }
-            'Negative' { 'NRC {0:X2}' -f $reply.Nrc }
-            'Incomplete' { "risposta non completata dall'adattatore" }
-            'Transport' { 'errore di trasporto' }
-            default { 'nessuna risposta, o lettura saltata per le regole failsafe' }
+# Solo nello script, dopo 19 02: 19 0A (tutti i DTC supportati con il loro stato) e 19 0F (memoria mirror, maschera
+# AF). Servono a cercare i DTC che VCDS mostra e 19 02 non restituisce, come quelli con numero da 0xFF0000 in su sul
+# gateway e sul quadro. Della 19 0A si scrivono il numero dei DTC supportati e solo quelli con un bit di guasto della
+# maschera AF non già elencati da 19 02; della 19 0F ogni DTC. Un rifiuto resta solo nel riepilogo.
+function Read-UdsDtcExtras($Ecu) {
+    foreach ($request in @(@(0x19, 0x0A), @(0x19, 0x0F, 0xAF))) {
+        $subFunction = $request[1]
+        $reply = Send-ScanUdsRequest $Ecu ([byte[]]$request)
+        if ($reply.Result -eq 'Negative') {
+            $Ecu.DtcExtraNrc['{0:X2}' -f $subFunction] = '{0:X2}' -f $reply.Nrc
+            continue
         }
-        Add-ReportLine ('  DID {0:X4}: {1}' -f $did, $outcome)
+        if ($reply.Result -eq 'Incomplete') { Add-ReportLine ((Get-UdsTag $Ecu) + ("19 {0:X2}: elenco non completato dall'adattatore" -f $subFunction)) }
+        if ($reply.Result -ne 'Positive') { continue }
+        $list = Get-UdsDtcList $reply.Message $subFunction
+        if ($null -eq $list) { continue }
+        if ($subFunction -eq 0x0A) {
+            $Ecu.DtcSupported = $list.Entries.Count
+            $high = @($list.Entries | Where-Object { $_.Code -ge 0xFF0000 }).Count
+            $faulty = @($list.Entries | Where-Object { ($_.Status -band 0xAF) -ne 0 -and -not $Ecu.DtcListedCodes.Contains($_.Code) })
+            Add-ReportLine ((Get-UdsTag $Ecu) + ('DTC supportati (19 0A): {0}, di cui {1} con numero da 0xFF0000 in su; con un bit di guasto e non elencati da 19 02: {2}' -f $list.Entries.Count, $high, $faulty.Count))
+            foreach ($entry in $faulty) {
+                Add-ReportLine ((Get-UdsTag $Ecu) + ('DTC {0} (0x{0:X6}) da 19 0A, stato 0x{1:X2}: {2}' -f $entry.Code, $entry.Status, (Format-UdsDtcStatus $entry.Status)))
+            }
+        }
+        else {
+            $Ecu.DtcMirror = $list.Entries.Count
+            foreach ($entry in $list.Entries) {
+                Add-ReportLine ((Get-UdsTag $Ecu) + ('DTC {0} (0x{0:X6}) in memoria mirror (19 0F), stato 0x{1:X2}: {2}' -f $entry.Code, $entry.Status, (Format-UdsDtcStatus $entry.Status)))
+            }
+        }
     }
+}
+
+# Gruppi di candidati della MQ-BMS (BMS VAG riportati sulla batteria Li-ion del mild hybrid), letti dalla prova MHEV
+# invece che dalle prove DID generiche.
+function Get-MhevCandidateGroups {
+    return @($script:ScanTables.CandidateGroups | Where-Object { $_.Header -eq $script:MqBmsRequestId -and $_.Response -eq $script:MqBmsResponseId })
+}
+
+# Esito di una richiesta della prova MHEV in una riga: byte della risposta positiva, NRC, o il motivo del silenzio.
+function Format-ProbeOutcome($Reply) {
+    switch ($Reply.Result) {
+        'Positive' { return 'positiva, ' + (($Reply.Message | ForEach-Object { '{0:X2}' -f $_ }) -join ' ') }
+        'Negative' { return 'NRC {0:X2}' -f $Reply.Nrc }
+        'Incomplete' { return "risposta non completata dall'adattatore" }
+        'Transport' { return 'errore di trasporto' }
+    }
+    return 'nessuna risposta, o lettura saltata per le regole failsafe'
+}
+
+# Prima passata della prova MHEV, nella default session e prima di 10 03: i DID di carica dei BMS VAG, per sapere se
+# il firmware, che non apre mai la sessione 03, potrebbe leggerli. Li invia Send-ScanRequest, sempre attraverso
+# Assert-ReadOnlyRequest ma senza le regole di Send-ScanUdsRequest, così un NRC 7F in default non esclude il servizio 22
+# dalle letture in sessione 03. È una delle due eccezioni alla regola "una lettura per dato", limitata a questi DID.
+function Read-MhevDefaultSession($Ecu) {
+    if ($Ecu.Mute -or $Ecu.MhevDefault.Count -gt 0) { return }
+    foreach ($did in $script:MqBmsChargeDids) {
+        $Ecu.MhevDefault[$did] = Send-ScanRequest $Ecu.RequestId $Ecu.ResponseId 'UDS29' ([byte[]]@(0x22, ($did -shr 8), ($did -band 0xFF)))
+    }
+}
+
+# Valori numerici decodificati da una risposta con le varianti applicabili di un gruppo, per le righe di coerenza della
+# prova MHEV: fonte, nome, valore e unità di ogni segnale.
+function Get-CandidateValues($Group, [byte[]] $Payload) {
+    $values = New-Object System.Collections.Generic.List[object]
+    foreach ($variant in $Group.Variants) {
+        if ($Payload.Length -lt $variant.PayloadBytes) { continue }
+        foreach ($signal in $variant.Signals) {
+            if ($signal.kind -ne 'value') { continue }
+            $result = ConvertFrom-ObdbSignal $signal $Payload
+            if ($null -eq $result) { continue }
+            $values.Add(@{ Sources = ($variant.Sources -join ', '); Name = [string]$signal.name; Value = [double]$result.Value; Unit = [string]$signal.unit; Decimals = (Get-SignalDecimals $signal) })
+        }
+    }
+    return , $values
+}
+
+# Prova MHEV sulla MQ-BMS (17FC00AE/17FE00AE): i DID dei BMS VAG che OBDb decodifica (Audi-Q8 a 48 V, Audi-Q5 ed
+# e-tron ibride), riportati sulla batteria Li-ion 12 V del mild hybrid come ipotesi, una variante per famiglia. Per i DID
+# di carica la riga dell'esito nella default session; per ogni DID positivo valori di ogni famiglia applicabile e byte;
+# in coda le righe di coerenza che indicano quale famiglia vale sulla vettura (somma delle celle contro la tensione
+# del pacco, carica contro quella delle celle). È un'eccezione approvata alla regola "niente byte grezzi"; va
+# eseguita a motore acceso, perchè il relè della batteria si chiude all'avviamento.
+function Read-MhevBatteryProbe($Ecu) {
+    $groups = Get-MhevCandidateGroups
+    if ($groups.Count -eq 0) { return }
+    Add-ReportLine '=== PROVA DID BATTERIA AL LITIO MHEV (BMS VAG riportati sulla MQ-BMS, decodifiche da verificare sul 12 V) ==='
+    foreach ($did in $script:MqBmsChargeDids) {
+        if ($Ecu.MhevDefault.ContainsKey($did)) { Add-ReportLine ('  DID {0:X4} nella default session: {1}' -f $did, (Format-ProbeOutcome $Ecu.MhevDefault[$did])) }
+    }
+    $Ecu.StartedMs = Get-ScanMilliseconds
+    $Ecu.BudgetMs = $script:CandidateBudgetMs
+    $Ecu.Budget = $false
+    $started = Get-ScanMilliseconds
+    $values = @{}
+    try {
+        foreach ($group in $groups) {
+            $did = $group.IdValue
+            if ($group.Session -and -not $Ecu.ExtendedSession) {
+                $Ecu.CandidateSkipped++
+                continue
+            }
+            # Senza sessione estesa la risposta in default c'è già: la stessa lettura non si ripete
+            if (-not $Ecu.ExtendedSession -and $Ecu.MhevDefault.ContainsKey($did)) { $reply = $Ecu.MhevDefault[$did] }
+            else { $reply = Send-ScanUdsRequest $Ecu ([byte[]]@(0x22, ($did -shr 8), ($did -band 0xFF))) }
+            if ($reply.Result -eq 'Silent' -and ($Ecu.Budget -or $Ecu.Mute)) {
+                $Ecu.CandidateSkipped++
+                continue
+            }
+            $Ecu.CandidateRequests++
+            switch ($reply.Result) {
+                'Positive' {
+                    $Ecu.CandidatePositive++
+                    if ((Write-CandidateReply $Ecu $group $reply.Message) -eq 0) { $Ecu.CandidateShort++ }
+                    $values[$did] = Get-CandidateValues $group (Get-ByteSlice $reply.Message 3)
+                }
+                'Negative' {
+                    $key = '{0:X2}' -f $reply.Nrc
+                    $Ecu.CandidateNrc[$key] = 1 + [int]$Ecu.CandidateNrc[$key]
+                }
+                'Incomplete' {
+                    $Ecu.CandidateOther++
+                    Write-IncompleteReply $Ecu $did
+                }
+                default { $Ecu.CandidateOther++ }
+            }
+        }
+    }
+    finally {
+        $Ecu.BudgetMs = 0
+        $Ecu.CandidateMs += (Get-ScanMilliseconds) - $started
+        $script:ScanState.CandidateMs += (Get-ScanMilliseconds) - $started
+    }
+    Write-MhevCoherence $values
+    $session = if ($Ecu.ExtendedSession) { 'sessione 03' } else { 'default session' }
+    Add-ReportLine ('  DID BMS chiesti in {0}: {1} positivi su {2}' -f $session, $Ecu.CandidatePositive, $Ecu.CandidateRequests)
     Add-ReportLine '=== FINE PROVA DID BATTERIA AL LITIO MHEV ==='
 }
 
-# Scrive una prova DID riuscita: intestazione con verifica e catture OBDb, valori decodificati con ogni variante e
-# risposta grezza, che resta il dato da confrontare finchè la decodifica non è verificata sulla vettura.
-function Write-CandidateReply($Ecu, $Group, [byte[]] $Message) {
-    $first = $Group.Variants[0]
-    $prefix = '  [{0}] PROVA DID {1:X4} ' -f (Get-UdsDisplayName $Ecu), $Group.IdValue
-    $session = if ($Group.Session) { ', sessione ' + $Group.Session } else { '' }
-    $variants = if ($Group.Variants.Count -gt 1) { "; $($Group.Variants.Count) varianti di decodifica" } else { '' }
-    Add-ReportLine ($prefix + '(non verificato: ' + $first.Verification + $session + '; catture OBDb A5 ' + $script:ScanTables.ModelYear + ': ' + $first.Capture + $variants + ')')
-    $payload = Get-ByteSlice $Message 3
-    foreach ($variant in $Group.Variants) { $null = Write-CommandSignals $variant $payload $prefix }
-    Add-ReportLine ($prefix + 'byte: ' + (($Message | ForEach-Object { '{0:X2}' -f $_ }) -join ' '))
-}
-
-# Prove DID: i DID A5 con decodifica OBDb interpretabile ma non verificata per l'anno, una richiesta per DID con la
-# stessa coppia di ID della centralina. Hanno un budget proprio, così non lo tolgono alle letture verificate; i DID
-# della sessione 03 si saltano se la centralina è rimasta in default. Rifiuti e silenzi vanno solo nei conteggi.
-function Read-UdsCandidateDids($Ecu) {
-    $groups = @($script:ScanTables.CandidateGroups | Where-Object { $_.Header -eq $Ecu.RequestId -and $_.Response -eq $Ecu.ResponseId })
-    if ($groups.Count -eq 0) { return }
-    $Ecu.StartedMs = Get-ScanMilliseconds
-    $Ecu.Budget = $false
-    $started = Get-ScanMilliseconds
-    foreach ($group in $groups) {
-        $needsSession = $group.Session -and -not $Ecu.ExtendedSession
-        $tooLong = (Test-SingleFrameOnly) -and $group.PayloadBytes -gt 4
-        if ($Ecu.Skip22 -or $Ecu.Mute -or $Ecu.Budget -or $needsSession -or $tooLong) {
-            $Ecu.CandidateSkipped++
-            continue
-        }
-        $reply = Send-ScanUdsRequest $Ecu ([byte[]]@(0x22, ($group.IdValue -shr 8), ($group.IdValue -band 0xFF)))
-        # Il budget scaduto proprio su questa richiesta la salta senza inviarla
-        if ($reply.Result -eq 'Silent' -and $Ecu.Budget) {
-            $Ecu.CandidateSkipped++
-            continue
-        }
-        $Ecu.CandidateRequests++
-        switch ($reply.Result) {
-            'Positive' {
-                $Ecu.CandidatePositive++
-                Write-CandidateReply $Ecu $group $reply.Message
+# Righe di coerenza della prova MHEV, per famiglia di decodifica: somma delle tensioni di cella (1E40-1E8F) contro la
+# tensione del pacco (1E3B, 1E3C), carica 028C/F45B contro la carica minima e massima delle celle (1E2D/1E2C). Una
+# famiglia è coerente se i valori tornano fra loro; i numeri restano da confrontare con la tensione 0x42 del motore.
+function Write-MhevCoherence([hashtable] $Values) {
+    $families = @{}
+    foreach ($did in $Values.Keys) {
+        foreach ($item in $Values[$did]) {
+            if (-not $families.ContainsKey($item.Sources)) { $families[$item.Sources] = @{ Cells = (New-Object System.Collections.Generic.List[double]); Lines = (New-Object System.Collections.Generic.List[string]) } }
+            $family = $families[$item.Sources]
+            if ($did -ge 0x1E40 -and $did -le 0x1E8F -and $item.Unit -eq 'volts') { $family.Cells.Add($item.Value) }
+            if (@(0x028C, 0xF45B, 0x1E2C, 0x1E2D, 0x1E3B, 0x1E3C, 0x2A0B) -contains $did) {
+                $symbol = $script:ScanTables.Units[$item.Unit]
+                $family.Lines.Add(('{0:X4} {1} {2} {3}' -f $did, $item.Name, (Format-ScanNumber $item.Value $item.Decimals), $symbol).Trim())
             }
-            'Negative' {
-                $key = '{0:X2}' -f $reply.Nrc
-                $Ecu.CandidateNrc[$key] = 1 + [int]$Ecu.CandidateNrc[$key]
-            }
-            'Incomplete' {
-                $Ecu.CandidateOther++
-                Write-IncompleteReply $Ecu $group.IdValue
-            }
-            default { $Ecu.CandidateOther++ }
         }
     }
-    $Ecu.CandidateMs = (Get-ScanMilliseconds) - $started
-    $script:ScanState.CandidateMs += $Ecu.CandidateMs
+    foreach ($name in ($families.Keys | Sort-Object)) {
+        $family = $families[$name]
+        $parts = New-Object System.Collections.Generic.List[string]
+        if ($family.Cells.Count -gt 0) {
+            $sum = ($family.Cells | Measure-Object -Sum).Sum
+            $parts.Add(('{0} celle, somma {1} V (da {2} a {3} V)' -f $family.Cells.Count, (Format-ScanNumber $sum), (Format-ScanNumber ($family.Cells | Measure-Object -Minimum).Minimum), (Format-ScanNumber ($family.Cells | Measure-Object -Maximum).Maximum)))
+        }
+        foreach ($line in $family.Lines) { $parts.Add($line) }
+        if ($parts.Count -gt 0) { Add-ReportLine ('  Coerenza [{0}]: {1}' -f $name, ($parts -join '; ')) }
+    }
 }
 
-# Fase 15: letture UDS per centralina. Prima la firma di tutte (F187 e F19E in default session) per riconoscere la
-# stessa centralina su due indirizzi; poi, per ogni centralina che non è alias, sessione estesa dove ammessa,
-# identificazione, PID standard F4xx, F600/F800, DID VAG OBDb, DTC, prova MHEV, prove DID e ritorno in default con le
-# eventuali riletture. Ogni centralina ha un proprio try/catch, così un errore imprevisto salta solo le sue letture; il
-# budget di 60 s parte dalla prima lettura. Dopo un errore fatale o un Ctrl+C non si invia 10 01: vale il timer S3.
+# Scrive una prova DID riuscita e ritorna quante varianti si applicano. Intestazione con il motivo della mancata
+# verifica di ogni fonte, sessione ed esito delle catture OBDb dell'A5; poi i valori di ogni variante con le sue fonti
+# fra parentesi quadre; una variante che legge più byte di quelli ricevuti non si applica a questa vettura e lo si dice;
+# infine la risposta grezza, che resta il dato da confrontare finchè la decodifica non è verificata sulla vettura.
+function Write-CandidateReply($Ecu, $Group, [byte[]] $Message) {
+    $prefix = '  [{0}] PROVA DID {1:X4} ' -f (Get-UdsDisplayName $Ecu), $Group.IdValue
+    $payload = Get-ByteSlice $Message 3
+    $reasons = @($Group.Variants | ForEach-Object { $_.Verification } | Select-Object -Unique)
+    $header = $prefix + '(non verificato: ' + ($reasons -join '; ')
+    if ($Group.Session) { $header += ', sessione ' + $Group.Session }
+    $a5 = @($Group.Variants | Where-Object { $_.Source -eq 'A5' })
+    if ($a5.Count -gt 0) { $header += '; catture OBDb A5 ' + $script:ScanTables.ModelYear + ': ' + $a5[0].Capture }
+    if ($Group.Variants.Count -gt 1) { $header += "; $($Group.Variants.Count) varianti di decodifica" }
+    Add-ReportLine ($header + ')')
+    $applicable = 0
+    foreach ($variant in $Group.Variants) {
+        $tag = $prefix + '[' + ($variant.Sources -join ', ') + '] '
+        if ($payload.Length -lt $variant.PayloadBytes) {
+            Add-ReportLine ($tag + ('risposta di {0} byte, la decodifica ne legge {1}: non applicabile' -f $payload.Length, $variant.PayloadBytes))
+            continue
+        }
+        $applicable++
+        $null = Write-CommandSignals $variant $payload $tag
+    }
+    Add-ReportLine ($prefix + 'byte: ' + (($Message | ForEach-Object { '{0:X2}' -f $_ }) -join ' '))
+    return $applicable
+}
+
+# Prove DID: i DID A5 con decodifica OBDb interpretabile ma non verificata per l'anno e quelli degli altri signalset
+# VAG, una richiesta per DID con la stessa coppia di ID della centralina. Hanno un budget proprio ($CandidateBudgetMs),
+# così non lo tolgono alle letture verificate; i DID della sessione 03 si saltano se la centralina è rimasta in default.
+# Restano fuori i gruppi della MQ-BMS, letti dalla prova MHEV, e i F4xx che il Mode 01 o la catena F4xx hanno già
+# chiesto. Rifiuti e silenzi vanno solo nei conteggi; una risposta più corta di ogni decodifica conta a parte.
+function Read-UdsCandidateDids($Ecu) {
+    $groups = @($script:ScanTables.CandidateGroups | Where-Object { $_.Header -eq $Ecu.RequestId -and $_.Response -eq $Ecu.ResponseId -and $_.Header -ne $script:MqBmsRequestId })
+    if ($groups.Count -eq 0) { return }
+    $Ecu.StartedMs = Get-ScanMilliseconds
+    $Ecu.BudgetMs = $script:CandidateBudgetMs
+    $Ecu.Budget = $false
+    $started = Get-ScanMilliseconds
+    try {
+        foreach ($group in $groups) {
+            if (($group.IdValue -band 0xFF00) -eq 0xF400 -and ($null -ne $Ecu.ObdEcu -or $Ecu.F4Requested.Contains($group.IdValue))) { continue }
+            $needsSession = $group.Session -and -not $Ecu.ExtendedSession
+            $tooLong = (Test-SingleFrameOnly) -and $group.PayloadBytes -gt 4
+            if ($Ecu.Skip22 -or $Ecu.Mute -or $Ecu.Budget -or $needsSession -or $tooLong) {
+                $Ecu.CandidateSkipped++
+                continue
+            }
+            $reply = Send-ScanUdsRequest $Ecu ([byte[]]@(0x22, ($group.IdValue -shr 8), ($group.IdValue -band 0xFF)))
+            # Il budget scaduto proprio su questa richiesta la salta senza inviarla
+            if ($reply.Result -eq 'Silent' -and $Ecu.Budget) {
+                $Ecu.CandidateSkipped++
+                continue
+            }
+            $Ecu.CandidateRequests++
+            switch ($reply.Result) {
+                'Positive' {
+                    $Ecu.CandidatePositive++
+                    if ((Write-CandidateReply $Ecu $group $reply.Message) -eq 0) { $Ecu.CandidateShort++ }
+                }
+                'Negative' {
+                    $key = '{0:X2}' -f $reply.Nrc
+                    $Ecu.CandidateNrc[$key] = 1 + [int]$Ecu.CandidateNrc[$key]
+                }
+                'Incomplete' {
+                    $Ecu.CandidateOther++
+                    Write-IncompleteReply $Ecu $group.IdValue
+                }
+                default { $Ecu.CandidateOther++ }
+            }
+        }
+    }
+    finally {
+        $Ecu.BudgetMs = 0
+        $Ecu.CandidateMs += (Get-ScanMilliseconds) - $started
+        $script:ScanState.CandidateMs += (Get-ScanMilliseconds) - $started
+    }
+}
+
+# Nome di sistema F197 letto nella passata della firma per le centraline senza nome ODIS (quelle a 29 bit): così anche
+# la riga dell'apertura della sessione estesa porta il nome. La risposta va nella cache e l'identificazione non la
+# richiede di nuovo.
+function Read-UdsEarlyName($Ecu) {
+    if ($null -ne $Ecu.Odis -or $Ecu.IdentCache.ContainsKey(0xF197) -or (Test-SingleFrameOnly)) { return }
+    $reply = Send-ScanUdsRequest $Ecu ([byte[]]@(0x22, 0xF1, 0x97))
+    if ($reply.Result -eq 'Silent') { return }
+    $Ecu.IdentCache[0xF197] = $reply
+    if ($reply.Result -ne 'Positive' -or $reply.Message.Length -le 3) { return }
+    $text = ConvertFrom-PrintableText (Get-ByteSlice $reply.Message 3) $script:ScriptMaxTextChars
+    if ($null -ne $text) { $Ecu.SystemName = if ($text.Length -gt 20) { $text.Substring(0, 20) } else { $text } }
+}
+
+# Fase 15: letture UDS per centralina. Prima, nella default session, la firma di tutte (F187 e F19E) per riconoscere la
+# stessa centralina su due indirizzi, il nome F197 di quelle senza nome ODIS e i DID di carica della MQ-BMS; poi, per
+# ogni centralina che non è alias, sessione estesa dove ammessa, identificazione, PID standard F4xx, F600/F800, DID VAG
+# OBDb, DTC (19 02, poi 19 0A e 19 0F), prova MHEV, prove DID e ritorno in default con le eventuali riletture. Ogni
+# centralina ha un proprio try/catch, così un errore imprevisto salta solo le sue letture; il budget di 60 s parte dalla
+# prima lettura. Una centralina già letta non si rilegge (la fase si ripete dopo la ricerca ripetuta). Dopo un errore
+# fatale o un Ctrl+C non si invia 10 01: vale il timer S3.
 function Invoke-PhaseUdsRead {
     $scan = $script:ScanState
     foreach ($ecu in $scan.UdsEcus) {
+        if ($ecu.Read) { continue }
         try {
             $ecu.StartedMs = Get-ScanMilliseconds
             Read-UdsFingerprint $ecu
+            Read-UdsEarlyName $ecu
+            if ($ecu.ResponseId -eq $script:MqBmsResponseId) { Read-MhevDefaultSession $ecu }
         }
         catch {
             if ($_.Exception.Message -eq $script:PhaseSkippedMarker -or (Test-FatalScanError $_.Exception)) { throw }
@@ -2494,7 +2820,8 @@ function Invoke-PhaseUdsRead {
     }
     Resolve-UdsAliases
     foreach ($ecu in $scan.UdsEcus) {
-        if ($null -ne $ecu.AliasOf) { continue }
+        if ($null -ne $ecu.AliasOf -or $ecu.Read) { continue }
+        $ecu.Read = $true
         $handled = $false
         try {
             $ecu.StartedMs = Get-ScanMilliseconds
@@ -2504,7 +2831,8 @@ function Invoke-PhaseUdsRead {
             Read-UdsMonitorDeclarations $ecu
             Read-UdsObdbDids $ecu
             Read-UdsDtcCounts $ecu
-            if ($ecu.ResponseId -eq '17FE00AE') { Read-MhevBatteryProbe $ecu }
+            Read-UdsDtcExtras $ecu
+            if ($ecu.ResponseId -eq $script:MqBmsResponseId) { Read-MhevBatteryProbe $ecu }
             Read-UdsCandidateDids $ecu
             $handled = $true
         }
@@ -2518,6 +2846,30 @@ function Invoke-PhaseUdsRead {
             if ($handled) { Close-UdsExtendedSession $ecu }
         }
     }
+}
+
+# Fase 16, solo nello script: a fine scansione ripete 3E 00 agli ID ODIS a 11 bit rimasti senza centralina, per quelle
+# che si svegliano tardi (sulla vettura le porte posteriori, che VCDS vede); chi risponde riceve le stesse letture delle
+# altre, con la nota nel riepilogo.
+function Invoke-PhaseUdsRediscovery {
+    $scan = $script:ScanState
+    $known = @{}
+    foreach ($ecu in $scan.UdsEcus) { $known[$ecu.RequestId] = $true }
+    $before = $scan.UdsEcus.Count
+    $asked = 0
+    foreach ($row in $script:ScanTables.OdisRows) {
+        if ($known.ContainsKey($row.RequestId)) { continue }
+        $known[$row.RequestId] = $true
+        $asked++
+        $reply = Send-ScanRequest $row.RequestId $row.ResponseId 'UDS11' ([byte[]]@(0x3E, 0x00))
+        if (@('Positive', 'Negative', 'Incomplete') -contains $reply.Result) {
+            $ecu = Add-UdsEcu $row.RequestId $row.ResponseId
+            if ($null -ne $ecu) { $ecu.FoundLate = $true }
+        }
+    }
+    $late = $scan.UdsEcus.Count - $before
+    Add-ReportLine ('Ricerca ripetuta a fine scansione: {0} centraline nuove su {1} ID ODIS rimasti muti' -f $late, $asked)
+    if ($late -gt 0) { Invoke-PhaseUdsRead }
 }
 
 # Vero per gli errori dopo cui la scansione non può proseguire su nessuna centralina: porta seriale persa o chiusa,
@@ -2539,6 +2891,7 @@ function Test-FatalScanError([Exception] $Exception) {
 function Get-UdsSummaryText($Ecu) {
     if ($null -ne $Ecu.AliasOf) { return 'stessa centralina di {0}/{1}: non letta di nuovo' -f $Ecu.AliasOf.RequestId, $Ecu.AliasOf.ResponseId }
     $text = ''
+    if ($Ecu.FoundLate) { $text += 'trovata dalla ricerca ripetuta a fine scansione; ' }
     if ($Ecu.Mute) { $text += 'muta dopo la discovery; ' }
     if ($Ecu.Budget) { $text += 'budget esaurito; ' }
     if ($null -ne $Ecu.Failure) { $text += 'errore imprevisto nelle letture; ' }
@@ -2547,10 +2900,15 @@ function Get-UdsSummaryText($Ecu) {
     $text += "DTC confermati $confirmed, in attesa $pending"
     if ($null -ne $Ecu.DtcFailed) { $text += ", falliti ora $($Ecu.DtcFailed)" }
     if ($null -ne $Ecu.DtcListed) { $text += ", elencati $($Ecu.DtcListed)" }
+    if ($null -ne $Ecu.DtcSupported) { $text += ", supportati $($Ecu.DtcSupported)" }
+    if ($null -ne $Ecu.DtcMirror) { $text += ", in memoria mirror $($Ecu.DtcMirror)" }
+    $extraRefusals = @($Ecu.DtcExtraNrc.GetEnumerator() | Sort-Object Name | ForEach-Object { '19 {0} NRC {1}' -f $_.Name, $_.Value })
+    if ($extraRefusals.Count -gt 0) { $text += ' (' + ($extraRefusals -join ', ') + ')' }
     $text += "; PID standard $($Ecu.StdPids), DID VAG $($Ecu.VagDids); sessione $($Ecu.SessionOutcome)"
     if ($Ecu.RetryOutcome) { $text += "; $($Ecu.RetryOutcome)" }
     if ($Ecu.CandidateRequests -gt 0 -or $Ecu.CandidateSkipped -gt 0) {
         $text += '; prove DID {0} positive su {1} in {2} s' -f $Ecu.CandidatePositive, $Ecu.CandidateRequests, (Format-ScanNumber ([math]::Round($Ecu.CandidateMs / 1000.0, 1)))
+        if ($Ecu.CandidateShort -gt 0) { $text += ", di cui $($Ecu.CandidateShort) con risposta più corta di ogni decodifica" }
         $refusals = @($Ecu.CandidateNrc.GetEnumerator() | Sort-Object Name | ForEach-Object { 'NRC {0} {1}' -f $_.Name, $_.Value })
         if ($refusals.Count -gt 0) { $text += ' (' + ($refusals -join ', ') + ')' }
         if ($Ecu.CandidateOther -gt 0) { $text += ", $($Ecu.CandidateOther) senza risposta o incomplete" }
@@ -2578,6 +2936,7 @@ function Add-ExtractionSummary {
     $scan = $script:ScanState
     $requests = 0
     $positive = 0
+    $short = 0
     $opened = 0
     $refused = 0
     $safety = 0
@@ -2585,12 +2944,13 @@ function Add-ExtractionSummary {
         if ($null -ne $uds.AliasOf) { continue }
         $requests += $uds.CandidateRequests
         $positive += $uds.CandidatePositive
+        $short += $uds.CandidateShort
         if ($uds.SessionOutcome -like 'estesa*' -and $uds.SessionOutcome -notlike 'estesa rifiutata*' -and $uds.SessionOutcome -notlike 'estesa senza*') { $opened++ }
         elseif ($uds.SessionOutcome -like 'estesa rifiutata*' -or $uds.SessionOutcome -like 'estesa senza*') { $refused++ }
         elseif ($uds.SessionOutcome -like '*sicurezza*') { $safety++ }
     }
-    Add-ReportLine ('Prove DID: {0} positive su {1} richieste in {2} s; sessione estesa aperta su {3} centraline, rifiutata da {4}, esclusa per sicurezza su {5}; {6} s di cambi di sessione' -f
-        $positive, $requests, (Format-ScanNumber ([math]::Round($scan.CandidateMs / 1000.0, 1))), $opened, $refused, $safety, (Format-ScanNumber ([math]::Round($scan.SessionMs / 1000.0, 1))))
+    Add-ReportLine ('Prove DID: {0} positive su {1} richieste in {2} s, di cui {3} con risposta più corta di ogni decodifica; sessione estesa aperta su {4} centraline, rifiutata da {5}, esclusa per sicurezza su {6}; {7} s di cambi di sessione' -f
+        $positive, $requests, (Format-ScanNumber ([math]::Round($scan.CandidateMs / 1000.0, 1))), $short, $opened, $refused, $safety, (Format-ScanNumber ([math]::Round($scan.SessionMs / 1000.0, 1))))
     if ($scan.CandidateMs -gt $script:CandidateProbeWarningMs) {
         $warning = 'ATTENZIONE: le prove DID hanno richiesto {0} s, oltre la soglia di {1} s' -f (Format-ScanNumber ([math]::Round($scan.CandidateMs / 1000.0, 1))), ($script:CandidateProbeWarningMs / 1000)
         Add-ReportLine $warning
@@ -2692,19 +3052,191 @@ function Invoke-FullScan {
     Invoke-ScanPhase 'Centraline UDS' { Invoke-PhaseUdsConfirm }
     Invoke-ScanPhase 'Letture UDS' { Invoke-PhaseFlowControlTest }
     Invoke-ScanPhase 'Letture UDS' { Invoke-PhaseUdsRead }
+    Invoke-ScanPhase 'Ricerca ripetuta' { Invoke-PhaseUdsRediscovery }
     Add-ScanSummary
     Add-ScanProfile
 }
 
-# Esegue la scansione completa e scrive il report nella cartella indicata anche dopo un errore o un Ctrl+C: in quei casi
-# riepilogo e profilo si costruiscono con i dati raccolti fin lì, e la traccia parziale resta in coda.
-function Start-PidScan([string] $PortName, [int] $Baud, [string] $OutputDirectory) {
+# ============================================================
+# Campionamento della batteria (-Sampling)
+# ============================================================
+
+# Valori di una risposta Mode 01 con più PID [41 PID dati PID dati ...], ciascuno decodificato con il primo segnale di
+# valore della selezione SAE; le lunghezze vengono da obd_proto.h. Ritorna i valori per PID.
+function Get-MultiPidValues([byte[]] $Message) {
+    $tables = $script:ScanTables
+    $values = @{}
+    $position = 1
+    while ($position -lt $Message.Length) {
+        $parameterId = [int]$Message[$position]
+        $length = $tables.PidDataLength[$parameterId]
+        if ($length -le 0 -or $position + 1 + $length -gt $Message.Length) { break }
+        if ($tables.SaeByPid.ContainsKey($parameterId)) {
+            $signal = @($tables.SaeByPid[$parameterId].Signals | Where-Object { $_.kind -eq 'value' }) | Select-Object -First 1
+            if ($null -ne $signal) {
+                $result = ConvertFrom-ObdbSignal $signal (Get-ByteSlice $Message ($position + 1) $length)
+                if ($null -ne $result) { $values[$parameterId] = $result.Value }
+            }
+        }
+        $position += 1 + $length
+    }
+    return $values
+}
+
+# Colonne di un DID nel campionamento: una per ogni segnale di valore delle varianti applicabili alla risposta ricevuta,
+# con fonte e unità, più quella dei byte grezzi.
+function Get-SamplingColumns($Group, [byte[]] $Payload) {
+    $columns = New-Object System.Collections.Generic.List[object]
+    foreach ($variant in $Group.Variants) {
+        if ($Payload.Length -lt $variant.PayloadBytes) { continue }
+        foreach ($signal in $variant.Signals) {
+            if ($signal.kind -ne 'value') { continue }
+            $columns.Add(@{ Name = ('{0:X4} {1} [{2}] ({3})' -f $Group.IdValue, $signal.name, ($variant.Sources -join ', '), $script:ScanTables.Units[[string]$signal.unit]); Signal = $signal })
+        }
+    }
+    return , $columns
+}
+
+# Campionamento (-Sampling), senza la scansione completa ma con lo stesso trasporto e le stesse regole di sola lettura.
+# Verifica gateway (710/77A) e MQ-BMS (17FC00AE), apre la sessione estesa sulla MQ-BMS, che non è di sicurezza, e ne
+# prova una volta i DID BMS. Poi, per la durata indicata, un campione ogni $SamplingIntervalMs: regime, velocità e
+# tensione 0x42 dal motore con una richiesta multi-PID, tensione, corrente, carica e temperatura della batteria AGM dal
+# gateway (2A07, 2A09, 2A0C, 2A0B, decodifiche verificate) e i DID BMS che hanno risposto, con ogni famiglia di
+# decodifica applicabile e i byte. Scrive una tabella con separatore ; e il minimo e il massimo per colonna; alla fine
+# riporta la MQ-BMS nella default session, salvo dopo un errore fatale o un Ctrl+C, dove vale il timer S3.
+function Invoke-BatterySampling([int] $Seconds) {
+    $scan = $script:ScanState
+    $tables = $script:ScanTables
+    $scan.Clock.Restart()
+    $scan.Started = $true
+    # Il campionamento non ha il riepilogo della scansione completa
+    $scan.SummaryWritten = $true
+    $scan.RegisterStnPairs = $true
+    Add-ReportLine ''
+    Add-ReportLine ('=== CAMPIONAMENTO BATTERIA: {0} s, un campione ogni {1} s circa ===' -f $Seconds, (Format-ScanNumber ($script:SamplingIntervalMs / 1000.0)))
+    $budgetMs = ($Seconds + 120) * 1000
+    $gateway = Add-UdsEcu '710' '77A'
+    $bms = Add-UdsEcu $script:MqBmsRequestId $script:MqBmsResponseId
+    foreach ($ecu in @($gateway, $bms)) {
+        $ecu.StartedMs = Get-ScanMilliseconds
+        $ecu.BudgetMs = $budgetMs
+    }
+    $gatewayColumns = New-Object System.Collections.Generic.List[object]
+    foreach ($did in @(0x2A07, 0x2A09, 0x2A0C, 0x2A0B)) {
+        $command = @($tables.VagCommands | Where-Object { $_.Header -eq '710' -and $_.IdValue -eq $did }) | Select-Object -First 1
+        if ($null -eq $command) { continue }
+        foreach ($signal in @($command.Signals | Where-Object { $_.kind -eq 'value' })) {
+            $gatewayColumns.Add(@{ Did = $did; Signal = $signal; Name = ('{0:X4} {1} ({2})' -f $did, $signal.name, $tables.Units[[string]$signal.unit]) })
+        }
+    }
+    $numeric = New-Object System.Collections.Generic.List[object]
+    $names = New-Object System.Collections.Generic.List[string]
+    $fatal = $false
+    # Dall'apertura della sessione estesa in poi tutto sta nel try, così un errore imprevisto la richiude comunque
+    try {
+        $gatewayPresent = (Send-ScanUdsRequest $gateway ([byte[]]@(0x3E, 0x00))).Result -ne 'Silent'
+        $bmsPresent = (Send-ScanUdsRequest $bms ([byte[]]@(0x3E, 0x00))).Result -ne 'Silent'
+        if (-not $gatewayPresent) { Add-ReportLine 'Il gateway 710 non risponde: colonne della batteria AGM vuote' }
+        $sampled = New-Object System.Collections.Generic.List[object]
+        if ($bmsPresent) {
+            Read-UdsEarlyName $bms
+            Enter-UdsExtendedSession $bms
+            foreach ($group in (Get-MhevCandidateGroups)) {
+                if ($group.Session -and -not $bms.ExtendedSession) { continue }
+                $reply = Send-ScanUdsRequest $bms ([byte[]]@(0x22, ($group.IdValue -shr 8), ($group.IdValue -band 0xFF)))
+                if ($reply.Result -ne 'Positive') { continue }
+                if ((Write-CandidateReply $bms $group $reply.Message) -gt 0) {
+                    $sampled.Add(@{ Group = $group; Columns = (Get-SamplingColumns $group (Get-ByteSlice $reply.Message 3)) })
+                }
+            }
+        }
+        else {
+            Add-ReportLine 'La MQ-BMS 17FC00AE non risponde: si campionano solo motore e gateway (a motore spento il relè della batteria Li-ion è aperto)'
+        }
+        foreach ($name in @('t (s)', '0C regime (rpm)', '0D velocità (km/h)', '42 tensione modulo (V)')) { $names.Add($name) }
+        foreach ($column in $gatewayColumns) { $names.Add($column.Name) }
+        foreach ($entry in $sampled) {
+            foreach ($column in $entry.Columns) { $names.Add($column.Name) }
+            $names.Add(('{0:X4} byte' -f $entry.Group.IdValue))
+        }
+        Add-ReportLine ''
+        Add-ReportLine ($names -join '; ')
+        $start = Get-ScanMilliseconds
+        while ((Get-ScanMilliseconds) - $start -lt $Seconds * 1000) {
+            $cycleStart = Get-ScanMilliseconds
+            $row = New-Object System.Collections.Generic.List[object]
+            $row.Add([math]::Round(($cycleStart - $start) / 1000.0, 1))
+            $engine = @{}
+            $reply = Send-ScanRequest '7E0' '7E8' 'OBD11' ([byte[]]@(0x01, 0x0C, 0x0D, 0x42))
+            if ($reply.Result -eq 'Positive') { $engine = Get-MultiPidValues $reply.Message }
+            foreach ($parameterId in @(0x0C, 0x0D, 0x42)) { $row.Add($engine[$parameterId]) }
+            foreach ($column in $gatewayColumns) {
+                $value = $null
+                if ($gatewayPresent) {
+                    $reply = Send-ScanUdsRequest $gateway ([byte[]]@(0x22, ($column.Did -shr 8), ($column.Did -band 0xFF)))
+                    if ($reply.Result -eq 'Positive') {
+                        $result = ConvertFrom-ObdbSignal $column.Signal (Get-ByteSlice $reply.Message 3)
+                        if ($null -ne $result) { $value = $result.Value }
+                    }
+                }
+                $row.Add($value)
+            }
+            foreach ($entry in $sampled) {
+                $did = $entry.Group.IdValue
+                $reply = Send-ScanUdsRequest $bms ([byte[]]@(0x22, ($did -shr 8), ($did -band 0xFF)))
+                $payload = if ($reply.Result -eq 'Positive') { Get-ByteSlice $reply.Message 3 } else { $null }
+                foreach ($column in $entry.Columns) {
+                    $value = $null
+                    if ($null -ne $payload) {
+                        $result = ConvertFrom-ObdbSignal $column.Signal $payload
+                        if ($null -ne $result) { $value = $result.Value }
+                    }
+                    $row.Add($value)
+                }
+                $row.Add($(if ($null -ne $payload) { ($payload | ForEach-Object { '{0:X2}' -f $_ }) -join ' ' } else { Format-ProbeOutcome $reply }))
+            }
+            $numeric.Add($row)
+            Add-ReportLine (($row | ForEach-Object { if ($_ -is [double]) { Format-ScanNumber $_ 3 } elseif ($null -eq $_) { '' } else { [string]$_ } }) -join '; ')
+            $elapsed = (Get-ScanMilliseconds) - $cycleStart
+            if ($elapsed -lt $script:SamplingIntervalMs) { Start-Sleep -Milliseconds ($script:SamplingIntervalMs - $elapsed) }
+        }
+    }
+    catch {
+        if ($_.Exception.Message -eq $script:PhaseSkippedMarker) { Add-ReportLine 'Errori di trasporto ripetuti: campionamento interrotto' }
+        elseif (Test-FatalScanError $_.Exception) {
+            $fatal = $true
+            throw
+        }
+        else { Add-ReportLine ('Errore imprevisto nel campionamento: ' + $_.Exception.Message) }
+    }
+    finally {
+        if (-not $fatal) {
+            Add-ReportLine ''
+            Add-ReportLine "Campioni: $($numeric.Count). Minimo e massimo delle colonne numeriche:"
+            for ($index = 1; $index -lt $names.Count; $index++) {
+                $column = @($numeric | ForEach-Object { if ($index -lt $_.Count) { $_[$index] } } | Where-Object { $_ -is [double] })
+                if ($column.Count -eq 0) { continue }
+                $measure = $column | Measure-Object -Minimum -Maximum
+                Add-ReportLine ('  {0}: da {1} a {2}' -f $names[$index], (Format-ScanNumber $measure.Minimum), (Format-ScanNumber $measure.Maximum))
+            }
+            Exit-UdsExtendedSession $bms $null
+            Add-ReportLine '=== FINE CAMPIONAMENTO BATTERIA ==='
+        }
+    }
+}
+
+# Esegue la scansione completa, o con SamplingSeconds il campionamento della batteria, e scrive il report nella cartella
+# indicata anche dopo un errore o un Ctrl+C: in quei casi riepilogo e profilo della scansione si costruiscono con i dati
+# raccolti fin lì, e la traccia parziale resta in coda.
+function Start-PidScan([string] $PortName, [int] $Baud, [string] $OutputDirectory, [int] $SamplingSeconds = 0) {
     $ErrorActionPreference = 'Stop'
     $script:TraceLines.Clear()
     $startTime = Get-Date
-    $reportPath = Join-Path $OutputDirectory ('pid_scan_{0:yyyyMMdd_HHmmss}.log' -f $startTime)
+    $prefix = if ($SamplingSeconds -gt 0) { 'pid_sampling' } else { 'pid_scan' }
+    $reportPath = Join-Path $OutputDirectory ('{0}_{1:yyyyMMdd_HHmmss}.log' -f $prefix, $startTime)
     Initialize-ScanState
-    Add-ReportLine ('Scansione completa OBD2 e UDS da PC  {0:yyyy-MM-dd HH:mm:ss}' -f $startTime)
+    $title = if ($SamplingSeconds -gt 0) { 'Campionamento della batteria da PC' } else { 'Scansione completa OBD2 e UDS da PC' }
+    Add-ReportLine ('{0}  {1:yyyy-MM-dd HH:mm:ss}' -f $title, $startTime)
     $serialPort = $null
     $exitCode = 1
     $outcome = 'interrupted'
@@ -2717,7 +3249,7 @@ function Start-PidScan([string] $PortName, [int] $Baud, [string] $OutputDirector
         Initialize-ElmState $serialPort
         Write-Host "Adattatore ELM327 su $($serialPort.PortName) a $($serialPort.BaudRate) baud"
         Initialize-ElmAdapter $serialPort
-        $null = Invoke-FullScan
+        if ($SamplingSeconds -gt 0) { $null = Invoke-BatterySampling $SamplingSeconds } else { $null = Invoke-FullScan }
         $outcome = 'completed'
         $exitCode = 0
     }
@@ -2759,5 +3291,5 @@ function Start-PidScan([string] $PortName, [int] $Baud, [string] $OutputDirector
 
 # Lo scan parte solo quando lo script viene eseguito: caricato con dot-source espone soltanto le funzioni
 if ($MyInvocation.InvocationName -ne '.') {
-    exit (Start-PidScan $Port $BaudRate $PSScriptRoot)
+    exit (Start-PidScan $Port $BaudRate $PSScriptRoot $Sampling)
 }
