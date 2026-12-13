@@ -966,6 +966,16 @@ function ConvertFrom-PrintableText([byte[]] $Data, [int] $MaxChars) {
     return $builder.ToString()
 }
 
+# Vero se la data BCD di identificazione è il valore predefinito VW di un campo non impostato, 1 gennaio 2000 o 2001
+# (00 01 01 / 01 01 01, o con 20 davanti), come obdIsPlaceholderBcdDate(): come un campo di soli trattini, nessun valore.
+function Test-PlaceholderBcdDate([byte[]] $Data) {
+    if ($Data.Length -eq 4) {
+        if ($Data[0] -ne 0x20) { return $false }
+        $Data = [byte[]]@($Data[1], $Data[2], $Data[3])
+    }
+    return $Data.Length -eq 3 -and ($Data[0] -eq 0x00 -or $Data[0] -eq 0x01) -and $Data[1] -eq 0x01 -and $Data[2] -eq 0x01
+}
+
 # Scrive come AAAA-MM-GG una data BCD di identificazione UDS su 3 o 4 byte, come obdDecodeBcdDate(); $null se i byte
 # non sono BCD o mese e giorno non sono plausibili.
 function ConvertFrom-BcdDate([byte[]] $Data) {
@@ -1744,8 +1754,9 @@ function Write-InfoType([int] $InfoType, [byte[]] $Data, [string] $Prefix) {
             return
         }
         $script:ScanState.ObfcmAvailable = $true
-        Add-ReportLine ($Prefix + 'Consumo reale di vita (OBFCM): ' + (Format-ScanNumber $counters.LifetimeDistanceKm) + ' km, ' +
-            (Format-ScanNumber $counters.LifetimeFuelL) + ' L, media ' + (Format-ScanNumber $counters.AverageLitersPer100) + ' L/100 km')
+        # Alla risoluzione dei contatori, 0,1 km e 0,01 L, come il firmware: il float a 32 bit darebbe 128266.898 km
+        Add-ReportLine ($Prefix + 'Consumo reale di vita (OBFCM): ' + (Format-ScanNumber $counters.LifetimeDistanceKm 1) + ' km, ' +
+            (Format-ScanNumber $counters.LifetimeFuelL 2) + ' L, media ' + (Format-ScanNumber $counters.AverageLitersPer100) + ' L/100 km')
     }
 }
 
@@ -1786,6 +1797,7 @@ function Write-Identification($Ecu, [int] $Did, [string] $Name, [byte[]] $Data) 
         }
     }
     elseif (@(0xF18B, 0xF199, 0xF19B, 0xF19D) -contains $Did) {
+        if (Test-PlaceholderBcdDate $Data) { return }
         $text = ConvertFrom-BcdDate $Data
         if ($null -eq $text) { $text = ConvertFrom-PrintableText $Data $script:ScriptMaxTextChars }
     }
@@ -2122,6 +2134,7 @@ function Add-UdsEcu([string] $RequestId, [string] $ResponseId) {
         DtcConfirmed = $null
         DtcPending   = $null
         DtcFailed    = $null
+        DtcFailedSinceClear = $null
         DtcListed    = $null
         # Solo nello script: firma per riconoscere la stessa centralina su due indirizzi, sessione estesa, prove DID
         IdentCache        = @{}
@@ -2462,6 +2475,14 @@ function Write-UdsStdPidReply($Ecu, [int] $ParameterId, $Reply) {
     $tables = $script:ScanTables
     if ($Reply.Result -eq 'Positive' -and $Reply.Message.Length -ge 3) {
         $Ecu.F4NrcStreak = 0
+        # Un PID J1979 ha una lunghezza fissa, come in obdProbeUdsStdPid(): una risposta più lunga o più corta non segue la
+        # norma e non si interpreta (il climatizzatore risponde a F405 e F40D con 2 byte invece di 1)
+        $dataLength = $Reply.Message.Length - 3
+        $saeLength = $tables.PidDataLength[$ParameterId]
+        if ($saeLength -ne 0 -and $dataLength -ne $saeLength) {
+            Add-ReportLine ('  [{0}] PID standard F4{1:X2}: risposta di {2} byte, J1979 ne prevede {3}: non interpretabile' -f (Get-UdsDisplayName $Ecu), $ParameterId, $dataLength, $saeLength)
+            return
+        }
         $Ecu.StdPids++
         $prefix = '  [{0}] PID standard F4{1:X2} ' -f (Get-UdsDisplayName $Ecu), $ParameterId
         $null = Write-CommandSignals $tables.SaeByPid[$ParameterId] (Get-ByteSlice $Reply.Message 3) $prefix
@@ -2536,7 +2557,7 @@ function Read-UdsDtcCounts($Ecu) {
         $list = Get-UdsDtcList $reply.Message
         if ($null -ne $list) {
             $Ecu.DtcListed = $list.Entries.Count
-            $counted = @(@('DtcConfirmed', 0x08), @('DtcPending', 0x04), @('DtcFailed', 0x01))
+            $counted = @(@('DtcConfirmed', 0x08), @('DtcPending', 0x04), @('DtcFailed', 0x01), @('DtcFailedSinceClear', 0x20))
             foreach ($field in $counted) {
                 if (($list.Availability -band $field[1]) -eq 0) { continue }
                 $Ecu[$field[0]] = @($list.Entries | Where-Object { ($_.Status -band $field[1]) -ne 0 }).Count
@@ -2551,9 +2572,9 @@ function Read-UdsDtcCounts($Ecu) {
     $fallback = $reply.Result -eq 'Incomplete' -or ($reply.Result -eq 'Negative' -and @(0x12, 0x31) -contains $reply.Nrc)
     if (-not $fallback) { return }
     if ($reply.Result -eq 'Incomplete') { Add-ReportLine ((Get-UdsTag $Ecu) + "19 02: elenco dei DTC non completato dall'adattatore, solo conteggi") }
-    $masks = @(0x08, 0x04, 0x01)
-    $fields = @('DtcConfirmed', 'DtcPending', 'DtcFailed')
-    for ($index = 0; $index -lt 3; $index++) {
+    $masks = @(0x08, 0x04, 0x01, 0x20)
+    $fields = @('DtcConfirmed', 'DtcPending', 'DtcFailed', 'DtcFailedSinceClear')
+    for ($index = 0; $index -lt $masks.Count; $index++) {
         $reply = Send-ScanUdsRequest $Ecu ([byte[]]@(0x19, 0x01, $masks[$index]))
         if ($reply.Result -eq 'Negative' -and $reply.Nrc -eq 0x12) { return }
         if ($reply.Result -ne 'Positive') { continue }
@@ -2563,8 +2584,9 @@ function Read-UdsDtcCounts($Ecu) {
 }
 
 # Solo nello script, dopo 19 02: 19 0A (tutti i DTC supportati con il loro stato) e 19 0F (memoria mirror, maschera
-# AF). Servono a cercare i DTC che VCDS mostra e 19 02 non restituisce, come quelli con numero da 0xFF0000 in su sul
-# gateway e sul quadro. Della 19 0A si scrivono il numero dei DTC supportati e solo quelli con un bit di guasto della
+# AF), per contare i DTC supportati e cercare guasti che 19 02 non elencasse. Sulla vettura 19 02 AF elenca anche i DTC
+# con numero da 0xFF0000 in su quando sono in memoria (quadro e gateway, 11/12/2026), e il 19 0A del gateway riporta
+# gli stessi 5 guasti. Della 19 0A si scrivono il numero dei DTC supportati e solo quelli con un bit di guasto della
 # maschera AF non già elencati da 19 02; della 19 0F ogni DTC. Un rifiuto resta solo nel riepilogo.
 function Read-UdsDtcExtras($Ecu) {
     foreach ($request in @(@(0x19, 0x0A), @(0x19, 0x0F, 0xAF))) {
@@ -2951,6 +2973,7 @@ function Get-UdsSummaryText($Ecu) {
     $pending = if ($null -ne $Ecu.DtcPending) { $Ecu.DtcPending } else { 'non letti' }
     $text += "DTC confermati $confirmed, in attesa $pending"
     if ($null -ne $Ecu.DtcFailed) { $text += ", falliti ora $($Ecu.DtcFailed)" }
+    if ($null -ne $Ecu.DtcFailedSinceClear) { $text += ", falliti dalla cancellazione $($Ecu.DtcFailedSinceClear)" }
     if ($null -ne $Ecu.DtcListed) { $text += ", elencati $($Ecu.DtcListed)" }
     if ($null -ne $Ecu.DtcSupported) { $text += ", supportati $($Ecu.DtcSupported)" }
     if ($null -ne $Ecu.DtcMirror) { $text += ", in memoria mirror $($Ecu.DtcMirror)" }

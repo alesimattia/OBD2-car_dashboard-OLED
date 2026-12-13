@@ -194,7 +194,11 @@ void setup() {
   if (!canInit()) {
     Serial.println(F("ERRORE: MCP2515 init fallito!"));
     showError("CAN init fail", "Controlla SPI");
-    while (true) { yield(); }
+    // Il SoftAP è già acceso: l'OTA annunciato sullo splash resta raggiungibile anche senza MCP2515
+    while (true) {
+      httpServer.handleClient();
+      yield();
+    }
   }
   Serial.println(F("MCP2515 OK - CAN 500kbps"));
 
@@ -298,7 +302,9 @@ bool canMessageInProgress() {
  * Trasporto su CAN nativo: invia la richiesta single frame e riassembla le risposte accettate dal modo di
  * ricezione. Al first frame invia il flow control all'ID dato da obdFlowControlId() (risposta - 8 in OBD, ID di
  * richiesta per le coppie UDS VAG), in UDS solo alla centralina attesa, ed estende l'attesa di N_Cr; una risposta
- * 7F xx 78 rinnova l'attesa a P2*CAN, mai oltre OBD_RESPONSE_PENDING_CAP_MS dall'invio. Legge i frame a raffica e
+ * 7F xx 78 rinnova l'attesa a P2*CAN, mai oltre OBD_RESPONSE_PENDING_CAP_MS dall'invio. Senza una centralina attesa,
+ * quando tutte quelle che avevano chiesto altro tempo hanno dato la risposta finale l'attesa torna alla finestra
+ * originale (la cancellazione dei DTC non resta ferma 5 s dopo un 7F 04 78). Legge i frame a raffica e
  * cede la CPU solo a coda vuota e mai durante un multi-frame, perchè il MCP2515 ha due buffer e una pausa del WiFi
  * li farebbe traboccare; l'attesa resta comunque limitata da N_Cr.
  * @see obd_scan.h obdTransact()
@@ -319,7 +325,11 @@ uint8_t obdTransact(uint32_t requestId, const uint8_t* request, uint8_t requestL
 
   const bool firstMessageEnds = waitForEcuId == 0 && (receiveMode == OBD_RX_UDS11 || receiveMode == OBD_RX_UDS29);
   const unsigned long pendingCap = millis() + OBD_RESPONSE_PENDING_CAP_MS;
-  unsigned long deadline = millis() + windowMs;
+  const unsigned long windowDeadline = millis() + windowMs;
+  unsigned long deadline = windowDeadline;
+  // Slot del collettore (OBD_MAX_ECUS = 8) che hanno risposto 7F xx 78 e non ancora la risposta finale
+  uint8_t pendingSlots = 0;
+  bool hadPending = false;
   while ((long)(millis() - deadline) < 0) {
     if (CAN.checkReceive() != CAN_MSGAVAIL) {
       if (!canMessageInProgress()) yield();
@@ -348,13 +358,18 @@ uint8_t obdTransact(uint32_t requestId, const uint8_t* request, uint8_t requestL
     if (slot->state != OBD_ISOTP_COMPLETE) continue;
 
     uint8_t service, nrc;
+    const uint8_t slotBit = (uint8_t)(1u << (slot - obdCollector.slots));
     if (obdIsNegativeResponse(slot->data, slot->receivedLen, &service, &nrc) && nrc == OBD_NRC_RESPONSE_PENDING) {
       obdIsoTpReset(*slot, rxId);
+      pendingSlots |= slotBit;
+      hadPending = true;
       unsigned long pendingDeadline = millis() + RESPONSE_PENDING_TIMEOUT_MS;
       deadline = (long)(pendingDeadline - pendingCap) > 0 ? pendingCap : pendingDeadline;
       continue;
     }
     if (firstMessageEnds || (waitForEcuId != 0 && rxId == waitForEcuId)) break;
+    pendingSlots &= (uint8_t)~slotBit;
+    if (hadPending && pendingSlots == 0 && waitForEcuId == 0 && !canMessageInProgress()) deadline = windowDeadline;
   }
   return obdCollectorCompleteCount(obdCollector);
 }
@@ -389,7 +404,8 @@ uint8_t obdTransportDiscoveryBurst(const uint32_t* requestIds, uint16_t count, u
         return OBD_BURST_FAILED;
       }
       next++;
-      nextSendMs += 10;
+      // Dall'ultimo invio, non dal precedente appuntamento: dopo una pausa (WiFi) non partono richieste di fila
+      nextSendMs = millis() + 10;
       if (next == count) listenUntil = millis() + 1000;
     }
     if (next == count && (long)(millis() - listenUntil) >= 0) break;

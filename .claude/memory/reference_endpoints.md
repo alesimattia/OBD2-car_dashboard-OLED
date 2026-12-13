@@ -19,7 +19,8 @@ e flow control `ATFCSH`/`ATFCSD`/`ATFCSM1`, e a fine scansione reinizializza l'a
 
 **Documentazione nel repo:** `DOCS/TJA1050.pdf`, `DOCS/MCP2515-...pdf`, la scheda tecnica Audi
 `DOCS/eTD-Audi-A5-Sportback-40-TFSI-S_tronic-150kW-MHEV_240613.pdf`, `DOCS/DMSA_engine.pdf` (SSP 683),
-l'autoscan VCDS `DOCS/vcds_autoscan_20261122.log` (nome senza VIN) e `DOCS/references.lnk` (file di testo con le fonti web:
+gli autoscan VCDS `DOCS/vcds_autoscan_20261122.log` e `DOCS/vcds_autoscan_20261211.log` (nome senza VIN, VIN e
+chilometri mascherati nel testo) e `DOCS/references.lnk` (file di testo con le fonti web:
 su Windows l'estensione `.lnk` non si apre con doppio clic, va aperto con un editor).
 
 **Anteprime offline:** `monitor_preview.html` è `DASHBOARD_HTML` di `web_dashboard.h` con titolo e banner di anteprima più

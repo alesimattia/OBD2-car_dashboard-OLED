@@ -302,6 +302,7 @@ struct UdsEcuResult
 	uint16_t dtcConfirmed;
 	uint16_t dtcPending;
 	uint16_t dtcFailed;
+	uint16_t dtcFailedSinceClear; // bit 0x20: falliti dalla cancellazione, anche non confermati
 	uint8_t odisIndex; // OBDB_NONE fuori elenco ODIS
 	int8_t obdIndex;   // centralina OBD con la stessa coppia di ID, -1 se nessuna
 	uint8_t flags;     // UDS_FLAG_*
@@ -407,14 +408,14 @@ inline void obdPrintObdbText(uint16_t offset)
 		Serial.print((const __FlashStringHelper *)(OBDB_TEXT + offset));
 }
 
-/** Stampa un numero con al più 3 decimali, senza zeri finali inutili. */
-inline void obdPrintNumber(double value)
+/** Stampa un numero con al più decimals decimali (3 se non indicati), senza zeri finali inutili. */
+inline void obdPrintNumber(double value, uint8_t decimals = 3)
 {
 	char text[24];
 	if (fabs(value) >= 1e9)
 		dtostrf(value, 0, 0, text);
 	else
-		dtostrf(value, 0, 3, text);
+		dtostrf(value, 0, decimals, text);
 	char *dot = strchr(text, '.');
 	if (dot)
 	{
@@ -954,9 +955,10 @@ inline void obdPrintInfoType(uint8_t infoType, const uint8_t *data, uint16_t len
 		obfcmData = counters;
 		Serial.print(prefix);
 		Serial.print(F("Consumo reale di vita (OBFCM): "));
-		obdPrintNumber(counters.lifetimeDistanceKm);
+		// Alla risoluzione dei contatori, 0,1 km e 0,01 L: il float a 32 bit darebbe 128266.898 per 1282669 decimi
+		obdPrintNumber(counters.lifetimeDistanceKm, 1);
 		Serial.print(F(" km, "));
-		obdPrintNumber(counters.lifetimeFuelL);
+		obdPrintNumber(counters.lifetimeFuelL, 2);
 		Serial.print(F(" L, media "));
 		obdPrintNumber(counters.lifetimeFuelL / counters.lifetimeDistanceKm * 100.0);
 		Serial.println(F(" L/100 km"));
@@ -1043,7 +1045,9 @@ inline void obdPrintIdentification(uint8_t ecuIndex, uint8_t didIndex, const uin
 	}
 	else if (did == 0xF18B || did == 0xF199 || did == 0xF19B || did == 0xF19D)
 	{
-		shown = obdDecodeBcdDate(data, len, text, sizeof(text)) || obdCopyPrintableText(data, len, text, sizeof(text));
+		// 1 gennaio 2000 o 2001 è il riempimento VW di una data non impostata: nessun valore, come i campi di trattini
+		shown = !obdIsPlaceholderBcdDate(data, len) &&
+				(obdDecodeBcdDate(data, len, text, sizeof(text)) || obdCopyPrintableText(data, len, text, sizeof(text)));
 	}
 	else
 	{
@@ -1733,7 +1737,7 @@ inline int8_t obdUdsFindOrAdd(uint32_t requestId, uint32_t responseId)
 	ecu.odisIndex = (requestId & OBD_ID_EXTENDED) ? OBDB_NONE : obdOdisFindRequest(requestId);
 	ecu.obdIndex = obdIsResponseId(responseId) ? obdFindEcu((uint16_t)responseId) : -1;
 	ecu.flags = (requestId & OBD_ID_EXTENDED) ? UDS_FLAG_EXTENDED : 0;
-	ecu.dtcConfirmed = ecu.dtcPending = ecu.dtcFailed = OBD_DTC_NOT_READ;
+	ecu.dtcConfirmed = ecu.dtcPending = ecu.dtcFailed = ecu.dtcFailedSinceClear = OBD_DTC_NOT_READ;
 	return (int8_t)udsCount++;
 }
 
@@ -1777,6 +1781,9 @@ inline bool obdBurstUsed = false;
  * Fasi 11-12: discovery UDS. Sul CAN nativo una raffica raccoglie le risposte, poi confermate una per una; se la
  * raffica non è disponibile (ELM327) o fallisce, 3E 00 in sequenza a ogni candidato, con attesa mirata sull'ID ODIS
  * atteso. Per gli ID ODIS muti a 3E 00 si prova una volta 22 F197. Valgono 7E 00, 7F 3E, un first frame e 62 F1 97.
+ * Agli ID ODIS si concede la finestra UDS di 1 s, perchè le porte posteriori rispondono a 3E 00 dopo 0,15-0,38 s e ai 22
+ * dopo 0,35-0,6 s; l'attesa finisce alla risposta, quindi costa solo sugli ID muti (circa 2 minuti in più, e solo quando
+ * la raffica fallisce). Gli ID fuori elenco restano a OBD_LIVE_WINDOW_MS; l'ELM327 ignora la finestra.
  */
 inline void obdProbeStepUdsDiscovery()
 {
@@ -1822,7 +1829,8 @@ inline void obdProbeStepUdsDiscovery()
 	const bool fallback = obdProbe.sub == 2;
 	const uint8_t testerPresent[2] = {0x3E, 0x00};
 	const uint8_t systemName[3] = {0x22, 0xF1, 0x97};
-	obdTransact(requestId, fallback ? systemName : testerPresent, fallback ? 3 : 2, OBD_LIVE_WINDOW_MS, expected, mode);
+	const uint16_t windowMs = expected != 0 ? OBD_SCAN_UDS_WINDOW_MS : OBD_LIVE_WINDOW_MS;
+	obdTransact(requestId, fallback ? systemName : testerPresent, fallback ? 3 : 2, windowMs, expected, mode);
 	if (obdTransportLastStatus == OBD_TRANSPORT_ERROR)
 		obdProbe.transportErrors++;
 	else
@@ -2057,10 +2065,22 @@ inline bool obdProbeUdsF4(uint8_t index)
 	if (reply.result == SCAN_RESULT_POSITIVE && reply.message->receivedLen >= 3)
 	{
 		ecu.f4NrcStreak = 0;
-		ecu.stdPids++;
-		char prefix[64];
 		char name[40];
 		obdUdsDisplayName(index, name, sizeof(name));
+		// Un PID J1979 ha una lunghezza fissa: una risposta più lunga o più corta non segue la norma e non si interpreta
+		// (il climatizzatore risponde a F405 e F40D con 2 byte invece di 1)
+		const uint16_t dataLen = (uint16_t)(reply.message->expectedLen - 3);
+		const uint8_t saeLen = obdPidDataLen(pid);
+		if (saeLen != 0 && dataLen != saeLen)
+		{
+			char line[128];
+			snprintf_P(line, sizeof(line), PSTR("  [%s] PID standard F4%02X: risposta di %u byte, J1979 ne prevede %u: non interpretabile"),
+					   name, (unsigned)pid, (unsigned)dataLen, (unsigned)saeLen);
+			Serial.println(line);
+			return true;
+		}
+		ecu.stdPids++;
+		char prefix[64];
 		snprintf_P(prefix, sizeof(prefix), PSTR("  [%s] PID standard F4%02X "), name, (unsigned)pid);
 		obdPrintCommandSignals(obdbFindSaeCommand(pid), reply.message->data + 3, (uint16_t)(reply.message->receivedLen - 3),
 							   prefix);
@@ -2189,15 +2209,18 @@ inline void obdProbeStepUdsRead()
 	case UDS_READ_DTC:
 		if (obdProbe.item == 0)
 		{
-			// Una sola 19 02 con maschera 0D: i tre conteggi vengono dai byte di stato della lista
-			const uint8_t request[3] = {0x19, 0x02, 0x0D};
+			// Una sola 19 02 con maschera 2D: i quattro conteggi vengono dai byte di stato della lista. Il bit 0x20 (fallito
+			// dalla cancellazione) conta i DTC che VCDS mostra "Not Confirmed": sulla vettura i 2 dell'ESP
+			const uint8_t request[3] = {0x19, 0x02, 0x2D};
 			ScanReply reply = obdScanUdsRequest(obdProbe.ecu, request, 3);
-			obdProbe.item = 4;
+			obdProbe.item = 5;
 			if (reply.result == SCAN_RESULT_POSITIVE &&
-				obdParseDtcStatusCounts(*reply.message, &ecu.dtcConfirmed, &ecu.dtcPending, &ecu.dtcFailed))
+				obdParseDtcStatusCounts(*reply.message, &ecu.dtcConfirmed, &ecu.dtcPending, &ecu.dtcFailed,
+										&ecu.dtcFailedSinceClear))
 			{
 				// Un bit che la centralina non dichiara nella maschera di disponibilità (59 02 xx) non è un conteggio
-				// a zero ma un dato non letto: sulla vettura 21 centraline su 23 non dichiarano "in attesa" (0x04)
+				// a zero ma un dato non letto: sulla vettura 20 centraline su 23 non dichiarano "in attesa" (0x04) nè
+				// "fallito dalla cancellazione" (0x20), che dichiarano solo ESP, motore e cambio
 				const uint8_t available = reply.message->data[2];
 				if (!(available & 0x08))
 					ecu.dtcConfirmed = OBD_DTC_NOT_READ;
@@ -2205,6 +2228,8 @@ inline void obdProbeStepUdsRead()
 					ecu.dtcPending = OBD_DTC_NOT_READ;
 				if (!(available & 0x01))
 					ecu.dtcFailed = OBD_DTC_NOT_READ;
+				if (!(available & 0x20))
+					ecu.dtcFailedSinceClear = OBD_DTC_NOT_READ;
 				break;
 			}
 			// Lista troncata dal buffer: una 19 02 per maschera, contata dalla lunghezza dichiarata; 19 02 rifiutato: 19 01
@@ -2215,9 +2240,9 @@ inline void obdProbeStepUdsRead()
 				obdProbe.item = 1;
 			more = obdProbe.item == 1;
 		}
-		else if (obdProbe.item <= 3)
+		else if (obdProbe.item <= 4)
 		{
-			static const uint8_t masks[3] = {0x08, 0x04, 0x01};
+			static const uint8_t masks[4] = {0x08, 0x04, 0x01, 0x20};
 			const bool list = (ecu.flags & UDS_FLAG_DTC_LIST) != 0;
 			const uint8_t request[3] = {0x19, (uint8_t)(list ? 0x02 : 0x01), masks[obdProbe.item - 1]};
 			ScanReply reply = obdScanUdsRequest(obdProbe.ecu, request, 3);
@@ -2230,13 +2255,15 @@ inline void obdProbeStepUdsRead()
 					ecu.dtcConfirmed = count;
 				else if (obdProbe.item == 2)
 					ecu.dtcPending = count;
-				else
+				else if (obdProbe.item == 3)
 					ecu.dtcFailed = count;
+				else
+					ecu.dtcFailedSinceClear = count;
 			}
-			// Anche 19 01 rifiutato come sub-funzione: i DTC restano non letti, senza le altre due maschere
+			// Anche 19 01 rifiutato come sub-funzione: i DTC restano non letti, senza le altre maschere
 			const bool refused = reply.result == SCAN_RESULT_NEGATIVE && reply.nrc == 0x12;
-			obdProbe.item = refused ? 4 : (uint16_t)(obdProbe.item + 1);
-			more = obdProbe.item <= 3;
+			obdProbe.item = refused ? 5 : (uint16_t)(obdProbe.item + 1);
+			more = obdProbe.item <= 4;
 		}
 		break;
 	}
@@ -2287,6 +2314,11 @@ inline void obdPrintUdsSummary(const UdsEcuResult &ecu)
 	{
 		Serial.print(F(", falliti ora "));
 		Serial.print(ecu.dtcFailed);
+	}
+	if (ecu.dtcFailedSinceClear != OBD_DTC_NOT_READ)
+	{
+		Serial.print(F(", falliti dalla cancellazione "));
+		Serial.print(ecu.dtcFailedSinceClear);
 	}
 	Serial.print(F("; PID standard "));
 	Serial.print(ecu.stdPids);
@@ -2733,9 +2765,11 @@ inline void obdHandleScanData(ESP8266WebServer &server)
 		json.rawP(PSTR(",\"system\":"));
 		json.string(ecu.systemName, false);
 		// obd è l'indice in ecus della stessa centralina vista in OBD (7E0/7E8), che la pagina mostra una volta sola
-		json.printfP(PSTR(",\"obd\":%d,\"dtcConfirmed\":%d,\"dtcPending\":%d,\"stdPids\":%u,\"vagDids\":%u,\"silent\":%s}"),
+		json.printfP(PSTR(",\"obd\":%d,\"dtcConfirmed\":%d,\"dtcPending\":%d,\"dtcFailedSinceClear\":%d,\"stdPids\":%u,"
+						  "\"vagDids\":%u,\"silent\":%s}"),
 					 (int)ecu.obdIndex, ecu.dtcConfirmed == OBD_DTC_NOT_READ ? -1 : (int)ecu.dtcConfirmed,
-					 ecu.dtcPending == OBD_DTC_NOT_READ ? -1 : (int)ecu.dtcPending, (unsigned)ecu.stdPids,
+					 ecu.dtcPending == OBD_DTC_NOT_READ ? -1 : (int)ecu.dtcPending,
+					 ecu.dtcFailedSinceClear == OBD_DTC_NOT_READ ? -1 : (int)ecu.dtcFailedSinceClear, (unsigned)ecu.stdPids,
 					 (unsigned)ecu.vagDids, (ecu.flags & UDS_FLAG_MUTE) ? "true" : "false");
 	}
 	json.rawP(PSTR("]}"));

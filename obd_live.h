@@ -29,7 +29,7 @@
 // ============================================================
 
 // PID Mode 01 del motore 7E8 usati da lettura live e diagnostica, dalla scansione completa del 22/11/2026, confermati
-// identici da quelle del 30/11 e del 01/12/2026
+// identici da quelle del 30/11, del 01/12 e dell'11/12/2026
 static const uint8_t OBD_ENGINE_PIDS[] PROGMEM = {0x70, 0x0C, 0x62, 0x8E, 0x05, 0x33, 0x63, 0x04, 0x0B,
 												  0x0D, 0x0F, 0x23, 0x34, 0x44, 0x42, 0x46, 0x49, 0x4A,
 												  0x4C, 0x01, 0x1F, 0x21, 0x30, 0x5E, 0x9D, 0xA4};
@@ -104,7 +104,9 @@ inline bool coolantAvailable = false;
 // 17FE00AE), letto nella default session ogni OBD_HYB_LIION_INTERVAL_MS, unica lettura live fuori dal motore (richiesta
 // dell'utente del 01/12/2026). Decodifica del BMS Audi-Q8 di OBDb (Q8_BMS_SOC: A %, massimo 100), l'unica coerente
 // sulla vettura nelle scansioni del 30/11 e del 01/12/2026: carica fra la minima (1E2D) e la massima (1E2C) delle
-// celle, somma delle 4 celle uguale a 1E3C e alla tensione del bus (README §7.3). A motore spento il relè della batteria
+// celle, somma delle 4 celle uguale a 1E3C e alla tensione del bus (README §7.3). L'11/12/2026, in scarica al minimo, la
+// carica scende di 5,3 %/min con le tensioni di cella: con 10 Ah sono circa 30 A, che con il generatore chiudono il
+// bilancio dei carichi misurato il 01/12. A motore spento il relè della batteria
 // è aperto e la MQ-BMS non risponde: dopo OBD_STALE_AFTER_FAILURES letture fallite la carica è non disponibile.
 static constexpr uint32_t OBD_HYB_LIION_BMS_REQUEST_ID = OBD_ID_EXTENDED | 0x17FC00AEUL;
 static constexpr uint32_t OBD_HYB_LIION_BMS_RESPONSE_ID = OBD_ID_EXTENDED | 0x17FE00AEUL;
@@ -409,17 +411,27 @@ inline uint8_t obdLivePickSlots(uint8_t *slots)
 
 /**
  * Verifica se il problema delle richieste multi-PID è il multi-PID stesso: interroga da solo il PID indicato e, se
- * risponde, passa definitivamente al PID singolo. Un motore spento o un PID non supportato tacciono anche da soli e
- * non cambiano il modo di lettura.
+ * risponde, ripete una volta la richiesta multi-PID; passa definitivamente al PID singolo solo se anche questa non dà
+ * una risposta ben formata con tutti i PID. Così un motore che torna a rispondere proprio dopo una serie di silenzi
+ * (per esempio dopo l'avviamento) non fa perdere il multi-PID fino al riavvio. Un motore spento o un PID non supportato
+ * tacciono anche da soli e non cambiano il modo di lettura.
  */
-inline void obdLiveConfirmMultiPidFallback(uint8_t pid)
+inline void obdLiveConfirmMultiPidFallback(uint8_t pid, const uint8_t *multiRequest, uint8_t multiRequestLen)
 {
 	const uint8_t request[2] = {0x01, pid};
-	if (obdIsPositiveFor(obdRequestEngine(request, 2, OBD_LIVE_WINDOW_MS), 0x01, pid))
+	if (!obdIsPositiveFor(obdRequestEngine(request, 2, OBD_LIVE_WINDOW_MS), 0x01, pid))
+		return;
+	const ObdIsoTpRx *msg = obdRequestEngine(multiRequest, multiRequestLen, OBD_LIVE_WINDOW_MS);
+	if (msg && msg->receivedLen >= 2 && msg->data[0] == 0x41)
 	{
-		engineMultiPid = false;
-		Serial.println(F("Lettura live: il motore risponde ai PID singoli ma non alle richieste multiple, passo al PID singolo"));
+		ObdPidField fields[OBD_MAX_PIDS_PER_REQUEST];
+		bool wellFormed = false;
+		const uint8_t fieldCount = obdParseMultiPid(msg->data, msg->receivedLen, fields, OBD_MAX_PIDS_PER_REQUEST, &wellFormed);
+		if (wellFormed && fieldCount == multiRequestLen - 1)
+			return;
 	}
+	engineMultiPid = false;
+	Serial.println(F("Lettura live: il motore risponde ai PID singoli ma non alle richieste multiple, passo al PID singolo"));
 }
 
 /** Vero se il motore ha iniziato a rispondere ma il messaggio ISO-TP non è arrivato completo (frame persi). */
@@ -438,7 +450,8 @@ inline bool obdLiveEngineReplyIncomplete()
  * Esegue un ciclo di lettura live: una richiesta al motore con gli slot scelti, separazione della risposta,
  * aggiornamento dei valori. Per le richieste multi-PID contano come anomalia il silenzio, una risposta negativa,
  * una malformata o una con meno PID di quelli chiesti; dopo OBD_MULTI_PID_MAX_MALFORMED anomalie di fila una
- * richiesta singola conferma se ripiegare sul PID singolo. Un messaggio rimasto a metà per frame persi non è
+ * richiesta singola e la ripetizione della multi-PID confermano se ripiegare sul PID singolo
+ * (obdLiveConfirmMultiPidFallback). Un messaggio rimasto a metà per frame persi non è
  * un'anomalia del multi-PID nè un silenzio del motore. Ritorna false se il motore non ha risposto affatto.
  */
 inline bool obdLiveStep()
@@ -505,7 +518,7 @@ inline bool obdLiveStep()
 					break;
 				}
 			}
-			obdLiveConfirmMultiPidFallback(probePid);
+			obdLiveConfirmMultiPidFallback(probePid, request, (uint8_t)(1 + count));
 		}
 	}
 	return engineAnswered;

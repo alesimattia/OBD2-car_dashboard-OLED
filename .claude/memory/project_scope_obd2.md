@@ -21,7 +21,8 @@ Non rifare queste discussioni: l'utente ha già deciso.
 ## Scansione completa (firmware dal web, e `tools/pid_scan.ps1` da PC)
 - Parte solo dal web (`/scan`), risultati su Serial più riepilogo per nome in `/scan`; si interrompe da web o con un click.
 - Servizi ammessi nel firmware: OBD `01 02 03 06 07 09 0A`, OBD a 29 bit solo per vedere se qualcuno risponde, UDS `3E 00`,
-  `22`, `19 02` (una sola richiesta con maschera `0D`, conteggi dai byte di stato) e `19 01` solo come ripiego, nella sola
+  `22`, `19 02` (una sola richiesta con maschera `2D`, conteggi dai byte di stato, bit `20` incluso per scelta dell'utente
+  dell'11/12/2026: allinea i conteggi a VCDS) e `19 01` solo come ripiego, nella sola
   default session. Il buffer da 72 byte del firmware basta finchè nessuna decodifica selezionata legge oltre il byte 72
   (`1010` del cambio risponde con 201 byte ma ne decodifica 2; fra i PID il `82` ne usa 44): da ricontrollare se cambia la
   selezione OBDb. Conteggi DTC: un bit non dichiarato nella maschera di disponibilità (`59 02 xx`) = `OBD_DTC_NOT_READ`.
@@ -72,6 +73,10 @@ in sola lettura e con decodifiche pubbliche.
   seriale di 3 s dall'ultimo dato ricevuto, tetto 10 s (`OBD_RESPONSE_PENDING_CAP_MS`): il `19 0A` del gateway dura ~3 s.
 - Campi di identificazione di soli trattini (e spazi) = nessun valore, in firmware (`obdCopyPrintableText`) e script
   (`ConvertFrom-PrintableText`); la firma `F187`+`F19E` resta vuota, quindi niente alias fra centraline non impostate.
+- Date BCD di identificazione `00 01 01`/`01 01 01` (2000/2001-01-01, anche a 4 byte con `20`) = nessun valore, come i
+  trattini (scelta dell'utente dell'11/12/2026), in firmware (`obdIsPlaceholderBcdDate`) e script (`Test-PlaceholderBcdDate`).
+- PID standard `F4xx` via UDS con lunghezza diversa da J1979 = non interpretabile, non contato in `stdPids` (scelta
+  dell'utente dell'11/12/2026), in firmware e script.
 - Anno modello per i filtri OBDb: 2022, parametro del solo generatore.
 - Inclusi per scelta dell'utente quattro segnali di confine: Torque transmitting ratio, Cat OSC age factor, Oil pressure
   valve control, Piston cooling nozzles.

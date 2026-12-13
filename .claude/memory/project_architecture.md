@@ -29,10 +29,14 @@ metadata:
 verificato; invio fallito → `canInit()` subito (TXREQ ritrasmetterebbe senza fine); flow control all'ID di
 `obdFlowControlId()` (risposta − 8 in OBD, ID di richiesta in UDS e solo verso `waitForEcuId`), BS 0, STmin 1 ms in OBD e
 5 ms in UDS; niente `yield()` mentre una slot è RECEIVING (2 buffer MCP2515, pause WiFi > 0,5 ms perdono frame); attese
-`7F xx 78` rinnovate fino a 10 s complessivi. Finestre CAN (`obd_scan.h`): `OBD_SCAN_UDS_WINDOW_MS` 1 s per le richieste
-UDS fisiche e la conferma della raffica (porte posteriori ~0,4 s, motore/cambio fino a ~180 ms sull'ELM; costa solo
-senza risposta), `OBD_SCAN_WINDOW_MS` 150 ms per OBD e altre, `OBD_LIVE_WINDOW_MS` 100 ms per live, ricerca in sequenza
-e sonda `22 F197`; l'ELM ignora `windowMs`. Firmware: `7E4` alias statico di `713` (`UDS_FLAG_ALIAS` 0x80,
+`7F xx 78` rinnovate fino a 10 s complessivi; senza `waitForEcuId`, quando tutte le slot che avevano mandato `78`
+(maschera locale, `OBD_MAX_ECUS` = 8) hanno la risposta finale e nessun messaggio è a metà, `deadline` torna alla finestra
+originale (clear DTC non fermo 5 s). Raffica: `nextSendMs = millis() + 10` dopo ogni invio (niente invii di recupero).
+`setup()` con MCP2515 guasto: ciclo infinito che serve `httpServer` (OTA raggiungibile). Finestre CAN (`obd_scan.h`):
+`OBD_SCAN_UDS_WINDOW_MS` 1 s per le richieste UDS fisiche, la conferma della raffica e, nella discovery in sequenza
+(raffica fallita), `3E 00`/`22 F197` agli ID ODIS (porte: `3E 00` 0,15-0,38 s, `22` 0,35-0,6 s; costa solo senza
+risposta, ~2,5 min in più se la raffica fallisce), `OBD_SCAN_WINDOW_MS` 150 ms per OBD e altre, `OBD_LIVE_WINDOW_MS`
+100 ms per live, ID fuori elenco in sequenza e sonda `22 F197` dopo raffica riuscita; l'ELM ignora `windowMs`. Firmware: `7E4` alias statico di `713` (`UDS_FLAG_ALIAS` 0x80,
 `obdUdsResolveAliases()` a fine conferma: 713 eredita `obdIndex` di 7EC, 7E4 senza richieste, fuori dal JSON);
 `OBD_IDENT_SKIPPED_DIDS` (F180 F188 F18E F19C F19D F19F) saltati solo dal firmware, perchè lo script importa solo
 `OBD_IDENT_DIDS`. `CANbus_conn` mai provato sulla vettura. ELM327 con `ATH1`, `ATSH`/`ATCP`, filtri
@@ -42,7 +46,8 @@ e sonda `22 F197`; l'ELM ignora `windowMs`. Firmware: `7E4` alias statico di `71
 (`0x63` in `referenceTorqueNm`, mai azzerato, esce dalla rotazione appena letto); risposta ~22 byte. Boost `(70 − 33)/100`,
 coppia `(62 − 8E) × 63 / 100`, PID mancante → non disponibile (`--` OLED, `—` web, `N/D` Serial). Campi applicati solo se la risposta è `wellFormed`; PID presente ma non
 decodificabile = lettura fallita; ISO-TP rimasto a metà (frame persi) non è nè anomalia nè silenzio. Ripiego a PID singolo
-dopo 3 anomalie (silenzio, NRC, malformata, meno PID) confermato con una richiesta singola. Motore muto per 10 cicli: re-init
+dopo 3 anomalie (silenzio, NRC, malformata, meno PID) solo se il PID singolo risponde e la multi-PID ripetuta subito dopo
+non è ben formata e completa (`obdLiveConfirmMultiPidFallback(pid, request, len)`). Motore muto per 10 cicli: re-init
 se bus-off, altrimenti "Motore non risponde" e nuovo tentativo dopo 10 s (flag `engineRetryPending`, WiFi: riconnessione).
 
 **Pulsante:** durante la scansione un click la interrompe; a fine scansione la pressione lunga (Mode 04) è ignorata finchè
@@ -61,7 +66,8 @@ interrotto in marcia lasci il display al minimo fino al riavvio. `LDR_ENABLED` a
 Il decay della calibrazione non stringe il range sotto `LDR_CALIBRATION_MIN_RANGE`; in `auto` ogni cambio oltre l'isteresi
 passa da `BR_FADING`.
 
-**Web:** handler senza `handleClient()` annidati e senza bus durante scansione e connessione (`busy`); `/probe?start|stop`
+**Web:** handler senza `handleClient()` annidati e senza bus durante scansione e connessione (`busy`); `/data` dà le quattro
+metriche `null` durante la scansione (monitor sospeso); `/scan-data` ha `dtcFailedSinceClear` per centralina UDS; `/probe?start|stop`
 imposta solo lo stato. `/serial-data` aggiorna `obdSerialServedSeq`/`Ms`: la scansione attende se un browser che legge il log
 ha più di 2 KB di arretrato (lo stop della scansione si controlla prima di questa attesa). Durante la scansione il SoftAP
 non scade e la pagina legge il log anche fuori dalla sua tab. `/clear-dtc` solo POST. JS: `u()`, `logFetch` e `probePoll`

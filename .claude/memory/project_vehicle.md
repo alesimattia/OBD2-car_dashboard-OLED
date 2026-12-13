@@ -22,8 +22,10 @@ MQ-BMS `17FC00AE` (A1, ODX `EV_BMS12VLiIonSDIAU49X`) risponde ai DID di identifi
 somma `1E3C` (24 bit /1000), carica `028C` A % (anche in default session → casella MHEV), `1E2C`/`1E2D` A % + indice cella,
 `1E33`/`1E34` mV + indice cella, `2A0B` A−100 °C, limiti `5170`-`5175` /10 V (13,8-15,8), `1E1B`-`1E1E` limiti di corrente
 ([[project_scan_state]]). I DID del gateway `710/77A` (`2A0x`, sensore J367 Hella) sono della batteria AGM di avviamento da 68 Ah (per OBDb "Start/stop battery"):
-capacità reale `2A0F`/`2A0C` 41-48 Ah; corrente di riposo ~28 mA (`Bze_q_elad` di `123A` fra scansioni; DTC 8531970 storico). Relè interno della
-batteria Li-ion chiuso dall'avviamento (SSP A6): a motore spento MQ-BMS muta.
+capacità reale `2A0F`/`2A0C` 41-48 Ah; corrente di riposo ~28 mA (`Bze_q_elad` di `123A` fra scansioni; DTC 8531970 sparito l'11/12). Relè interno della
+batteria Li-ion chiuso dall'avviamento (SSP A6): a motore spento MQ-BMS muta. Gestione energia: anche al minimo da fermo la Li-ion
+può alimentare i carichi (11/12: generatore `2A1C` 9 A, impianto 13,4-13,9 V, `028C` −5,3 %/min ≈ 30 A con 10 Ah; carichi
+≈ 37 A come il 01/12, quando il generatore dava 37-45 A e la carica restava ferma). Il bilancio conferma `028C` e i 10 Ah.
 
 **Fonti in `DOCS/`:** scheda eTD Audi (dati, rapporti, masse, capacità, 3.1 kW elettrici; nessun dato MHEV), `DMSA_engine.pdf`
 = SSP 683 (ciclo B, 350 bar, minimo 100 ± 20 bar, EU6 AP; non tratta il mild hybrid), `references.lnk`
@@ -40,16 +42,20 @@ del 22/11) e i report `pid_scan_20261201_145838.log` e `pid_sampling_20261201_15
   ESP `04 06 0A`; CVN motore `7F90A5B6`, cambio `F0C0F06A`, ESP `B6FF353B` (= VCDS).
 - `0x7E9` cambio J217 `2.0T 150kW EU`: `01 04 05 0C 0D 41 42 49`.
 - `0x7EC` (richiesta `0x7E4`) = ESP J104 `ESP9 Plus` (`BSCM-BrakeSystem`), stessa centralina di UDS `713/77D`; solo fisico: `01 04 05 0C 0D 41 42 46 49`.
-- OBFCM plausibile: distanza di vita = odometro `A6` (127775 km il 30/11), 8.26 L/100 km. `1160` motore = contatore con offset
-  fisso 538 km sotto `A6`.
+- OBFCM plausibile: distanza di vita = odometro `A6` (+493,6 km fra 01/12 e 11/12, come `22B8`), 8.26 L/100 km. `1160` motore =
+  contatore che avanza ~0,5 % meno di `A6` (−0,51 % e −0,57 % in due intervalli; 541 km sotto il 11/12), non un offset fisso.
+- `2998` (avviamenti manuali) cresce come IPT IGNCNTR (+57 fra 01/12 e 11/12); `2999` (automatici) sempre 0.
 - `0x70` sensore A è pressione assoluta; l'indirizzamento fisico `7E0` funziona attraverso il gateway; SFD non blocca Mode 01/03/09.
 
-**Centraline UDS (24 il 30/11 e il 01/12, tutte in default session; 10 03 accettato dalle 18 non di sicurezza):** 11 bit `70C 70E 710
+**Centraline UDS (26 l'11/12 con le porte posteriori, 24 il 30/11 e il 01/12; tutte in default session; 10 03 accettato da tutte
+le 20 non di sicurezza):** 11 bit `70C 70E 710
 712 713 714 715 723 746 74A 74B 74F 753 767 769 773` + `7E0 7E1 7E4` (porte posteriori `73E/7A8` BB e `73F/7A9` BC lente: `3E 00` dopo ~0,15 s, `22` dopo 0,35-0,45 s; stesso ricambio 8W0959595N, ODX diversi); 29 bit `17FC008B` BCM2, `0096`/`0097` fari LMS, `00A5` ricarica wireless, `00AE`
 MQ-BMS batteria Li-ion del mild hybrid. DID VAG letti: motore 55, cambio 61, gateway 19, clima 10, quadro 6, ESP 2, telematica 1.
 Indirizzi VCDS per sigla: 16 J527, 09 J519, 19 J533, 44 J500, 03 J104, 17 J285, 15 J234, 6D J605, 08 E87, 42 J386, 52 J387,
 A5 R242, 81 J587, 75 J949, 6C J772, 5F J794, 01 motore, 02 cambio; per nome le 29 bit (46 BCM2, D6/D7 fari, DE ricarica,
-80 batteria ausiliaria), che VCDS con l'interfaccia dell'utente non raggiunge, e `73F` = BC. VCDS trova anche BB (J388) e BC (J389), "TSG HFS". Tabella completa in README §7.5, PID e DID per Mode in
+80 batteria ausiliaria), che VCDS con l'interfaccia dell'utente non raggiunge ("Cannot be reached"/"Interface not
+compatible" anche a motore acceso), e `73F` = BC. Infotainment J794 aggiornato fra 01/12 e 11/12: `8W2035043T`, SW 4398
+(prima `8W2035043M`/3695); episodi di perdita Ethernet/video MMI 25/10, 04/12, 08/12. VCDS trova anche BB (J388) e BC (J389), "TSG HFS". Tabella completa in README §7.5, PID e DID per Mode in
 README §8.
 
 **How to apply:** prima di proporre PID nuovi verificare che il motore li abbia letti nella scansione completa; boost, coppia,

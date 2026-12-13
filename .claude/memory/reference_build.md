@@ -15,17 +15,24 @@ PowerShell 7.7 (`pwsh`, formula Homebrew `powershell`) per `tools/obdb_select.ps
 caricato in dot-source con stub. I file generati e i sorgenti sono LF: rigenerare sul Mac non cambia i fine riga; pwsh 7
 scrive i double JSON come `1.0` (PS 5.1 `1`), differenza solo di forma.
 **Replay dei report (verifica senza auto, nello scratchpad):**
-- script: copia di radice (`*.h`) + `tools/pid_scan.ps1` + `tools/obdb/selection.json` + `tools/obdb/candidates/`;
-  `pid_scan.ps1` in dot-source, `Invoke-ElmCommand` ridefinito che risponde dalla traccia del log (chiave = header corrente
-  da ATSH/ATCP + comando; DID 22 mai chiesti → `7F 22 31`, 19 nuovi → `7F 19 12`, AT → OK), poi `Initialize-ScanState`,
-  `Import-ScanTables`, `Initialize-ElmState`, `Initialize-ElmAdapter`, `Invoke-FullScan`; dal log togliere prima i `\r` e
-  poi il suffisso `  (N ms)` dei TX (in quest'ordine, o la regex con `$` fallisce); per le porte posteriori un
-  `Invoke-ElmCommand` che avvolge quello a chiave: `3E 00` dalla traccia, gli altri servizi di `73E`/`73F` risposti solo
-  dopo `ATSTFF` (come sulla vettura); nei `switch -Regex` del modello ogni clausola con `break`, o vince l'ultima `'^22'`;
-- firmware: `obd_scan.h`+`obd_proto.h` compilati con `c++ -std=c++17` e stub (`Arduino.h` con Serial su std::string, `F()`,
-  `PSTR`, `snprintf_P` che converte `%S` in `%s`, `print(x, HEX)`; `ESP8266WebServer.h` vuoto; `pgmspace.h`),
-  `obdTransact` che reimmette le righe registrate con `obdElmParseHeaderLine` (idDigits 8 a 29 bit) e `obdAcceptsResponse`,
-  `obdLiveProfileCandidates` copiato da `obd_live.h`, `19 02 0D` ricavata dalla `19 02 AF`; ciclo `obdProbeStart`/`obdProbeStep`.
+- firmware: `#include "obd_live.h"` (che include `obd_scan.h`) compilato con `c++ -std=c++17 -Istub` e stub (`Arduino.h` con
+  Serial su std::string e `millis()` simulato, `F()`, `PSTR`, `snprintf_P`/`vsnprintf_P` che convertono `%S` in `%s`,
+  `dtostrf` con arrotondamento a metà verso l'alto come il core, `print(x, HEX)`, `WebSerial::logHeadSeq()`;
+  `ESP8266WebServer.h` che accumula `sendContent`; `pgmspace.h` che include lo stub). Indice della traccia in Python: chiave
+  (ID richiesta con bit 31 per le 29 bit da `ATCP`+`ATSH`, comando), occorrenza con risposta preferita a quella `NO DATA`
+  (le porte rispondono solo nella ricerca ripetuta); `obdTransact` che riproduce la logica di `CANbus_conn.ino` (accetta,
+  `obdIsoTpFeed`, scarta i `78`, latenza delle porte 300/450 ms contro `windowMs`), raffica = chi ha risposto a `3E00`,
+  `19 02 xx` ricavata dalla `19 02 AF` (stati `& mask`, byte di disponibilità invariato, ricomposta in frame ISO-TP);
+  ciclo `obdProbeStart`/`obdProbeStep`, poi `obdHandleScanData` per il JSON. Argomento "noburst" = raffica fallita.
+  Funzioni di `CANbus_conn.ino` (da `bool canInit()` a "Riporta il CAN nativo") estratte per testo e compilate con un
+  `MockCan` (`checkReceive` fa avanzare `millis`, eventi temporizzati) per `obdTransact` e raffica.
+- script, a sequenza di richieste invariata: `pwsh` in dot-source che ridefinisce `Invoke-ElmCommand` con un cursore
+  sequenziale sulla traccia (regex `^TX (.+?)  \((\d+) ms\)$`, perchè i comandi STN hanno spazi; avanza fino al prossimo
+  comando uguale), poi `Initialize-ScanState`, `Import-ScanTables`, `Initialize-ElmState`/`Initialize-ElmAdapter` con un
+  oggetto porta finto, `Invoke-FullScan`; il report si confronta con quello originale (normalizzare i tempi). Se le
+  richieste cambiano serve il modello a chiave: `Invoke-ElmCommand` risponde dalla traccia (chiave = header corrente da
+  ATSH/ATCP + comando; DID 22 mai chiesti → `7F 22 31`, 19 nuovi → `7F 19 12`, AT → OK), le porte `73E`/`73F` rispondono
+  ai servizi diversi da `3E 00` solo dopo `ATSTFF`; nei `switch -Regex` ogni clausola con `break`.
 - Test pwsh di `-Sampling` con un modello di motore/gateway/MQ-BMS in `Invoke-ElmCommand` e `$SamplingIntervalMs` ridotto;
   nei test della ricerca ripetuta registrare meno di `OBD_MAX_UDS_ECUS` (64) centraline, o `Add-UdsEcu` rende `$null`.
 - Carica Li-ion (`obdLiveHybLiIonStep`): test C++ con la funzione e le costanti `OBD_HYB_LIION_*` estratte da `obd_live.h` per regex, stub

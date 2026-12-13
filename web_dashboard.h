@@ -209,7 +209,7 @@ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;
 function list(a,cls){if(!a||a.length===0)return '';var h='<div class="pl'+(cls?' '+cls:'')+'">';a.forEach(function(p){h+='<span>'+esc(p)+'</span>';});return h+'</div>';}
 function loadScan(){fetch('/scan-data').then(function(r){return r.json();}).then(renderScan).catch(function(){document.getElementById('scR').innerHTML='<p class="empty">Errore di rete.</p>';});}
 function prText(p){return p.state==='running'?'In corso: '+p.phase+', '+p.percent+'% ('+p.seconds+' s)':p.state==='done'?(p.stopped?'Interrotta dopo ':'Completata in ')+p.seconds+' s':'Nessuna scansione eseguita';}
-function udsDtc(u){return u.dtcConfirmed<0?'DTC non letti':'DTC '+u.dtcConfirmed+' confermati, '+(u.dtcPending<0?'?':u.dtcPending)+' in attesa';}
+function udsDtc(u){return u.dtcConfirmed<0?'DTC non letti':'DTC '+u.dtcConfirmed+' confermati, '+(u.dtcPending<0?'?':u.dtcPending)+' in attesa'+(u.dtcFailedSinceClear>0?', '+u.dtcFailedSinceClear+' falliti dalla cancellazione':'');}
 function renderScan(d){var h='',p=d.probe||{},a=d.adapter||{},ecus=d.ecus||[],uds=d.uds||[],run=p.state==='running';
 h+='<div class="s"><div class="st">Scansione completa</div><p class="note">Legge in sola lettura tutte le centraline OBD2 e UDS: PID standard, freeze frame, monitor, informazioni veicolo, DTC e i dati VAG con decodifica pubblica. Dura circa 1-2 minuti su CAN e 6-8 su WiFi.</p><p class="note w">Quadro acceso e auto ferma. Il report va nel Serial monitor, raccolto anche fuori dalla sua tab finch&egrave; la pagina resta aperta.</p><p class="note" id="prSt">'+esc(prText(p))+'</p><button class="pbtn" id="prBtn" onclick="probeStart()"'+(run?' disabled':'')+'>Avvia scansione completa</button><button class="pbtn" id="prStop" onclick="probeStop()"'+(run?'':' disabled')+'>Interrompi</button><button class="pbtn" onclick="logSave()">Salva log</button></div>';
 if(p.state==='idle'){document.getElementById('scR').innerHTML=h;return;}
@@ -396,12 +396,14 @@ static void jsonDiagnostics(ObdJsonStream &json)
  * Risponde a /data con i valori mostrati sul display (sempre, senza interrogare il bus), lo stato DTC
  * di tutte le centraline e la luminosità; in debug aggiunge l'istantanea diagnostica letta in quel
  * momento, salvo durante la scansione completa e la connessione all'adattatore, quando segnala solo
- * busy. Il campo scan fa seguire la scansione anche alla pagina aperta sulla tab Dashboard.
+ * busy. Il campo scan fa seguire la scansione anche alla pagina aperta sulla tab Dashboard. Durante la scansione il
+ * monitor è sospeso: le quattro metriche risultano non disponibili ("—") invece di restare congelate come attuali.
  * @since 29/10/26 Mattia Alesi
  */
 static void handleData(ESP8266WebServer &server)
 {
 	const bool busy = obdBusy || obdProbeRunning() || !obdTransportReady;
+	const bool live = !obdProbeRunning();
 	if (debugMode && !busy)
 		obdDiagRead();
 
@@ -410,10 +412,10 @@ static void handleData(ESP8266WebServer &server)
 	json.printfP(PSTR("{\"debug\":%s,\"busy\":%s,\"scan\":%s,\"mil\":%s,\"dtcCount\":%u"), debugMode ? "true" : "false",
 				 busy ? "true" : "false", obdProbeRunning() ? "true" : "false", milOn ? "true" : "false",
 				 (unsigned)dtcCount);
-	jsonNumberField(json, PSTR("boost"), boostAvailable, boostBar, 2);
-	jsonNumberField(json, PSTR("coolant"), coolantAvailable, (float)coolantC, 0);
-	jsonNumberField(json, PSTR("torque"), torqueAvailable, (float)torqueNm, 0);
-	jsonNumberField(json, PSTR("hybLiIonSoc"), hybLiIonSocAvailable, (float)hybLiIonSocPct, 0);
+	jsonNumberField(json, PSTR("boost"), live && boostAvailable, boostBar, 2);
+	jsonNumberField(json, PSTR("coolant"), live && coolantAvailable, (float)coolantC, 0);
+	jsonNumberField(json, PSTR("torque"), live && torqueAvailable, (float)torqueNm, 0);
+	jsonNumberField(json, PSTR("hybLiIonSoc"), live && hybLiIonSocAvailable, (float)hybLiIonSocPct, 0);
 	jsonNumberField(json, PSTR("lightLevel"), br.ldrPresent, br.ldrEma, 0);
 	json.printfP(PSTR(",\"contrast\":%u,\"brightnessMode\":\"%s\""), br.currentContrast, brightnessModeName());
 

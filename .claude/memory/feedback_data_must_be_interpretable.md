@@ -28,7 +28,10 @@ Kelvin, confermata da `0x0BA3` = 24.8 °C) e `$FormulaCorrections` per campi del
 determina (0304/0305 ×0,4 come 0303: tre quote dello stesso tempo devono sommare 100 %; 2AB6 in km: consumi plausibili e cockpit;
 2211 = formula di 220C: stesso byte in tre giorni; 2431 un byte avanti: visibili ≥ tracciati; 2A17 in 0,1 Ah: Δgrezzo =
 Δ saldo di 123A in due intervalli). 11F1 non segue il regime (campionamento del 01/12 sera): resta ⚠️, senza esclusione.
-Un campo di identificazione di soli trattini è "nessun valore", come un campo vuoto.
+Un campo di identificazione di soli trattini è "nessun valore", come un campo vuoto; così le date BCD fittizie VW
+`00 01 01`/`01 01 01` (2000/2001-01-01). Un PID `F4xx` letto via UDS con lunghezza diversa da J1979 non è interpretabile
+(clima `F405`/`F40D`). Valori fisicamente impossibili di DID verificati: solo ⚠️ nel README, mai esclusi (11/12: `1004`,
+`1189`/`118A`, `2AB7`, Mode 06 MID 21 TID 84 `FFFF`).
 **Eccezione ai byte grezzi:** solo in `pid_scan.ps1`: prova DID MHEV, prove dei DID candidati, byte oltre la decodifica dei
 DID verificati, InfoType 09 `16` e tabella di `-Sampling` ([[project_scope_obd2]]). Valori saturati dal clamp OBDb: lo
 script li segnala con il valore della formula (spesso sono valori di sostituzione come `7FFF`).

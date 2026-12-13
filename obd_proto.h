@@ -1008,16 +1008,18 @@ static inline bool obdParseDtcListCount(const ObdIsoTpRx &rx, uint16_t *count)
 }
 
 /**
- * Conta per bit di stato i DTC di una risposta positiva 59 02 arrivata per intero: confermati (bit 3), in attesa (bit 2)
- * e falliti al momento (bit 0), gli stessi conteggi di tre richieste con le maschere 08, 04 e 01. Ritorna false se la
- * lista non è ben formata o se il buffer l'ha troncata, perchè i DTC mancanti non sarebbero contati.
+ * Conta per bit di stato i DTC di una risposta positiva 59 02 arrivata per intero: confermati (bit 3), in attesa (bit 2),
+ * falliti al momento (bit 0) e falliti dalla cancellazione (bit 5, i DTC che VCDS mostra "Not Confirmed - Tested Since
+ * Memory Clear"), gli stessi conteggi di quattro richieste con le maschere 08, 04, 01 e 20. Ritorna false se la lista non
+ * è ben formata o se il buffer l'ha troncata, perchè i DTC mancanti non sarebbero contati.
  */
-static inline bool obdParseDtcStatusCounts(const ObdIsoTpRx &rx, uint16_t *confirmed, uint16_t *pending, uint16_t *failed)
+static inline bool obdParseDtcStatusCounts(const ObdIsoTpRx &rx, uint16_t *confirmed, uint16_t *pending, uint16_t *failed,
+										   uint16_t *failedSinceClear)
 {
 	if (rx.truncated || rx.receivedLen < 3 || rx.receivedLen != rx.expectedLen || rx.data[0] != 0x59 ||
 		rx.data[1] != 0x02 || (rx.receivedLen - 3) % 4 != 0)
 		return false;
-	*confirmed = *pending = *failed = 0;
+	*confirmed = *pending = *failed = *failedSinceClear = 0;
 	for (uint16_t position = 3; position + 4 <= rx.receivedLen; position += 4)
 	{
 		const uint8_t status = rx.data[position + 3];
@@ -1027,6 +1029,8 @@ static inline bool obdParseDtcStatusCounts(const ObdIsoTpRx &rx, uint16_t *confi
 			(*pending)++;
 		if (status & 0x01)
 			(*failed)++;
+		if (status & 0x20)
+			(*failedSinceClear)++;
 	}
 	return true;
 }
@@ -1068,6 +1072,23 @@ static inline bool obdDecodeBcdDate(const uint8_t *data, uint16_t len, char *out
 	out[9] = (char)('0' + day % 10);
 	out[10] = '\0';
 	return true;
+}
+
+/**
+ * Vero se la data BCD di identificazione è il valore predefinito VW di un campo non impostato: 1 gennaio 2000 o 2001
+ * (00 01 01 / 01 01 01, o 20 00 01 01 / 20 01 01 01). Sulla vettura lo danno 11 date di calibrazione e produzione di
+ * centraline del 2022 (scansione dell'11/12/2026); come un campo di soli trattini, non ha valore.
+ */
+static inline bool obdIsPlaceholderBcdDate(const uint8_t *data, uint16_t len)
+{
+	if (len == 4)
+	{
+		if (data[0] != 0x20)
+			return false;
+		data++;
+		len = 3;
+	}
+	return len == 3 && (data[0] == 0x00 || data[0] == 0x01) && data[1] == 0x01 && data[2] == 0x01;
 }
 
 /**
